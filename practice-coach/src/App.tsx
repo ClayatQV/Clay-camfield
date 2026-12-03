@@ -25,6 +25,7 @@ import { ExercisePage } from './screens/practice/ExercisePage'
 import { Gig } from './screens/gig/Gig'
 import { GigSetlist } from './screens/gig/GigSetlist'
 import { GigSong } from './screens/gig/GigSong'
+import { GigPerform } from './screens/gig/GigPerform'
 import { installPageTracking, trackPage } from './lib/events'
 import { applyUpdate } from './lib/sw'
 
@@ -83,7 +84,16 @@ export function App() {
       screen = <SongPage query={route.query} />
       break
     case 'gig':
-      screen = second === 'set' && route.segments[2] ? <GigSetlist id={route.segments[2]} /> : second === 'song' && route.segments[2] ? <GigSong id={route.segments[2]} query={route.query} /> : <Gig />
+      screen =
+        second === 'set' && route.segments[2] ? (
+          <GigSetlist id={route.segments[2]} />
+        ) : second === 'song' && route.segments[2] ? (
+          <GigSong id={route.segments[2]} query={route.query} />
+        ) : second === 'perform' ? (
+          <GigPerform setId={route.segments[2] === 'set' ? route.segments[3] : undefined} songId={route.segments[2] === 'song' ? route.segments[3] : undefined} query={route.query} />
+        ) : (
+          <Gig />
+        )
       break
     case 'settings':
       screen = <Settings />
@@ -110,7 +120,7 @@ export function App() {
       screen = <NotFound />
   }
 
-  const fullscreen = first === 'assessment' && (second === 'tap' || (second === 'ai' && route.segments[2] !== 'results'))
+  const fullscreen = (first === 'assessment' && (second === 'tap' || (second === 'ai' && route.segments[2] !== 'results'))) || (first === 'gig' && second === 'perform')
   return (
     <div className={fullscreen ? 'app fullscreen' : 'app'}>
       {!fullscreen && <Shell path={route.path} />}

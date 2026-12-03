@@ -14,7 +14,7 @@ export type PickedVideo = { id: string; title: string | null; channel: string | 
  * server, results show here with a "looks like tabs on screen" hint, and the
  * player picks one. A paste box covers the case where the server is off.
  */
-export function VideoFinder({ query, exclude, onPick, heading = 'Find the transcription' }: { query: string; exclude: string[]; onPick: (v: PickedVideo) => void; heading?: string }) {
+export function VideoFinder({ query, exclude, onPick, heading = 'Find the transcription', autoPick = false }: { query: string; exclude: string[]; onPick: (v: PickedVideo) => void; heading?: string; autoPick?: boolean }) {
   const ai = useAiStatus()
   const canSearch = ai.configured && ai.hasPasscode
   const [q, setQ] = useState(query)
@@ -33,6 +33,7 @@ export function VideoFinder({ query, exclude, onPick, heading = 'Find the transc
       const r = await searchVideos({ q: text.trim(), exclude })
       setHits(r.results)
       if (!r.results.length) setErr('Nothing found for that search. Try other words, or paste a link.')
+      else if (autoPick) onPick({ id: r.results[0].id, title: r.results[0].title, channel: r.results[0].channel })
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Search failed.')
       setShowPaste(true)

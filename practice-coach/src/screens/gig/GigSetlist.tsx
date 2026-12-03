@@ -3,7 +3,9 @@ import { Icon } from '../../components/Icon'
 import { toast } from '../../components/Toast'
 import { addToSetlist, applyChart, importTitles, importTracks, renameSetlist, saveSong, blankSong, setItems } from '../../gig/actions'
 import { PlaylistImport } from '../../components/PlaylistImport'
-import { getChart } from '../../ai/client'
+import { getChart, searchSongs } from '../../ai/client'
+import type { SongSearchHit } from '../../../api/_lib/schemas'
+import { fetchLyricsInto, songByTitle } from '../../gig/actions'
 import { useAiStatus } from '../../ai/hooks'
 import { href, navigate } from '../../lib/router'
 import { useData } from '../../store/store'
@@ -17,6 +19,9 @@ export function GigSetlist({ id }: { id: string }) {
   const [pick, setPick] = useState('')
   const ai = useAiStatus()
   const [drafting, setDrafting] = useState<{ i: number; n: number; title: string; failed: number } | null>(null)
+  const [quick, setQuick] = useState('')
+  const [hits, setHits] = useState<SongSearchHit[]>([])
+  const searchTimer = useState<{ t: number | null }>({ t: null })[0]
   const stopRef = useState({ stop: false })[0]
   if (!set) {
     return (
@@ -57,6 +62,7 @@ export function GigSetlist({ id }: { id: string }) {
       } catch {
         failed++
       }
+      if (!gig.songs[s.id]?.sections.some((x) => x.lyrics.trim())) await fetchLyricsInto(s.id).catch(() => {})
     }
     setDrafting(null)
     toast(failed ? `Charts drafted, ${failed} failed (try those again from the song)` : 'Charts drafted for the whole set. Check each one against the record.', 5000)
@@ -130,6 +136,9 @@ export function GigSetlist({ id }: { id: string }) {
           >
             New song
           </button>
+          <a className="btn primary" href={href(`/gig/perform/set/${id}`)} title="Music stand: full screen, big type, next and previous">
+            <Icon name="play" size={16} /> Perform
+          </a>
           <button className="btn" onClick={() => window.print()}>
             <Icon name="print" size={16} /> Print the list
           </button>
@@ -150,6 +159,54 @@ export function GigSetlist({ id }: { id: string }) {
                 Stop
               </button>
             </span>
+          )}
+        </div>
+        <div className="quick-add stack-sm">
+          <input
+            className="input"
+            placeholder="Add any song: type a title (and artist), Enter to add"
+            value={quick}
+            onChange={(e) => {
+              const v = e.target.value
+              setQuick(v)
+              if (searchTimer.t) clearTimeout(searchTimer.t)
+              if (v.trim().length < 3 || !ai.server || !ai.hasPasscode) {
+                setHits([])
+                return
+              }
+              searchTimer.t = window.setTimeout(() => searchSongs({ q: v.trim() }).then((r) => setHits(r.hits)).catch(() => setHits([])), 350)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && quick.trim()) {
+                const [t, a = ''] = quick.split(/\s+[—–-]\s+|\s+by\s+/i)
+                addToSetlist(id, songByTitle(t.trim(), '', a.trim()).id)
+                setQuick('')
+                setHits([])
+              }
+            }}
+            aria-label="Add a song by title"
+          />
+          {hits.length > 0 && (
+            <ul className="video-hits quick-hits">
+              {hits.map((h, i) => (
+                <li key={i} className="video-hit" style={{ gridTemplateColumns: '1fr auto' }}>
+                  <span>
+                    <strong>{h.title}</strong> <span className="muted">· {h.artist}</span>
+                    {h.album && <span className="small muted"> · {h.album}</span>}
+                  </span>
+                  <button
+                    className="btn sm primary"
+                    onClick={() => {
+                      addToSetlist(id, songByTitle(h.title, '', h.artist).id)
+                      setQuick('')
+                      setHits([])
+                    }}
+                  >
+                    Add
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
         <PlaylistImport

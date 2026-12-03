@@ -58,7 +58,11 @@ export function LyricSheet({
   )
 }
 
-function SectionBlock({ section, song, chords, editing, pending, onChange }: { section: GigSection; song: GigSong; chords: ChordMode; editing: boolean; pending: string; onChange: (lyrics: string) => void }) {
+export function SectionLyrics({ section, song, chords, editing, pending, onChange }: { section: GigSection; song: GigSong; chords: ChordMode; editing: boolean; pending: string; onChange: (lyrics: string) => void }) {
+  return <SectionBlock section={section} song={song} chords={chords} editing={editing} pending={pending} onChange={onChange} hideLabel />
+}
+
+function SectionBlock({ section, song, chords, editing, pending, onChange, hideLabel = false }: { section: GigSection; song: GigSong; chords: ChordMode; editing: boolean; pending: string; onChange: (lyrics: string) => void; hideLabel?: boolean }) {
   const lines = section.lyrics.split('\n')
   const place = (li: number, wordIndex: number) => {
     // insert [pending] before the wordIndex-th word of line li (counting visible words)
@@ -101,7 +105,7 @@ function SectionBlock({ section, song, chords, editing, pending, onChange }: { s
   }
   return (
     <div className="sheet-section">
-      <div className="sheet-label">{section.label}</div>
+      {!hideLabel && <div className="sheet-label">{section.label}</div>}
       {lines.map((line, li) => {
         const segs = parseLyricLine(line)
         let wordIdx = -1

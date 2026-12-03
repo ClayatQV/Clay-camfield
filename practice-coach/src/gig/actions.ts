@@ -4,6 +4,9 @@
  */
 import type { Chart } from '../../api/_lib/schemas'
 import { TWO_SHADES, type SeedSong } from '../content/gigSeed'
+import { findLyricsFor } from '../ai/client'
+import { mergeLyrics, structureLyrics } from './lyricsAuto'
+import { textToSong } from './sheetText'
 import { logEvent } from '../lib/events'
 import { getData, update, type GigSection, type GigSong, type Setlist } from '../store/store'
 
@@ -204,6 +207,29 @@ export function applyChart(songId: string, c: Chart) {
   }
   saveSong({ ...song, sections, key: song.key || c.key, tempo: song.tempo ?? c.tempo, feel: song.feel || (c.feel ?? ''), form: song.form.length ? song.form : c.form, tips: c.tips, notes: song.notes || (c.confidence !== 'high' ? `Coach's draft (confidence ${c.confidence}): check against the record.` : song.notes) })
   logEvent('gig-chart', { title: song.title, confidence: c.confidence })
+}
+
+/** Fetch lyrics for a song and lay them into condensed sections. Returns what happened, for the toast. */
+export async function fetchLyricsInto(songId: string): Promise<'added' | 'instrumental' | 'none'> {
+  const song = getData().gig.songs[songId]
+  if (!song) return 'none'
+  const hit = await findLyricsFor({ title: song.title, artist: song.artist, seconds: null })
+  if (hit.instrumental && !hit.plain) {
+    patchSong(songId, { notes: song.notes || 'Instrumental.' })
+    return 'instrumental'
+  }
+  if (!hit.plain.trim()) return 'none'
+  const structured = structureLyrics(hit.plain)
+  const merged = mergeLyrics(song.sections, structured)
+  saveSong({ ...song, sections: merged.sections, form: merged.form.length ? merged.form : song.form.length ? song.form : merged.sections.map((s) => s.label) })
+  logEvent('gig-lyrics', { title: song.title })
+  return 'added'
+}
+
+/** Replace a song from its sheet text (the editor). */
+export function saveSongText(songId: string, text: string) {
+  const song = getData().gig.songs[songId]
+  if (song) saveSong(textToSong(text, song))
 }
 
 /* ---------------- the example set ---------------- */

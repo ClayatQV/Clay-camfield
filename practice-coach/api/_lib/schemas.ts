@@ -250,6 +250,12 @@ export type ChartRequest = z.infer<typeof ChartRequestSchema>
 export type PlaylistTrack = { title: string; artist: string; album: string | null; seconds: number | null }
 export type PlaylistRead = { name: string; source: 'spotify' | 'apple' | 'youtube' | 'deezer'; tracks: PlaylistTrack[] }
 export const PlaylistRequestSchema = z.object({ url: z.string().min(8).max(600) })
+export const LyricsRequestSchema = z.object({ title: z.string().min(1).max(200), artist: z.string().max(200), seconds: z.number().int().nullable().optional() })
+export type LyricsRequest = z.infer<typeof LyricsRequestSchema>
+export type LyricsResult = { title: string; artist: string; album: string | null; seconds: number | null; plain: string; synced: string | null; instrumental: boolean }
+export const SongSearchRequestSchema = z.object({ q: z.string().min(2).max(200) })
+export type SongSearchRequest = z.infer<typeof SongSearchRequestSchema>
+export type SongSearchHit = { title: string; artist: string; album: string | null; seconds: number | null }
 export type PlaylistRequest = z.infer<typeof PlaylistRequestSchema>
 
 /* ---------------- end-of-module re-check ---------------- */

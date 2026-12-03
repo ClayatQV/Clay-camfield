@@ -1,0 +1,133 @@
+/**
+ * One serverless function for every /api/<name> route. Vercel's Hobby plan
+ * allows 12 functions per deployment and we passed that, so the routes are
+ * dispatched here by the last path segment instead of one file each.
+ */
+import { chart, ear, interview, module as writeModule, modules, recheck, results, review, songs } from './_lib/handlers.js'
+import { json, readBody, route } from './_lib/http.js'
+import { findLyrics, searchSongs } from './_lib/lyrics.js'
+import { readPlaylist } from './_lib/playlist.js'
+import {
+  ChartRequestSchema,
+  EarRequestSchema,
+  InterviewRequestSchema,
+  LyricsRequestSchema,
+  ModuleRequestSchema,
+  ModulesRequestSchema,
+  PlaylistRequestSchema,
+  RecheckRequestSchema,
+  ResultsRequestSchema,
+  ReviewRequestSchema,
+  SongSearchRequestSchema,
+  SongsRequestSchema,
+  VideoSearchRequestSchema,
+} from './_lib/schemas.js'
+import { searchVideos } from './_lib/video-search.js'
+
+export const maxDuration = 300
+
+type Handler = (req: Request) => Promise<Response>
+
+const health: Handler = async () => json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, passcode: !!process.env.APP_PASSCODE })
+
+const ROUTES: Record<string, Handler> = {
+  health: route(health, { auth: false }),
+  auth: route(async () => json({ ok: true })),
+  interview: route(async (req) => {
+    const body = await readBody(req, InterviewRequestSchema)
+    if (!body.ok) return body.res
+    return json(await interview(body.data))
+  }),
+  results: route(async (req) => {
+    const body = await readBody(req, ResultsRequestSchema)
+    if (!body.ok) return body.res
+    return json(await results(body.data))
+  }),
+  modules: route(async (req) => {
+    const body = await readBody(req, ModulesRequestSchema)
+    if (!body.ok) return body.res
+    return json({ modules: await modules(body.data) })
+  }),
+  module: route(async (req) => {
+    const body = await readBody(req, ModuleRequestSchema)
+    if (!body.ok) return body.res
+    return json(await writeModule(body.data))
+  }),
+  songs: route(async (req) => {
+    const body = await readBody(req, SongsRequestSchema)
+    if (!body.ok) return body.res
+    return json(await songs(body.data))
+  }),
+  ear: route(async (req) => {
+    const body = await readBody(req, EarRequestSchema)
+    if (!body.ok) return body.res
+    return json(await ear(body.data))
+  }),
+  'video-search': route(async (req) => {
+    const body = await readBody(req, VideoSearchRequestSchema)
+    if (!body.ok) return body.res
+    try {
+      return json(await searchVideos(body.data.q, body.data.exclude ?? []))
+    } catch (e) {
+      return json({ error: `Video search failed (${e instanceof Error ? e.message : 'unknown'}). Paste a link instead.`, retryable: true }, 502)
+    }
+  }),
+  review: route(async (req) => {
+    const body = await readBody(req, ReviewRequestSchema)
+    if (!body.ok) return body.res
+    return json(await review(body.data))
+  }),
+  recheck: route(async (req) => {
+    const body = await readBody(req, RecheckRequestSchema)
+    if (!body.ok) return body.res
+    return json(await recheck(body.data))
+  }),
+  chart: route(async (req) => {
+    const body = await readBody(req, ChartRequestSchema)
+    if (!body.ok) return body.res
+    return json(await chart(body.data))
+  }),
+  playlist: route(async (req) => {
+    const body = await readBody(req, PlaylistRequestSchema)
+    if (!body.ok) return body.res
+    try {
+      return json(await readPlaylist(body.data.url))
+    } catch (e) {
+      return json({ error: e instanceof Error ? e.message : 'Could not read that playlist.' }, 502)
+    }
+  }),
+  lyrics: route(async (req) => {
+    const body = await readBody(req, LyricsRequestSchema)
+    if (!body.ok) return body.res
+    try {
+      const hit = await findLyrics(body.data.title, body.data.artist, body.data.seconds ?? null)
+      if (!hit) return json({ error: 'No lyrics found for that title. Try adding the artist, or paste them.' }, 404)
+      return json(hit)
+    } catch (e) {
+      return json({ error: `Lyrics lookup failed (${e instanceof Error ? e.message : 'unknown'}).`, retryable: true }, 502)
+    }
+  }),
+  songsearch: route(async (req) => {
+    const body = await readBody(req, SongSearchRequestSchema)
+    if (!body.ok) return body.res
+    try {
+      return json({ hits: await searchSongs(body.data.q) })
+    } catch (e) {
+      return json({ error: `Song search failed (${e instanceof Error ? e.message : 'unknown'}).`, retryable: true }, 502)
+    }
+  }),
+}
+
+function nameOf(req: Request): string {
+  const path = new URL(req.url).pathname.replace(/\/+$/, '')
+  return decodeURIComponent(path.slice(path.lastIndexOf('/') + 1))
+}
+
+async function dispatch(req: Request): Promise<Response> {
+  const h = ROUTES[nameOf(req)]
+  return h ? h(req) : json({ error: 'No such route.' }, 404)
+}
+
+export const GET = dispatch
+export const POST = dispatch
+export const OPTIONS = dispatch

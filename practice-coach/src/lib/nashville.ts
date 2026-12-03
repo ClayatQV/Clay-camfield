@@ -204,3 +204,27 @@ export function transposeKey(key: string, semis: number): string {
   const pc = (rootPc(root) + semis + 120) % 12
   return (FLAT_KEYS.has(key.trim()) || /b$/.test(root) ? FLAT_NAMES : SHARP_NAMES)[pc] + rest
 }
+
+/* ---------------- display parts (main symbol + superscript quality) ---------------- */
+
+export type TokenParts = { kind: ChordToken['kind']; main: string; sup: string; bass: string | null; raw: string }
+
+/** "6-7" in C names → { main: "A", sup: "-7" }; "57(#9)" → { main: "5", sup: "7(#9)" }; "1/3" → bass "3". */
+export function tokenParts(t: ChordToken, key: string, mode: Notation): TokenParts {
+  if (t.kind === 'repeat' || t.kind === 'text') return { kind: t.kind, main: t.kind === 'repeat' ? '%' : t.raw, sup: '', bass: null, raw: t.raw }
+  const full = renderToken(t, key, mode)
+  const slash = full.lastIndexOf('/')
+  const body = slash > 0 ? full.slice(0, slash) : full
+  const bass = slash > 0 ? full.slice(slash + 1) : null
+  const m = body.match(/^((?:b|#)?[1-7]|[A-G](?:#|b)?)(.*)$/)
+  return { kind: t.kind, main: m ? m[1] : body, sup: m ? m[2] : '', bass, raw: t.raw }
+}
+
+/** Full section names for display: V → Verse, Pre → Pre-Chorus, C2 → Chorus 2 … */
+export function sectionName(label: string): string {
+  const m = label.trim().match(/^([A-Za-z/]+)\s*(\d*)$/)
+  if (!m) return label
+  const map: Record<string, string> = { i: 'Intro', v: 'Verse', pre: 'Pre-Chorus', pc: 'Post-Chorus', c: 'Chorus', b: 'Bridge', out: 'Outro', tag: 'Tag', solo: 'Solo', vamp: 'Vamp', int: 'Interlude', inst: 'Instrumental', form: 'Form', hook: 'Hook', turn: 'Turnaround', end: 'Ending' }
+  const base = map[m[1].toLowerCase()] ?? label.replace(/\d+$/, '').trim()
+  return m[2] ? `${base} ${m[2]}` : base
+}
