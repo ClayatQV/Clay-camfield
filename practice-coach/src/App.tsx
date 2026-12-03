@@ -22,6 +22,9 @@ import { BuildPlan } from './screens/BuildPlan'
 import { EarGuide } from './screens/EarGuide'
 import { SongPage } from './screens/SongPage'
 import { ExercisePage } from './screens/practice/ExercisePage'
+import { Gig } from './screens/gig/Gig'
+import { GigSetlist } from './screens/gig/GigSetlist'
+import { GigSong } from './screens/gig/GigSong'
 import { installPageTracking, trackPage } from './lib/events'
 import { applyUpdate } from './lib/sw'
 
@@ -78,6 +81,9 @@ export function App() {
       break
     case 'song':
       screen = <SongPage query={route.query} />
+      break
+    case 'gig':
+      screen = second === 'set' && route.segments[2] ? <GigSetlist id={route.segments[2]} /> : second === 'song' && route.segments[2] ? <GigSong id={route.segments[2]} query={route.query} /> : <Gig />
       break
     case 'settings':
       screen = <Settings />

@@ -15,6 +15,7 @@ export const NAV: NavItem[] = [
   { to: '/plan', label: 'Plan', icon: 'plan', match: (p) => p.startsWith('/plan') },
   { to: '/lessons', label: 'Lessons', icon: 'lessons', match: (p) => p.startsWith('/lessons') },
   { to: '/lab', label: 'Fretboard Lab', icon: 'lab', match: (p) => p.startsWith('/lab') },
+  { to: '/gig', label: 'Gig', icon: 'gig', match: (p) => p.startsWith('/gig') },
   { to: '/progress', label: 'Progress', icon: 'progress', match: (p) => p.startsWith('/progress') },
   { to: '/assessment', label: 'Assessment', icon: 'vision', match: (p) => p.startsWith('/assessment') },
   { to: '/settings', label: 'Settings', icon: 'settings', match: (p) => p.startsWith('/settings') },

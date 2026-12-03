@@ -164,6 +164,23 @@ export function songsUser(req: { module: unknown; genre: string; count: number; 
     .join('\n\n')
 }
 
+/* ---------------- gig charts ---------------- */
+
+export function chartSystem(): string {
+  return `You write gig charts for Practice Coach the way a working bandleader writes them by hand: Nashville numbers, jazz qualities, one line per section, a roadmap.
+NOTATION (follow exactly; the app parses it):
+- Bars separated by "|". Start and end each section with "|". Two chords in one bar: "1 4" (space). A chord held for a bar you've already written: "%". A repeated section ends ":||" (and may start "||:"). Repeat counts and feel go in the note ("2x", "3x", "light groove").
+- Chords are degrees of the MAJOR scale of the key with the quality right after: 1, 4, 5 (majors), 6-7 (minor 7), 2-7, 1Δ (major 7), 4Δ, 17 (dominant 7), 57(#9), 57(b13), 7ø (half-diminished), 5#° (diminished), 4#°, b7, b6Δ, b3-7, 2-9(11), 511 (5 with the 11), 1sus4, 17sus4, 5/7 and 1/3 for slash chords (chord over bass degree), 4/1.
+- In a minor key still number from the parallel major: Grapevine in Cm is "1-", "57", "47", "6-".
+- Section labels: I (intro), V, Pre, C (chorus), C2 when a chorus differs, B (bridge), A/B for AABA tunes, Solo, Vamp, Tag, Out, Interlude. For a one-form song (a blues, Stand by Me) use one section "Form".
+- The form is the roadmap in played order, with solo sections written like "Solo: V / Pre / C".
+RULES: write the changes most bands play (the hit record's version, in the recording's key unless a key is given: then write the degrees the same, the key field is what changes). Keep it to the chart: no lyrics (the player pastes their own lyric sheet). Be honest in confidence: "low" for an obscure song or one you half remember, and say in tips what to check against the record. No filler.`
+}
+
+export function chartUser(req: { title: string; artist?: string | null; key?: string | null; notes?: string | null }): string {
+  return [`SONG: ${req.title}${req.artist ? ` — ${req.artist}` : ''}`, req.key ? `THE BAND'S KEY: ${req.key}` : 'KEY: the recording\'s key', req.notes ? `NOTES FROM THE PLAYER: ${req.notes}` : '', 'Write the chart.'].filter(Boolean).join('\n')
+}
+
 /* ---------------- end-of-module re-check ---------------- */
 
 export function recheckSystem(): string {

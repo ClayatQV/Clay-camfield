@@ -39,6 +39,39 @@ export type Session = {
   finishedAt: string
 }
 
+/* ---------------- gig tab ---------------- */
+
+export type GigSection = {
+  id: string
+  label: string
+  /** bars in chart notation: "| 1 | % | 4 | 5 :||" (numbers or names) */
+  bars: string
+  repeat: number | null
+  /** lyrics with chords in [brackets] */
+  lyrics: string
+  note: string
+}
+export type GigVideoKind = 'original' | 'chords' | 'tutorial' | 'backing'
+export type GigSong = {
+  id: string
+  title: string
+  artist: string
+  key: string
+  tempo: number | null
+  feel: string
+  sections: GigSection[]
+  /** the roadmap: section labels in played order */
+  form: string[]
+  notes: string
+  tips: string[]
+  videos: Partial<Record<GigVideoKind, { id: string; title: string | null }>>
+  layout: { columns: 1 | 2; font: number; chords: 'none' | 'numbers' | 'names' }
+  learned: boolean
+  updatedAt: string
+}
+export type Setlist = { id: string; name: string; items: { songId: string; cut: boolean }[]; createdAt: string }
+export type GigState = { songs: Record<string, GigSong>; setlists: Record<string, Setlist>; order: string[] }
+
 /** A weekly review from the coach, with the player's decisions on its proposals. */
 export type CoachReview = { id: string; at: string; note: string; proposals: (Proposal & { status: 'open' | 'accepted' | 'vetoed' })[] }
 export type Recheck = { at: string; moduleId: string; results: { skill: string; question: string; passed: boolean; level: number | null }[] }
@@ -165,6 +198,7 @@ export type AppData = {
   /** The activity log (capped; see lib/events.ts). */
   events: AppEvent[]
   coach: CoachState
+  gig: GigState
   draft: Draft | null
   labTime: LabTime
   assessment: AssessmentState
@@ -198,6 +232,7 @@ export function defaultData(): AppData {
     songs: {},
     events: [],
     coach: { memory: null, lastReviewAt: null, reviews: [], tempoTargets: {}, rechecks: [] },
+    gig: { songs: {}, setlists: {}, order: [] },
     draft: null,
     labTime: {},
     assessment: { draft: null, results: [], dismissedPrompt: false },
@@ -293,6 +328,51 @@ export function normalize(raw: unknown): AppData {
         guideAt: typeof v.guideAt === 'string' ? v.guideAt : null,
       }
     }
+  }
+  if (isObj(raw.gig)) {
+    const g = raw.gig
+    if (isObj(g.songs)) {
+      for (const [id, v] of Object.entries(g.songs)) {
+        if (!isObj(v) || typeof v.title !== 'string') continue
+        const lay = isObj(v.layout) ? v.layout : {}
+        d.gig.songs[id] = {
+          id,
+          title: v.title,
+          artist: typeof v.artist === 'string' ? v.artist : '',
+          key: typeof v.key === 'string' && v.key ? v.key : 'C',
+          tempo: Number(v.tempo) > 0 ? Math.round(Number(v.tempo)) : null,
+          feel: typeof v.feel === 'string' ? v.feel : '',
+          sections: Array.isArray(v.sections)
+            ? v.sections
+                .filter((s) => isObj(s) && typeof s.label === 'string')
+                .map((s, i) => {
+                  const r = s as Record<string, unknown>
+                  return { id: typeof r.id === 'string' ? r.id : `s${i}`, label: String(r.label), bars: typeof r.bars === 'string' ? r.bars : '', repeat: Number(r.repeat) > 1 ? Math.round(Number(r.repeat)) : null, lyrics: typeof r.lyrics === 'string' ? r.lyrics : '', note: typeof r.note === 'string' ? r.note : '' }
+                })
+            : [],
+          form: Array.isArray(v.form) ? v.form.filter((x): x is string => typeof x === 'string') : [],
+          notes: typeof v.notes === 'string' ? v.notes : '',
+          tips: Array.isArray(v.tips) ? v.tips.filter((x): x is string => typeof x === 'string') : [],
+          videos: isObj(v.videos) ? (Object.fromEntries(Object.entries(v.videos).filter(([, x]) => isObj(x) && typeof x.id === 'string')) as GigSong['videos']) : {},
+          layout: { columns: lay.columns === 2 ? 2 : 1, font: Math.min(28, Math.max(10, Number(lay.font) || 15)), chords: lay.chords === 'numbers' || lay.chords === 'names' ? lay.chords : 'none' },
+          learned: !!v.learned,
+          updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : new Date(0).toISOString(),
+        }
+      }
+    }
+    if (isObj(g.setlists)) {
+      for (const [id, v] of Object.entries(g.setlists)) {
+        if (!isObj(v) || typeof v.name !== 'string') continue
+        d.gig.setlists[id] = {
+          id,
+          name: v.name,
+          items: Array.isArray(v.items) ? v.items.filter((x) => isObj(x) && typeof x.songId === 'string' && d.gig.songs[x.songId as string]).map((x) => ({ songId: String((x as Record<string, unknown>).songId), cut: !!(x as Record<string, unknown>).cut })) : [],
+          createdAt: typeof v.createdAt === 'string' ? v.createdAt : new Date(0).toISOString(),
+        }
+      }
+    }
+    d.gig.order = Array.isArray(g.order) ? g.order.filter((x): x is string => typeof x === 'string' && !!d.gig.setlists[x]) : Object.keys(d.gig.setlists)
+    for (const id of Object.keys(d.gig.setlists)) if (!d.gig.order.includes(id)) d.gig.order.push(id)
   }
   if (isObj(raw.coach)) {
     const c = raw.coach

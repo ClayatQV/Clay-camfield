@@ -4,7 +4,7 @@
  */
 import { ask } from './claude.js'
 import { cleanLabQuery } from './lab-vocab.js'
-import { BLOCK_BUDGET, earSystem, earUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
+import { BLOCK_BUDGET, chartSystem, chartUser, earSystem, earUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
 import {
   EarGuideSchema,
   type EarGuide,
@@ -18,6 +18,9 @@ import {
   RecheckResponseSchema,
   type RecheckRequest,
   type RecheckResponse,
+  ChartSchema,
+  type Chart,
+  type ChartRequest,
   InterviewResponseSchema,
   ModuleSchema,
   ModulesSchema,
@@ -103,6 +106,11 @@ export async function songs(req: SongsRequest): Promise<SongsResponse> {
     return true
   })
   return { ...out, songs }
+}
+
+/** A gig chart in Nashville numbers, written from memory and marked with a confidence. */
+export async function chart(req: ChartRequest): Promise<Chart> {
+  return ask({ system: chartSystem(), user: chartUser(req), schema: ChartSchema, effort: 'medium', maxTokens: 3000 })
 }
 
 /** Two questions with right answers when a module ends; the skill map moves on proof. */

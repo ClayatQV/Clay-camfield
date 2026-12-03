@@ -22,7 +22,7 @@ Things from the review that need a decision or a design conversation before buil
 15. **Session length beyond 30/60.** *(Built Nov 21: Short / Full computed from the plan.)* Original note: Any minutes can be set on the Build page and parts scale, but the Practice toggle still shows 30/60. Replace the toggle with the plan's own length and a "short day" option?
 
 ## Product
-16. **Gig setlist learning.** Import a Spotify playlist or a setlist and get help learning 40 songs fast (charts, keys, forms, the tricky parts). A separate feature; where does it sit on the roadmap?
+16. **Gig setlist learning.** *(Built Dec 3 as the Gig tab: setlists, number charts, lyric sheets, in-app videos, coach-drafted charts. Open: drag-to-reorder and drag-a-chord editing, one-PDF export of a set, Spotify links, building charts from chord videos.)* Import a Spotify playlist or a setlist and get help learning 40 songs fast (charts, keys, forms, the tricky parts). A separate feature; where does it sit on the roadmap?
 17. **Free assessment as the front door.** Free assessment + profile online, "Build your practice routine," one free week or module, then pay. Shapes what needs accounts and payments. When?
 18. **Speed.** Questions arrive in 6–13 s batches. Prefetching the next batch while the player answers isn't possible when questions depend on answers, but the coach could prepare two alternative next screens (yes-branch / no-branch) for yes/no questions. Worth the extra cost (roughly double per call)?
 19. **Taste beyond artists.** He wants the taste profile to open doors: albums, not just artists (done), and recommendations he wouldn't find himself. How far should the coach go off his known names?

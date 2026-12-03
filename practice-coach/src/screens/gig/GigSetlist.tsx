@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { Icon } from '../../components/Icon'
+import { toast } from '../../components/Toast'
+import { addToSetlist, importTitles, renameSetlist, saveSong, blankSong, setItems } from '../../gig/actions'
+import { href, navigate } from '../../lib/router'
+import { useData } from '../../store/store'
+
+/** One setlist: order, cuts, keys, learned marks, printing, and adding songs. */
+export function GigSetlist({ id }: { id: string }) {
+  const { gig } = useData()
+  const set = gig.setlists[id]
+  const [adding, setAdding] = useState(false)
+  const [paste, setPaste] = useState('')
+  const [pick, setPick] = useState('')
+  if (!set) {
+    return (
+      <div className="screen">
+        <div className="card empty">
+          <h2>No such setlist</h2>
+          <a className="btn primary" href={href('/gig')}>
+            Back to Gig
+          </a>
+        </div>
+      </div>
+    )
+  }
+  const items = set.items
+  const move = (i: number, d: number) => {
+    const j = i + d
+    if (j < 0 || j >= items.length) return
+    const next = [...items]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    setItems(id, next)
+  }
+  const live = items.filter((i) => !i.cut)
+  const inLib = Object.values(gig.songs).filter((s) => !items.some((i) => i.songId === s.id)).sort((a, b) => a.title.localeCompare(b.title))
+
+  return (
+    <div className="screen gig-set">
+      <a className="back-link no-print" href={href('/gig')}>
+        <Icon name="back" size={20} /> Gig
+      </a>
+      <div className="screen-head">
+        <span className="eyebrow">Setlist</span>
+        <input className="h1-input" value={set.name} onChange={(e) => renameSetlist(id, e.target.value)} aria-label="Setlist name" />
+        <p className="muted small">
+          {live.length} songs{items.length > live.length ? `, ${items.length - live.length} cut` : ''} · {live.filter((i) => gig.songs[i.songId]?.learned).length} learned
+        </p>
+      </div>
+
+      <ol className="setlist-items">
+        {items.map((it, i) => {
+          const s = gig.songs[it.songId]
+          if (!s) return null
+          return (
+            <li key={it.songId} className={`setlist-item${it.cut ? ' cut' : ''}${s.learned ? ' learned' : ''}`}>
+              <span className="num mono">{i + 1}</span>
+              <a className="grow" href={href(`/gig/song/${s.id}`)}>
+                <strong>{s.title}</strong>
+                {s.artist && <span className="muted small"> · {s.artist}</span>}
+                <div className="small muted">
+                  {s.sections.some((x) => x.bars.trim()) ? 'chart' : 'no chart'}
+                  {s.sections.some((x) => x.lyrics.trim()) ? ' · lyrics' : ''}
+                  {s.videos.original || s.videos.chords ? ' · video' : ''}
+                </div>
+              </a>
+              <span className="chart-key sm">{s.key}</span>
+              <div className="row no-print" style={{ gap: 2 }}>
+                <button className="btn sm icon" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">
+                  ↑
+                </button>
+                <button className="btn sm icon" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Move down">
+                  ↓
+                </button>
+                <button className={`btn sm${s.learned ? ' primary' : ''}`} onClick={() => saveSong({ ...s, learned: !s.learned })} title="Learned">
+                  <Icon name="check" size={14} />
+                </button>
+                <button className="btn sm ghost" onClick={() => setItems(id, items.map((x, k) => (k === i ? { ...x, cut: !x.cut } : x)))} title={it.cut ? 'Put back in the set' : 'Cut from the set (stays in the library)'}>
+                  {it.cut ? 'Restore' : 'Cut'}
+                </button>
+                <button className="btn sm ghost" onClick={() => setItems(id, items.filter((_, k) => k !== i))} aria-label="Remove from setlist">
+                  <Icon name="close" size={14} />
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <section className="card no-print">
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => setAdding((a) => !a)}>
+            <Icon name="plus" size={16} /> Add songs
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              const s = blankSong()
+              saveSong(s)
+              addToSetlist(id, s.id)
+              navigate(`/gig/song/${s.id}?tab=edit`)
+            }}
+          >
+            New song
+          </button>
+          <button className="btn" onClick={() => window.print()}>
+            <Icon name="print" size={16} /> Print the list
+          </button>
+        </div>
+        {adding && (
+          <div className="stack-sm" style={{ marginTop: 8 }}>
+            {inLib.length > 0 && (
+              <div className="row">
+                <select className="input grow" value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Song from your library">
+                  <option value="">From your library…</option>
+                  {inLib.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                      {s.artist ? ` · ${s.artist}` : ''} ({s.key})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="btn primary"
+                  disabled={!pick}
+                  onClick={() => {
+                    addToSetlist(id, pick)
+                    setPick('')
+                  }}
+                >
+                  Add
+                </button>
+              </div>
+            )}
+            <textarea className="input" rows={5} placeholder={'Or paste titles, one per line'} value={paste} onChange={(e) => setPaste(e.target.value)} />
+            <button
+              className="btn primary"
+              disabled={!paste.trim()}
+              onClick={() => {
+                const n = importTitles(id, paste)
+                toast(`${n} song${n === 1 ? '' : 's'} added`)
+                setPaste('')
+                setAdding(false)
+              }}
+            >
+              Import these
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

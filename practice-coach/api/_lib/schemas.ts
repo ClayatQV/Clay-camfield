@@ -221,6 +221,31 @@ export const SongsRequestSchema = z.object({
 })
 export type SongsRequest = z.infer<typeof SongsRequestSchema>
 
+/* ---------------- gig charts ---------------- */
+
+export const ChartSectionSchema = z.object({
+  label: z.string().describe('I, V, Pre, C, B, A, Solo, Tag, Vamp, Out, Interlude, or "Form" for a one-form song'),
+  bars: z.string().describe('the bars in Nashville numbers: "|" between bars, "%" repeats the last bar, ":||" closes a repeat, two chords in one bar separated by a space ("1 2-7"), qualities right after the degree: 1, 6-7, 4Δ, 57, b6Δ, 2ø, 5#°, 1/3, 57(#9), 2-9(11). Empty string when the section has no chords (a free intro)'),
+  note: z.string().nullable().describe('a short performance note: "riff", "gtr improv", "2x light groove", "hits on 1"'),
+})
+export const ChartSchema = z.object({
+  key: z.string().describe('the key the recording is in, e.g. "G", "Cm", "Ab"'),
+  tempo: z.number().int().nullable().describe('bpm, or null if unsure'),
+  feel: z.string().nullable().describe('"slow 12/8", "medium swing", "straight 8ths at 96"'),
+  sections: z.array(ChartSectionSchema).describe('each distinct section once, with its bars'),
+  form: z.array(z.string()).describe('the roadmap: section labels in played order, e.g. ["I","V","Pre","C","V","Pre","C2","Solo: V/Pre/C","C","Vamp"]'),
+  tips: z.array(z.string()).describe('2–4 things a gigging player needs: the signature riff, the stop, the turnaround, how the ending goes'),
+  confidence: z.enum(['high', 'medium', 'low']).describe('how sure you are of these changes from memory'),
+})
+export type Chart = z.infer<typeof ChartSchema>
+export const ChartRequestSchema = z.object({
+  title: z.string().min(1).max(200),
+  artist: z.string().max(200).nullable().optional(),
+  key: z.string().max(10).nullable().optional().describe('the key the band plays it in, if known'),
+  notes: z.string().max(500).nullable().optional(),
+})
+export type ChartRequest = z.infer<typeof ChartRequestSchema>
+
 /* ---------------- end-of-module re-check ---------------- */
 
 export const RecheckScreenSchema = ScreenSchema.extend({
