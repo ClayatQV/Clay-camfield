@@ -46,5 +46,6 @@ Things from the review that need a decision or a design conversation before buil
 - Drag-to-reorder songs and drag-a-chord editing (arrows and click-to-place today).
 - A chord line per lyric line when the section's bars are known but no chords have been placed (today the bars row sits above the section's lyrics; "Place chords" refines).
 - Private playlists (needs Spotify / Apple sign-in), Tidal and Amazon Music links.
-- A YouTube Data API key for steadier video and playlist reads; the public-page readers work but can change under us.
+- A YouTube Data API key for steadier video and playlist reads; the public-page readers work but can change under us (it already happened once, Dec 3: the playlist page changed layout; fixed, with the RSS feed as a safety net).
+- Video titles that run "Title - Artist" with an unrelated channel name (e.g. "I Want You Back - The Jackson 5" on a fan channel) still land artist-first; fix in the editor, or we add a Deezer lookup to confirm which half is the artist.
 - Setlist timing (durations from the import are read but not yet shown as a running total).
