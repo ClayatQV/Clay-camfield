@@ -1,0 +1,234 @@
+/**
+ * Read a public playlist from a link: Spotify (playlist or album), Apple
+ * Music, YouTube / YouTube Music, Deezer. No API keys: the server fetches the
+ * public page and reads the track list the page itself ships. Private
+ * playlists can't be read this way; the app says so and offers paste.
+ */
+export type Track = { title: string; artist: string; album: string | null; seconds: number | null }
+export type PlaylistResult = { name: string; source: 'spotify' | 'apple' | 'youtube' | 'deezer'; tracks: Track[] }
+
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15'
+
+async function fetchText(url: string, headers: Record<string, string> = {}): Promise<string> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 15000)
+  try {
+    const res = await fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'en-US,en;q=0.9', accept: 'text/html,application/json;q=0.9,*/*;q=0.8', ...headers }, signal: ctl.signal, redirect: 'follow' })
+    if (!res.ok) throw new Error(`${res.status}`)
+    return await res.text()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export function detect(url: string): { source: PlaylistResult['source']; id: string; kind: string } | null {
+  let u: URL
+  try {
+    u = new URL(url.trim())
+  } catch {
+    return null
+  }
+  const h = u.hostname.replace(/^www\./, '')
+  if (h === 'open.spotify.com' || h.endsWith('.spotify.com')) {
+    const m = u.pathname.match(/\/(?:intl-[a-z]{2}\/)?(playlist|album)\/([A-Za-z0-9]+)/)
+    if (m) return { source: 'spotify', kind: m[1], id: m[2] }
+  }
+  if (h === 'music.apple.com' || h === 'itunes.apple.com') {
+    const m = u.pathname.match(/\/(playlist|album)\/[^/]+\/((?:pl\.)?[A-Za-z0-9.-]+)/) ?? u.pathname.match(/\/(playlist|album)\/((?:pl\.)?[A-Za-z0-9.-]+)/)
+    if (m) return { source: 'apple', kind: m[1], id: m[2] }
+  }
+  if (h === 'youtube.com' || h === 'music.youtube.com' || h === 'm.youtube.com' || h === 'youtu.be') {
+    const list = u.searchParams.get('list')
+    if (list) return { source: 'youtube', kind: 'playlist', id: list }
+  }
+  if (h === 'deezer.com' || h.endsWith('.deezer.com') || h === 'deezer.page.link') {
+    const m = u.pathname.match(/\/(playlist|album)\/(\d+)/)
+    if (m) return { source: 'deezer', kind: m[1], id: m[2] }
+  }
+  return null
+}
+
+/* ---------------- parsers (exported for tests) ---------------- */
+
+const text = (o: unknown): string => {
+  if (!o || typeof o !== 'object') return typeof o === 'string' ? o : ''
+  const r = o as { simpleText?: string; runs?: { text?: string }[] }
+  if (typeof r.simpleText === 'string') return r.simpleText
+  if (Array.isArray(r.runs)) return r.runs.map((x) => x.text ?? '').join('')
+  return ''
+}
+
+/** Spotify embed page: __NEXT_DATA__ → entity.trackList. */
+export function parseSpotifyEmbed(html: string): PlaylistResult | null {
+  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/)
+  if (!m) return null
+  let data: unknown
+  try {
+    data = JSON.parse(m[1])
+  } catch {
+    return null
+  }
+  const entity = dig(data, ['props', 'pageProps', 'state', 'data', 'entity']) as Record<string, unknown> | undefined
+  if (!entity) return null
+  const list = (entity.trackList as Record<string, unknown>[] | undefined) ?? []
+  const tracks: Track[] = list
+    .map((t) => ({ title: String(t.title ?? ''), artist: String(t.subtitle ?? ''), album: null, seconds: Number(t.duration) > 0 ? Math.round(Number(t.duration) / 1000) : null }))
+    .filter((t) => t.title)
+  return { name: String(entity.name ?? entity.title ?? 'Spotify playlist'), source: 'spotify', tracks }
+}
+
+/** Apple Music page: JSON-LD MusicPlaylist/MusicAlbum with track[]. */
+export function parseApple(html: string): PlaylistResult | null {
+  const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+  for (const b of blocks) {
+    let j: unknown
+    try {
+      j = JSON.parse(b)
+    } catch {
+      continue
+    }
+    const arr = Array.isArray(j) ? j : [j]
+    for (const node of arr) {
+      const n = node as Record<string, unknown>
+      const type = String(n['@type'] ?? '')
+      if (!/MusicPlaylist|MusicAlbum/.test(type)) continue
+      const list = (n.track as Record<string, unknown>[] | undefined) ?? (n.tracks as Record<string, unknown>[] | undefined) ?? []
+      const albumArtist = artistName(n.byArtist)
+      const tracks: Track[] = list
+        .map((t) => ({ title: String(t.name ?? ''), artist: artistName(t.byArtist) || albumArtist, album: typeof n.name === 'string' && type.includes('Album') ? n.name : null, seconds: isoSeconds(t.duration) }))
+        .filter((t) => t.title)
+      if (tracks.length) return { name: String(n.name ?? 'Apple Music playlist'), source: 'apple', tracks }
+    }
+  }
+  // Fallback: serialized server data lists songs with artistName
+  const s = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/)
+  if (s) {
+    try {
+      const j = JSON.parse(s[1])
+      const tracks: Track[] = []
+      const name = dig(j, [0, 'data', 'seoData', 'ogTitle']) as string | undefined
+      walk(j, (o) => {
+        const r = o as Record<string, unknown>
+        if (typeof r.title === 'string' && typeof r.artistName === 'string' && r.contentDescriptor && !tracks.some((t) => t.title === r.title && t.artist === r.artistName)) tracks.push({ title: r.title, artist: r.artistName, album: null, seconds: null })
+      })
+      if (tracks.length) return { name: name ?? 'Apple Music playlist', source: 'apple', tracks }
+    } catch {
+      /* fall through */
+    }
+  }
+  return null
+}
+
+/** YouTube playlist page: ytInitialData → playlistVideoRenderer items, with video-title cleanup. */
+export function parseYouTubePlaylist(html: string): PlaylistResult | null {
+  const m = html.match(/ytInitialData\s*=\s*(\{.*?\});\s*<\/script>/s) ?? html.match(/ytInitialData"\]\s*=\s*(\{.*?\});/s)
+  if (!m) return null
+  let data: unknown
+  try {
+    data = JSON.parse(m[1])
+  } catch {
+    return null
+  }
+  const tracks: Track[] = []
+  const seen = new Set<string>()
+  walk(data, (o) => {
+    const r = (o as Record<string, unknown>).playlistVideoRenderer as Record<string, unknown> | undefined
+    if (!r || typeof r.videoId !== 'string' || seen.has(r.videoId)) return
+    seen.add(r.videoId)
+    const { title, artist } = cleanVideoTitle(text(r.title), text(r.shortBylineText))
+    tracks.push({ title, artist, album: null, seconds: Number(r.lengthSeconds) > 0 ? Number(r.lengthSeconds) : null })
+  })
+  const name = (dig(data, ['metadata', 'playlistMetadataRenderer', 'title']) as string | undefined) ?? (dig(data, ['header', 'playlistHeaderRenderer', 'title', 'simpleText']) as string | undefined) ?? 'YouTube playlist'
+  return { name, source: 'youtube', tracks }
+}
+
+/** Deezer public API JSON. */
+export function parseDeezer(json: string): PlaylistResult | null {
+  try {
+    const j = JSON.parse(json) as Record<string, unknown>
+    const list = ((j.tracks as Record<string, unknown>)?.data as Record<string, unknown>[] | undefined) ?? []
+    const tracks: Track[] = list.map((t) => ({ title: String(t.title ?? ''), artist: String((t.artist as Record<string, unknown>)?.name ?? ''), album: String((t.album as Record<string, unknown>)?.title ?? '') || null, seconds: Number(t.duration) > 0 ? Number(t.duration) : null })).filter((t) => t.title)
+    return { name: String(j.title ?? 'Deezer playlist'), source: 'deezer', tracks }
+  } catch {
+    return null
+  }
+}
+
+/** "Otis Redding - (Sittin' On) The Dock Of The Bay (Official Music Video)" → title + artist. */
+export function cleanVideoTitle(raw: string, channel: string): { title: string; artist: string } {
+  let t = raw
+    .replace(/\s*[(\[][^)\]]*(official|video|audio|lyric|lyrics|hd|hq|remaster(ed)?|visualizer|live|version|mono|stereo|4k|clip|mv)[^)\]]*[)\]]/gi, '')
+    .replace(/\s*\|\s*.*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const split = t.split(/\s+[-–—]\s+/)
+  let artist = channel.replace(/\s*-\s*topic$/i, '').replace(/VEVO$/i, '').trim()
+  if (split.length >= 2) {
+    artist = split[0].trim()
+    t = split.slice(1).join(' - ').trim()
+  }
+  t = t.replace(/^"|"$/g, '').trim()
+  return { title: t || raw, artist }
+}
+
+/* ---------------- fetch by provider ---------------- */
+
+export async function readPlaylist(url: string): Promise<PlaylistResult> {
+  const d = detect(url)
+  if (!d) throw new Error('That link isn’t a Spotify, Apple Music, YouTube or Deezer playlist or album.')
+  if (d.source === 'spotify') {
+    const html = await fetchText(`https://open.spotify.com/embed/${d.kind}/${d.id}`)
+    const r = parseSpotifyEmbed(html)
+    if (!r || !r.tracks.length) throw new Error('Spotify gave no track list. Is the playlist public? Private and collaborative playlists can’t be read from a link; paste the titles instead.')
+    return r
+  }
+  if (d.source === 'apple') {
+    const html = await fetchText(url.trim())
+    const r = parseApple(html)
+    if (!r || !r.tracks.length) throw new Error('Apple Music gave no track list from that page. Make sure the playlist is public (shared), or paste the titles.')
+    return r
+  }
+  if (d.source === 'youtube') {
+    const html = await fetchText(`https://www.youtube.com/playlist?list=${encodeURIComponent(d.id)}&hl=en`, { cookie: 'CONSENT=YES+1; PREF=hl=en' })
+    const r = parseYouTubePlaylist(html)
+    if (!r || !r.tracks.length) throw new Error('YouTube gave no videos for that playlist. Is it public or unlisted?')
+    return r
+  }
+  const json = await fetchText(`https://api.deezer.com/${d.kind}/${d.id}`)
+  const r = parseDeezer(json)
+  if (!r || !r.tracks.length) throw new Error('Deezer gave no track list for that link.')
+  return r
+}
+
+/* ---------------- helpers ---------------- */
+
+function dig(o: unknown, path: (string | number)[]): unknown {
+  let cur = o
+  for (const k of path) {
+    if (cur == null || typeof cur !== 'object') return undefined
+    cur = (cur as Record<string | number, unknown>)[k]
+  }
+  return cur
+}
+function walk(o: unknown, fn: (x: object) => void) {
+  if (Array.isArray(o)) {
+    for (const v of o) walk(v, fn)
+    return
+  }
+  if (!o || typeof o !== 'object') return
+  fn(o)
+  for (const v of Object.values(o as Record<string, unknown>)) walk(v, fn)
+}
+function artistName(by: unknown): string {
+  if (!by) return ''
+  if (typeof by === 'string') return by
+  if (Array.isArray(by)) return by.map(artistName).filter(Boolean).join(', ')
+  const r = by as Record<string, unknown>
+  return typeof r.name === 'string' ? r.name : ''
+}
+function isoSeconds(d: unknown): number | null {
+  if (typeof d !== 'string') return null
+  const m = d.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/)
+  if (!m) return null
+  return Math.round(Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0))
+}

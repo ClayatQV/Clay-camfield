@@ -98,6 +98,22 @@ export function importTitles(setId: string, text: string): number {
   return n
 }
 
+/** Songs from a playlist read: create or reuse by title, add to the setlist in order. */
+export function importTracks(setId: string, tracks: { title: string; artist: string }[]): number {
+  let n = 0
+  for (const t of tracks) {
+    const song = songByTitle(t.title, '', t.artist)
+    if (!song.artist && t.artist) patchSong(song.id, { artist: t.artist })
+    const s = getData().gig.setlists[setId]
+    if (s && !s.items.some((i) => i.songId === song.id)) {
+      setItems(setId, [...s.items, { songId: song.id, cut: false }])
+      n++
+    }
+  }
+  logEvent('gig-import', { tracks: n })
+  return n
+}
+
 const LABEL_RE = /^(I|Intro|V\d?|Verse\s*\d?|Pre|Pre-?chorus|C\d?|Chorus\s*\d?|B|Bridge|A\d?|Solo|Tag|Out|Outro|Vamp|Interlude|Hook|Break|Top|Ending|End|Turnaround|Form)\s*:?$/i
 
 /** Paste a lyric sheet ("Title / Key: G / V / lines…"): sections split on label lines or blank lines. Returns the sections. */

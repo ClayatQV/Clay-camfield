@@ -339,7 +339,7 @@ export function normalize(raw: unknown): AppData {
           id,
           title: v.title,
           artist: typeof v.artist === 'string' ? v.artist : '',
-          key: typeof v.key === 'string' && v.key ? v.key : 'C',
+          key: typeof v.key === 'string' ? v.key : 'C',
           tempo: Number(v.tempo) > 0 ? Math.round(Number(v.tempo)) : null,
           feel: typeof v.feel === 'string' ? v.feel : '',
           sections: Array.isArray(v.sections)

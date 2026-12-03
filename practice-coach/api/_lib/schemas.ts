@@ -246,6 +246,12 @@ export const ChartRequestSchema = z.object({
 })
 export type ChartRequest = z.infer<typeof ChartRequestSchema>
 
+/** A track read from a playlist link. */
+export type PlaylistTrack = { title: string; artist: string; album: string | null; seconds: number | null }
+export type PlaylistRead = { name: string; source: 'spotify' | 'apple' | 'youtube' | 'deezer'; tracks: PlaylistTrack[] }
+export const PlaylistRequestSchema = z.object({ url: z.string().min(8).max(600) })
+export type PlaylistRequest = z.infer<typeof PlaylistRequestSchema>
+
 /* ---------------- end-of-module re-check ---------------- */
 
 export const RecheckScreenSchema = ScreenSchema.extend({

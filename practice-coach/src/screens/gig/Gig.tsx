@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { toast } from '../../components/Toast'
-import { createSetlist, deleteSetlist, importTitles, saveSong, blankSong, seedTwoShades } from '../../gig/actions'
+import { createSetlist, deleteSetlist, importTitles, importTracks, saveSong, blankSong, seedTwoShades } from '../../gig/actions'
+import { PlaylistImport } from '../../components/PlaylistImport'
 import { href, navigate } from '../../lib/router'
 import { useData } from '../../store/store'
 
@@ -99,6 +100,14 @@ export function Gig() {
             </button>
           )}
         </form>
+        <PlaylistImport
+          onImport={(name, tracks) => {
+            const s = createSetlist(name)
+            const n = importTracks(s.id, tracks)
+            toast(`${n} song${n === 1 ? '' : 's'} added`)
+            navigate(`/gig/set/${s.id}`)
+          }}
+        />
         {gig.order.length > 0 && !Object.values(gig.setlists).some((s) => s.name === '2 Shades of Soul') && (
           <button className="linklike small" onClick={() => navigate(`/gig/set/${seedTwoShades()}`)}>
             Load the 2 Shades of Soul example set
@@ -134,7 +143,7 @@ export function Gig() {
                     {s.sections.some((x) => x.bars.trim()) ? 'chart' : ''}
                     {s.sections.some((x) => x.lyrics.trim()) ? ' · lyrics' : ''}
                   </span>
-                  <span className="chart-key sm">{s.key}</span>
+                  <span className="chart-key sm">{s.key || '?'}</span>
                 </a>
               </li>
             ))}

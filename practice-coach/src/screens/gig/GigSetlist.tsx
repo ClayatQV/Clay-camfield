@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { toast } from '../../components/Toast'
-import { addToSetlist, importTitles, renameSetlist, saveSong, blankSong, setItems } from '../../gig/actions'
+import { addToSetlist, applyChart, importTitles, importTracks, renameSetlist, saveSong, blankSong, setItems } from '../../gig/actions'
+import { PlaylistImport } from '../../components/PlaylistImport'
+import { getChart } from '../../ai/client'
+import { useAiStatus } from '../../ai/hooks'
 import { href, navigate } from '../../lib/router'
 import { useData } from '../../store/store'
 
@@ -12,6 +15,9 @@ export function GigSetlist({ id }: { id: string }) {
   const [adding, setAdding] = useState(false)
   const [paste, setPaste] = useState('')
   const [pick, setPick] = useState('')
+  const ai = useAiStatus()
+  const [drafting, setDrafting] = useState<{ i: number; n: number; title: string; failed: number } | null>(null)
+  const stopRef = useState({ stop: false })[0]
   if (!set) {
     return (
       <div className="screen">
@@ -34,6 +40,27 @@ export function GigSetlist({ id }: { id: string }) {
   }
   const live = items.filter((i) => !i.cut)
   const inLib = Object.values(gig.songs).filter((s) => !items.some((i) => i.songId === s.id)).sort((a, b) => a.title.localeCompare(b.title))
+  const needChart = live.map((i) => gig.songs[i.songId]).filter((s) => s && !s.sections.some((x) => x.bars.trim()))
+
+  /** Draft a chart for every live song that has none, one at a time, applying each as it lands. */
+  async function draftAll() {
+    stopRef.stop = false
+    const list = [...needChart]
+    let failed = 0
+    for (let i = 0; i < list.length; i++) {
+      if (stopRef.stop) break
+      const s = list[i]
+      setDrafting({ i: i + 1, n: list.length, title: s.title, failed })
+      try {
+        const c = await getChart({ title: s.title, artist: s.artist || null, key: s.key || null })
+        applyChart(s.id, c)
+      } catch {
+        failed++
+      }
+    }
+    setDrafting(null)
+    toast(failed ? `Charts drafted, ${failed} failed (try those again from the song)` : 'Charts drafted for the whole set. Check each one against the record.', 5000)
+  }
 
   return (
     <div className="screen gig-set">
@@ -64,7 +91,7 @@ export function GigSetlist({ id }: { id: string }) {
                   {s.videos.original || s.videos.chords ? ' · video' : ''}
                 </div>
               </a>
-              <span className="chart-key sm">{s.key}</span>
+              <span className="chart-key sm">{s.key || '?'}</span>
               <div className="row no-print" style={{ gap: 2 }}>
                 <button className="btn sm icon" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">
                   ↑
@@ -106,7 +133,32 @@ export function GigSetlist({ id }: { id: string }) {
           <button className="btn" onClick={() => window.print()}>
             <Icon name="print" size={16} /> Print the list
           </button>
+          {needChart.length > 0 && ai.configured && ai.hasPasscode && !drafting && (
+            <button className="btn primary" onClick={() => void draftAll()} title="The coach writes a draft chart for every song that has none, in Nashville numbers, in the recording's key">
+              Draft charts for {needChart.length} song{needChart.length === 1 ? '' : 's'}
+            </button>
+          )}
+          {drafting && (
+            <span className="row small" style={{ alignItems: 'center', gap: 8 }}>
+              <span className="ai-dots" aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+              Drafting {drafting.i} of {drafting.n} · {drafting.title}
+              <button className="btn sm ghost" onClick={() => (stopRef.stop = true)}>
+                Stop
+              </button>
+            </span>
+          )}
         </div>
+        <PlaylistImport
+          compact
+          onImport={(_, tracks) => {
+            const n = importTracks(id, tracks)
+            toast(`${n} song${n === 1 ? '' : 's'} added`)
+          }}
+        />
         {adding && (
           <div className="stack-sm" style={{ marginTop: 8 }}>
             {inLib.length > 0 && (

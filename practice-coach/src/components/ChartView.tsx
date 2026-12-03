@@ -20,8 +20,8 @@ export function ChartView({ song, mode, keyOverride, dense = false }: { song: Gi
             </div>
           )}
         </div>
-        <span className="chart-key" aria-label={`Key of ${key}`}>
-          {key}
+        <span className="chart-key" aria-label={`Key of ${key || 'unknown'}`}>
+          {key || '?'}
         </span>
       </div>
       {withBars.map((s) => {
