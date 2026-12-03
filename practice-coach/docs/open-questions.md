@@ -41,3 +41,10 @@ Things from the review that need a decision or a design conversation before buil
 - Activity log on the device; weekly coach review with accept/veto and memory; end-of-module re-checks; vamp loops for concepts.
 - Still open: a microphone level meter as a "sound was happening" signal (no transcription); audio-assisted transcription drafts; growing the video library; the AI judge for "tabs on screen".
 - Lab (Clay, Nov 25): hybrid arpeggio shapes and player-made shapes (choose the notes yourself, keep them), plus a scale overlay next to each chord's arpeggio. The slider and the arpeggio overlay are in; shapes are the next step.
+
+## Gig tab, open after the Dec 2–3 passes
+- Drag-to-reorder songs and drag-a-chord editing (arrows and click-to-place today).
+- A chord line per lyric line when the section's bars are known but no chords have been placed (today the bars row sits above the section's lyrics; "Place chords" refines).
+- Private playlists (needs Spotify / Apple sign-in), Tidal and Amazon Music links.
+- A YouTube Data API key for steadier video and playlist reads; the public-page readers work but can change under us.
+- Setlist timing (durations from the import are read but not yet shown as a running total).
