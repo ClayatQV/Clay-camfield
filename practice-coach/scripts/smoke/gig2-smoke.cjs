@@ -15,8 +15,14 @@ const LYRICS = { title: 'Stand by Me', artist: 'Ben E. King', album: null, secon
   await ctx.route('**/api/songsearch', (r) => r.fulfill({ json: { hits: [{ title: 'At Last', artist: 'Etta James', album: 'At Last!', seconds: 180 }] } }))
   await p.goto('http://localhost:4173/#/gig'); await p.waitForTimeout(400)
   await p.getByRole('button', { name: /Load the 2 Shades of Soul example/ }).click(); await p.waitForTimeout(600)
-  // Stand by Me: open → lyrics auto-fetched, video auto-picked
+  // Stand by Me: open → lyrics auto-fetched into lyric-only sections, video auto-picked
   await p.locator('.setlist-item', { hasText: 'Stand by Me' }).locator('a').click(); await p.waitForTimeout(1500)
+  const lyricOnlyLabels = await p.locator('.sheet2-label').allInnerTexts()
+  // The example set ships without charts (Clay scrapped his Charts v3 pages): give it one through the editor
+  await p.getByRole('tab', { name: 'Edit' }).click(); await p.waitForTimeout(200)
+  await p.locator('textarea.sheet-editor').fill('Title: Stand by Me\nArtist: Ben E. King\nKey: Ab\nTempo: 118\nFeel: 12/8 ballad\nForm: I V C V C\n\n[I] | 1 | % | 6-7 | % | 4 511 | 1 |\n\n[V] | 1 | % | 6-7 | % | 4 | 511 | 1 | % |\nWhen the night has come\nAnd the land is dark\n\n[C] | 1 | % | 6-7 | % | 4 | 511 | 1 | % |\nSo darlin darlin stand by me\nOh stand by me\n')
+  await p.waitForTimeout(900)
+  await p.getByRole('tab', { name: 'Play' }).click(); await p.waitForTimeout(400)
   const labels = await p.locator('.sheet2-label').allInnerTexts()
   const bars = await p.locator('.bars-row').first().innerText()
   const sup = await p.locator('.bar2 .ch sup').count()
@@ -53,6 +59,6 @@ const LYRICS = { title: 'Stand by Me', artist: 'Ben E. King', album: null, secon
   const hit = await p.locator('.quick-hits .video-hit').count()
   await p.locator('.quick-hits .video-hit button').first().click(); await p.waitForTimeout(300)
   const added = await p.locator('.setlist-item', { hasText: 'At Last' }).count()
-  console.log(JSON.stringify({ labels, bars: bars.replace(/\n/g, ' '), sup, videoMounted, form: form.replace(/\n/g, ' '), barsNames: barsNames.replace(/\n/g, ' '), labelsAfter, performFont, sidebar, first, second, hit, added, errs }, null, 1))
+  console.log(JSON.stringify({ lyricOnlyLabels, labels, bars: bars.replace(/\n/g, ' '), sup, videoMounted, form: form.replace(/\n/g, ' '), barsNames: barsNames.replace(/\n/g, ' '), labelsAfter, performFont, sidebar, first, second, hit, added, errs }, null, 1))
   await browser.close()
 })()

@@ -44,7 +44,7 @@ Tests: 13 files, 69 tests, all passing. `tsc -b` clean.
 - `src/components/` — `ChordSheet` (the chart), `LyricSheet`, `VideoFinder`, `VideoWorkbench`
   (player, speed, sections, loop), `PlaylistImport`, `VampPlayer`, `CoachReview`, `RecheckCard`.
 - `public/fretboard-lab.html` — the embedded Fretboard Lab (posts `bpm` to the parent).
-- `src/content/gigSeed.ts` — the "2 Shades of Soul" example set (33 titles, 20 charts, no lyrics).
+- `src/content/gigSeed.ts` — the "2 Shades of Soul" example set (33 titles, artists, keys, cuts; no charts, no lyrics).
 
 ## What each tab does today
 - **Home / Today / Practice:** plan-driven sessions of any length, one exercise page per part
@@ -74,7 +74,6 @@ A Vercel deploy from a push to `main` takes about a minute.
 
 ## Open with Clay (ask, do not guess)
 Full list in `docs/open-questions.md`. The ones most likely to come up next:
-- Meaning of the `5"`, `5''` and `*` marks in his My Girl and Ooo Baby Baby charts.
 - Whether to get a YouTube Data API key (steadier video and playlist reads).
 - Gig: drag-reorder, drag chords onto words, Tidal/Amazon links, per-song timing, private playlists.
 - Video titles shaped "Title - Artist" on fan channels still import artist-first.
@@ -89,5 +88,5 @@ blocks in fixed order). Not started; the AI interviewer covers the gap for now.
 - Playwright smokes seed the passcode with `ctx.addInitScript` before the app boots.
 - Node's `fetch` ignores the sandbox proxy; the live scripts shell out to `curl`.
 - When Vercel "silently" stops serving a new route, count the functions: the Hobby limit is 12.
-- Clay's handwritten chart PDFs were references for his workflow, not for the look; he said to
-  disregard them for layout.
+- Clay's handwritten "Charts v3" PDF was a reference for his workflow, not for the look, and on Dec 3
+  he had its charts removed from the example set. His `5"` mark means a 5 11 chord (`511`).

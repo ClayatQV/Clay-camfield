@@ -248,6 +248,5 @@ export function seedTwoShades(): string {
 }
 
 function fromSeed(seed: SeedSong): GigSong {
-  const sections = seed.sections.map((s) => ({ ...blankSection(s.label), bars: s.bars ?? '', repeat: s.repeat ?? null, note: s.note ?? '' }))
-  return { ...blankSong(seed.title, seed.key), artist: seed.artist ?? '', sections, form: seed.form ?? sections.map((s) => s.label), notes: seed.notes ?? '' }
+  return { ...blankSong(seed.title, seed.key), artist: seed.artist ?? '' }
 }

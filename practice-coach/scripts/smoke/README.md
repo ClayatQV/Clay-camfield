@@ -11,7 +11,6 @@ locally, `npx playwright install chromium` first.
 npm run build && npx vite preview --port 4173 &
 mkdir -p shots
 node scripts/smoke/gig2-smoke.cjs      # Gig song page, auto lyrics, editor, perform mode, quick-add
-node scripts/smoke/gig-smoke.cjs       # Gig setlists, import, charts, lyric sheet
 node scripts/smoke/playlist-smoke.cjs  # playlist-link import UI (stubbed API)
 node scripts/smoke/lab-smoke.cjs       # Fretboard Lab embed + Restart buttons
 node scripts/smoke/smoke4.cjs          # Practice: exercise pages, session log, coach review card
