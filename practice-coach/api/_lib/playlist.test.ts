@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { cleanVideoTitle, detect, parseApple, parseDeezer, parseSpotifyEmbed, parseYouTubePlaylist } from './playlist'
+import { readFileSync } from 'node:fs'
+import { cleanVideoTitle, detect, parseApple, parseDeezer, parseSpotifyEmbed, parseYouTubeFeed, parseYouTubePlaylist } from './playlist'
 
 describe('playlist links', () => {
   it('detects providers', () => {
@@ -33,6 +34,23 @@ describe('playlist links', () => {
     expect(r.tracks[0]).toMatchObject({ title: "(Sittin' On) The Dock Of The Bay", artist: 'Otis Redding', seconds: 160 })
     expect(r.tracks[1]).toMatchObject({ title: 'Lovely Day', artist: 'Bill Withers' })
     expect(cleanVideoTitle('Stevie Wonder – Isn’t She Lovely [Lyrics]', 'x')).toEqual({ title: 'Isn’t She Lovely', artist: 'Stevie Wonder' })
+  })
+  it('reads the 2025 YouTube playlist layout (lockupViewModel) from a captured page', () => {
+    const html = readFileSync(new URL('./__fixtures__/youtube-playlist-lockup.html', import.meta.url), 'utf8')
+    const r = parseYouTubePlaylist(html)!
+    expect(r.name).toBe('100 Greatest Motown Songs')
+    expect(r.tracks.length).toBe(2)
+    expect(r.tracks[0]).toEqual({ title: 'Please Mr. Postman (1961)', artist: 'The Marvelettes', album: null, seconds: 148 })
+  })
+  it('reads the YouTube RSS feed as a fallback', () => {
+    const xml = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Soul Set</title><entry><id>1</id><title>Marvin Gaye - I Heard It Through The Grapevine</title><author><name>Luke Gibbons</name></author></entry><entry><title>Lovely Day</title><author><name>Bill Withers - Topic</name></author></entry></feed>`
+    const r = parseYouTubeFeed(xml)!
+    expect(r.name).toBe('Soul Set')
+    expect(r.tracks.map((t) => [t.title, t.artist])).toEqual([
+      ['I Heard It Through The Grapevine', 'Marvin Gaye'],
+      ['Lovely Day', 'Bill Withers'],
+    ])
+    expect(parseYouTubeFeed('<html>nope</html>')).toBeNull()
   })
   it('reads Deezer JSON', () => {
     const r = parseDeezer(JSON.stringify({ title: 'D', tracks: { data: [{ title: 'Sunny', artist: { name: 'Bobby Hebb' }, album: { title: 'Sunny' }, duration: 164 }] } }))!

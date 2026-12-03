@@ -154,14 +154,61 @@ export function parseYouTubePlaylist(html: string): PlaylistResult | null {
   const tracks: Track[] = []
   const seen = new Set<string>()
   walk(data, (o) => {
-    const r = (o as Record<string, unknown>).playlistVideoRenderer as Record<string, unknown> | undefined
-    if (!r || typeof r.videoId !== 'string' || seen.has(r.videoId)) return
-    seen.add(r.videoId)
-    const { title, artist } = cleanVideoTitle(text(r.title), text(r.shortBylineText))
-    tracks.push({ title, artist, album: null, seconds: Number(r.lengthSeconds) > 0 ? Number(r.lengthSeconds) : null })
+    const rec = o as Record<string, unknown>
+    // Older layout: playlistVideoRenderer
+    const r = rec.playlistVideoRenderer as Record<string, unknown> | undefined
+    if (r && typeof r.videoId === 'string' && !seen.has(r.videoId)) {
+      seen.add(r.videoId)
+      const { title, artist } = cleanVideoTitle(text(r.title), text(r.shortBylineText))
+      tracks.push({ title, artist, album: null, seconds: Number(r.lengthSeconds) > 0 ? Number(r.lengthSeconds) : null })
+      return
+    }
+    // 2025+ layout: lockupViewModel { contentId, contentType: LOCKUP_CONTENT_TYPE_VIDEO, metadata.lockupMetadataViewModel }
+    const l = rec.lockupViewModel as Record<string, unknown> | undefined
+    if (!l || typeof l.contentId !== 'string' || seen.has(l.contentId)) return
+    if (l.contentType && l.contentType !== 'LOCKUP_CONTENT_TYPE_VIDEO') return
+    const md = dig(l, ['metadata', 'lockupMetadataViewModel']) as Record<string, unknown> | undefined
+    const rawTitle = (dig(md, ['title', 'content']) as string | undefined) ?? ''
+    if (!rawTitle) return
+    seen.add(l.contentId)
+    const channel = (dig(md, ['metadata', 'contentMetadataViewModel', 'metadataRows', 0, 'metadataParts', 0, 'text', 'content']) as string | undefined) ?? ''
+    let seconds: number | null = null
+    walk(l.contentImage, (b) => {
+      const badge = (b as Record<string, unknown>).thumbnailBadgeViewModel as Record<string, unknown> | undefined
+      if (badge && typeof badge.text === 'string' && /^\d+(:\d\d)+$/.test(badge.text) && seconds == null) seconds = clockToSeconds(badge.text)
+    })
+    const { title, artist } = cleanVideoTitle(rawTitle, channel)
+    tracks.push({ title, artist, album: null, seconds })
   })
   const name = (dig(data, ['metadata', 'playlistMetadataRenderer', 'title']) as string | undefined) ?? (dig(data, ['header', 'playlistHeaderRenderer', 'title', 'simpleText']) as string | undefined) ?? 'YouTube playlist'
   return { name, source: 'youtube', tracks }
+}
+
+/** YouTube's RSS feed for a playlist (first 15 videos only, but it never changes shape). */
+export function parseYouTubeFeed(xml: string): PlaylistResult | null {
+  if (!/<feed[\s>]/.test(xml)) return null
+  const head = xml.split('<entry>')[0]
+  const name = decodeXml(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? 'YouTube playlist')
+  const tracks: Track[] = []
+  for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const e = m[1]
+    const rawTitle = decodeXml(e.match(/<title>([^<]*)<\/title>/)?.[1] ?? '')
+    const channel = decodeXml(e.match(/<author>[\s\S]*?<name>([^<]*)<\/name>/)?.[1] ?? '')
+    if (!rawTitle) continue
+    const { title, artist } = cleanVideoTitle(rawTitle, channel)
+    tracks.push({ title, artist, album: null, seconds: null })
+  }
+  return { name, source: 'youtube', tracks }
+}
+
+function clockToSeconds(s: string): number | null {
+  const parts = s.split(':').map(Number)
+  if (parts.some((n) => !Number.isFinite(n))) return null
+  return parts.reduce((acc, n) => acc * 60 + n, 0) || null
+}
+
+function decodeXml(s: string): string {
+  return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).trim()
 }
 
 /** Deezer public API JSON. */
@@ -211,8 +258,19 @@ export async function readPlaylist(url: string): Promise<PlaylistResult> {
     return r
   }
   if (d.source === 'youtube') {
-    const html = await fetchText(`https://www.youtube.com/playlist?list=${encodeURIComponent(d.id)}&hl=en`, { cookie: 'CONSENT=YES+1; PREF=hl=en' })
-    const r = parseYouTubePlaylist(html)
+    // The playlist page lists up to 100 videos; its markup changes often, so
+    // the RSS feed (first 15, stable) is the fallback.
+    let r: PlaylistResult | null = null
+    try {
+      const html = await fetchText(`https://www.youtube.com/playlist?list=${encodeURIComponent(d.id)}&hl=en`, { cookie: 'CONSENT=YES+1; PREF=hl=en' })
+      r = parseYouTubePlaylist(html)
+    } catch {
+      r = null
+    }
+    if (!r || !r.tracks.length) {
+      const xml = await fetchText(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(d.id)}`)
+      r = parseYouTubeFeed(xml)
+    }
     if (!r || !r.tracks.length) throw new Error('YouTube gave no videos for that playlist. Is it public or unlisted?')
     return r
   }
