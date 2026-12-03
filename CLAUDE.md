@@ -42,5 +42,7 @@ then `practice-coach/DECISIONS.md` (why things are the way they are) and
 - Browser smokes and live-API scripts are in `practice-coach/scripts/smoke/` (see its README).
 - Record every non-obvious choice in `DECISIONS.md` (newest section at the bottom) and every
   question for Clay in `docs/open-questions.md`. Update `docs/HANDOFF.md` at the end of a session.
+  A Stop hook (`.claude/hooks/handoff-check.sh`) blocks ending a turn while code has been committed
+  after the last HANDOFF.md update; when it fires, refresh the handoff, commit and push.
 - Clay reads results, not diffs: report what changed, what was verified live, and what is open.
 - Commit messages: short imperative subject, a body that says why. No model names in commits.
