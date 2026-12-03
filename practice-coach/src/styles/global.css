@@ -2286,21 +2286,22 @@ table.skeleton td {
 .sheet-line {
   white-space: pre-wrap;
 }
-.sheet-line.with-chords {
-  padding-top: 1.1em;
-}
 .sheet .seg {
-  position: relative;
+  display: inline-block;
+  vertical-align: bottom;
 }
 .sheet .chord {
-  position: absolute;
-  top: -1.05em;
-  left: 0;
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
   font-family: var(--mono, ui-monospace, monospace);
   font-weight: 700;
   font-size: 0.85em;
   color: var(--accent);
   white-space: nowrap;
+}
+.sheet-line.with-chords .seg:not(:has(.chord)) {
+  padding-top: 0.98em; /* keep baselines level with segments that carry a chord */
 }
 .sheet .clickable {
   cursor: pointer;
