@@ -227,16 +227,27 @@ export function parseDeezer(json: string): PlaylistResult | null {
 export function cleanVideoTitle(raw: string, channel: string): { title: string; artist: string } {
   let t = raw
     .replace(/\s*[(\[][^)\]]*(official|video|audio|lyric|lyrics|hd|hq|remaster(ed)?|visualizer|live|version|mono|stereo|4k|clip|mv)[^)\]]*[)\]]/gi, '')
+    .replace(/\s*[(\[]\s*(19|20)\d\d\s*[)\]]\s*$/, '')
     .replace(/\s*\|\s*.*$/, '')
     .replace(/\s+/g, ' ')
     .trim()
-  const split = t.split(/\s+[-–—]\s+/)
-  let artist = channel.replace(/\s*-\s*topic$/i, '').replace(/VEVO$/i, '').trim()
-  if (split.length >= 2) {
-    artist = split[0].trim()
-    t = split.slice(1).join(' - ').trim()
+  let artist = channel.replace(/\s*-\s*topic$/i, '').replace(/VEVO$/i, '').replace(/\s*official$/i, '').trim()
+  // Artist "Title" / Artist 'Title'
+  const quoted = t.match(/^(.+?)\s+["“'‘](.+?)["”'’]?\s*$/)
+  if (quoted && /["“'‘]/.test(t)) {
+    return { title: quoted[2].trim(), artist: quoted[1].trim() }
   }
-  t = t.replace(/^"|"$/g, '').trim()
+  const split = t.split(/\s+[-–—]\s+/)
+  if (split.length >= 2) {
+    const a = split[0].trim()
+    const b = split.slice(1).join(' - ').trim()
+    // Usually "Artist - Title". If the channel is named after the second half, it is "Title - Artist".
+    const norm = (x: string) => x.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+    const swap = artist && norm(b) && (norm(artist).includes(norm(b)) || norm(b).includes(norm(artist))) && !(norm(artist).includes(norm(a)) || norm(a).includes(norm(artist)))
+    artist = swap ? b : a
+    t = swap ? a : b
+  }
+  t = t.replace(/^["“]|["”]$/g, '').trim()
   return { title: t || raw, artist }
 }
 

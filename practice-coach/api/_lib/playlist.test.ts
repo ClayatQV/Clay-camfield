@@ -40,7 +40,7 @@ describe('playlist links', () => {
     const r = parseYouTubePlaylist(html)!
     expect(r.name).toBe('100 Greatest Motown Songs')
     expect(r.tracks.length).toBe(2)
-    expect(r.tracks[0]).toEqual({ title: 'Please Mr. Postman (1961)', artist: 'The Marvelettes', album: null, seconds: 148 })
+    expect(r.tracks[0]).toEqual({ title: 'Please Mr. Postman', artist: 'The Marvelettes', album: null, seconds: 148 })
   })
   it('reads the YouTube RSS feed as a fallback', () => {
     const xml = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Soul Set</title><entry><id>1</id><title>Marvin Gaye - I Heard It Through The Grapevine</title><author><name>Luke Gibbons</name></author></entry><entry><title>Lovely Day</title><author><name>Bill Withers - Topic</name></author></entry></feed>`
@@ -51,6 +51,12 @@ describe('playlist links', () => {
       ['Lovely Day', 'Bill Withers'],
     ])
     expect(parseYouTubeFeed('<html>nope</html>')).toBeNull()
+  })
+  it('cleans the common video-title shapes', () => {
+    expect(cleanVideoTitle('The Marvelettes - Please Mr. Postman (1961)', 'ticktock70')).toEqual({ title: 'Please Mr. Postman', artist: 'The Marvelettes' })
+    expect(cleanVideoTitle('Martha & The Vandellas "Dancing in the Streets"', 'Petr Wab')).toEqual({ title: 'Dancing in the Streets', artist: 'Martha & The Vandellas' })
+    expect(cleanVideoTitle('I Want You Back - The Jackson 5', 'Jackson 5 Fans')).toEqual({ title: 'I Want You Back', artist: 'The Jackson 5' })
+    expect(cleanVideoTitle('Superstition', 'Stevie Wonder - Topic')).toEqual({ title: 'Superstition', artist: 'Stevie Wonder' })
   })
   it('reads Deezer JSON', () => {
     const r = parseDeezer(JSON.stringify({ title: 'D', tracks: { data: [{ title: 'Sunny', artist: { name: 'Bobby Hebb' }, album: { title: 'Sunny' }, duration: 164 }] } }))!
