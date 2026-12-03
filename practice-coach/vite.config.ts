@@ -54,7 +54,10 @@ function apiMount(): Plugin {
   const built = new Map<string, { mtime: number; url: string }>()
   /** Bundle one api/<name>.ts with esbuild (deps external) so Node can import it, regardless of TS import style. */
   const load = async (name: string) => {
-    const src = path.join(root, 'api', `${name}.ts`)
+    // One dispatcher serves every route (Vercel's function limit); a per-route file still wins if it exists.
+    const own = path.join(root, 'api', `${name}.ts`)
+    const src = fs.existsSync(own) ? own : path.join(root, 'api', '[name].ts')
+    name = fs.existsSync(own) ? name : 'dispatch'
     const stat = fs.statSync(src)
     const deps = fs.readdirSync(path.join(root, 'api', '_lib')).map((f) => fs.statSync(path.join(root, 'api', '_lib', f)).mtimeMs)
     const mtime = Math.max(stat.mtimeMs, ...deps)
@@ -85,6 +88,7 @@ function apiMount(): Plugin {
       const url = req.url ?? ''
       if (!url.startsWith('/api/')) return next()
       const name = url.slice(5).split('?')[0].replace(/[^a-z-]/g, '')
+      if (!name) return next()
       void (async () => {
         try {
           const mod = (await load(name)) as Record<string, (r: Request) => Promise<Response>>

@@ -97,7 +97,13 @@ export function parseApple(html: string): PlaylistResult | null {
       const tracks: Track[] = list
         .map((t) => ({ title: String(t.name ?? ''), artist: artistName(t.byArtist) || albumArtist, album: typeof n.name === 'string' && type.includes('Album') ? n.name : null, seconds: isoSeconds(t.duration) }))
         .filter((t) => t.title)
-      if (tracks.length) return { name: String(n.name ?? 'Apple Music playlist'), source: 'apple', tracks }
+      if (tracks.length) {
+        if (tracks.some((t) => !t.artist)) {
+          const byTitle = appleArtists(html)
+          for (const t of tracks) if (!t.artist) t.artist = byTitle.get(t.title.toLowerCase()) ?? ''
+        }
+        return { name: String(n.name ?? 'Apple Music playlist'), source: 'apple', tracks }
+      }
     }
   }
   // Fallback: serialized server data lists songs with artistName
@@ -117,6 +123,22 @@ export function parseApple(html: string): PlaylistResult | null {
     }
   }
   return null
+}
+
+/** Apple's serialized server data: title → artistName, for pages whose JSON-LD omits the artists. */
+function appleArtists(html: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const s = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/)
+  if (!s) return out
+  try {
+    walk(JSON.parse(s[1]), (o) => {
+      const r = o as Record<string, unknown>
+      if (typeof r.title === 'string' && typeof r.artistName === 'string' && !out.has(r.title.toLowerCase())) out.set(r.title.toLowerCase(), r.artistName)
+    })
+  } catch {
+    /* ignore */
+  }
+  return out
 }
 
 /** YouTube playlist page: ytInitialData → playlistVideoRenderer items, with video-title cleanup. */

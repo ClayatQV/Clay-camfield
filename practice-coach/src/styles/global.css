@@ -2286,7 +2286,7 @@ table.skeleton td {
 .sheet-line {
   white-space: pre-wrap;
 }
-.sheet .seg {
+.sheet .lseg {
   display: inline-block;
   vertical-align: bottom;
 }
@@ -2300,7 +2300,7 @@ table.skeleton td {
   color: var(--accent);
   white-space: nowrap;
 }
-.sheet-line.with-chords .seg:not(:has(.chord)) {
+.sheet-line.with-chords .lseg:not(:has(.chord)) {
   padding-top: 0.98em; /* keep baselines level with segments that carry a chord */
 }
 .sheet .clickable {

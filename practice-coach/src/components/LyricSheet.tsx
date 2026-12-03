@@ -116,7 +116,7 @@ function SectionBlock({ section, song, chords, editing, pending, onChange, hideL
               const ci = seg.chord ? ++chordIdx : -1
               const words = seg.text.split(/(\s+)/)
               return (
-                <span key={si} className="seg">
+                <span key={si} className="lseg">
                   {seg.chord && chords !== 'none' && (
                     <span className={`chord${editing ? ' clickable' : ''}`} onClick={editing ? () => removeChordAt(li, ci) : undefined} title={editing ? 'Remove this chord' : undefined}>
                       {renderToken(seg.chord, song.key, chords)}
