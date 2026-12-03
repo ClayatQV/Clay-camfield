@@ -1,0 +1,58 @@
+// Smoke: new song page (sheet + side panel), auto lyrics (stub), editor round-trip, perform mode, quick-add search (stub).
+const { chromium } = require('playwright')
+const LYRICS = { title: 'Stand by Me', artist: 'Ben E. King', album: null, seconds: 178, plain: 'When the night has come\nAnd the land is dark\n\nSo darlin darlin stand by me\nOh stand by me\n\nIf the sky that we look upon\nShould tumble and fall\n\nSo darlin darlin stand by me\nOh stand by me', synced: null, instrumental: false }
+;(async () => {
+  const browser = await chromium.launch()
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+  await ctx.addInitScript(() => { try { const raw = localStorage.getItem('practice-coach'); const d = raw ? JSON.parse(raw) : {}; d.ai = { ...(d.ai || {}), passcode: 'secret' }; localStorage.setItem('practice-coach', JSON.stringify(d)) } catch {} })
+  const p = await ctx.newPage()
+  const errs = []
+  p.on('pageerror', (e) => errs.push(String(e)))
+  p.on('console', (m) => m.type() === 'error' && !/youtube|ytimg|net::ERR|favicon/i.test(m.text()) && errs.push(m.text()))
+  await ctx.route('**/api/health', (r) => r.fulfill({ json: { ok: true, ai: true, passcode: true } }))
+  await ctx.route('**/api/lyrics', (r) => r.fulfill({ json: LYRICS }))
+  await ctx.route('**/api/video-search', (r) => r.fulfill({ json: { results: [{ id: 'vid00000001', title: 'Stand by Me (official)', channel: 'C', length: '3:00', score: 0, hint: null }], source: 'page' } }))
+  await ctx.route('**/api/songsearch', (r) => r.fulfill({ json: { hits: [{ title: 'At Last', artist: 'Etta James', album: 'At Last!', seconds: 180 }] } }))
+  await p.goto('http://localhost:4173/#/gig'); await p.waitForTimeout(400)
+  await p.getByRole('button', { name: /Load the 2 Shades of Soul example/ }).click(); await p.waitForTimeout(600)
+  // Stand by Me: open → lyrics auto-fetched, video auto-picked
+  await p.locator('.setlist-item', { hasText: 'Stand by Me' }).locator('a').click(); await p.waitForTimeout(1500)
+  const labels = await p.locator('.sheet2-label').allInnerTexts()
+  const bars = await p.locator('.bars-row').first().innerText()
+  const sup = await p.locator('.bar2 .ch sup').count()
+  const videoMounted = await p.locator('.video-mount').count()
+  const form = await p.locator('.sheet2-form').innerText()
+  await p.screenshot({ path: 'shots/gig2-song.png', fullPage: true })
+  // Names + transpose
+  await p.getByRole('button', { name: 'Names', exact: true }).first().click()
+  await p.locator('.key-ctl button[aria-label="Up a half step"]').click()
+  const barsNames = await p.locator('.bars-row').first().innerText()
+  // Editor: add a bridge via text, check it renders
+  await p.getByRole('tab', { name: 'Edit' }).click(); await p.waitForTimeout(200)
+  const ta = p.locator('textarea.sheet-editor')
+  const txt = await ta.inputValue()
+  await ta.fill(txt + '\n[Bridge] | 4 | 1 | 4 | 5 |\n(note: half time)\nWhenever you are in trouble\n')
+  await p.waitForTimeout(900)
+  const labelsAfter = await p.locator('.sheet2-label').allInnerTexts()
+  await p.screenshot({ path: 'shots/gig2-edit.png', fullPage: true })
+  // Perform mode
+  await p.goto(p.url().replace(/#.*/, '#/gig/perform/song/' + (await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('practice-coach')); return Object.values(d.gig.songs).find((s) => s.title === 'Stand by Me').id }))))
+  await p.waitForTimeout(400)
+  const performFont = await p.locator('.perform .sheet2').evaluate((el) => getComputedStyle(el).fontSize)
+  const sidebar = await p.locator('.sidebar').count()
+  await p.screenshot({ path: 'shots/gig2-perform.png', fullPage: false })
+  // Setlist perform with next
+  const setId = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('practice-coach')); return d.gig.order[0] })
+  await p.goto('http://localhost:4173/#/gig/perform/set/' + setId); await p.waitForTimeout(400)
+  const first = await p.locator('.sheet2-head h2').innerText()
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200)
+  const second = await p.locator('.sheet2-head h2').innerText()
+  // Quick add with search
+  await p.goto('http://localhost:4173/#/gig/set/' + setId); await p.waitForTimeout(400)
+  await p.getByLabel('Add a song by title').fill('at last etta'); await p.waitForTimeout(700)
+  const hit = await p.locator('.quick-hits .video-hit').count()
+  await p.locator('.quick-hits .video-hit button').first().click(); await p.waitForTimeout(300)
+  const added = await p.locator('.setlist-item', { hasText: 'At Last' }).count()
+  console.log(JSON.stringify({ labels, bars: bars.replace(/\n/g, ' '), sup, videoMounted, form: form.replace(/\n/g, ' '), barsNames: barsNames.replace(/\n/g, ' '), labelsAfter, performFont, sidebar, first, second, hit, added, errs }, null, 1))
+  await browser.close()
+})()
