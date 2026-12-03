@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/handoff-check.sh",
+            "timeout": 20,
+            "statusMessage": "Checking the handoff is current"
+          }
+        ]
+      }
+    ]
+  }
+}
