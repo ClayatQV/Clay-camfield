@@ -28,6 +28,10 @@ then `practice-coach/DECISIONS.md` (why things are the way they are) and
 - **Transcription standard:** a full recording or solo with tabs or notation on screen, synced to
   the audio, free. Clay's three baseline videos are in `api/_lib/transcriptions.ts`. Songs with no
   such video get a learn-by-ear guide, and the coach must say it cannot hear audio.
+- **Charts come from the recording, not from memory** (Dec 3): the app listens to the record in the
+  browser (`practice-coach/src/audio/`, model in `public/models/`); the coach's from-memory draft is
+  secondary and labelled. Accuracy is the whole point: cross-check against published charts and
+  other versions before calling a chart done.
 - **No rating scales** in the assessment ("too vague"): ask specific things a player knows, can
   play, or would choose.
 - **Keep the plan vision-led**: signature pieces and wants first, needs in service of them.

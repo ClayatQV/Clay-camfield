@@ -4,6 +4,7 @@ import { getChart } from '../../ai/client'
 import { useAiStatus } from '../../ai/hooks'
 import { ChordSheet, type SheetOptions } from '../../components/ChordSheet'
 import { Icon } from '../../components/Icon'
+import { ListenCard } from '../../components/ListenCard'
 import { toast } from '../../components/Toast'
 import { VideoFinder } from '../../components/VideoFinder'
 import { VideoWorkbench } from '../../components/VideoWorkbench'
@@ -272,6 +273,7 @@ function MediaPanel({ song }: { song: Song }) {
           }}
         />
       )}
+      <ListenCard song={song} compact />
     </div>
   )
 }
@@ -339,10 +341,11 @@ function EditPanel({ song, canAi }: { song: Song; canAi: boolean }) {
 
   return (
     <div className="stack-sm">
+      <ListenCard song={song} />
       <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
         {canAi && (
-          <button className="btn sm primary" onClick={() => void askChart()} disabled={drafting}>
-            {drafting ? 'Drafting…' : hasChart ? 'Coach: second opinion' : 'Coach: draft the chart'}
+          <button className="btn sm" onClick={() => void askChart()} disabled={drafting} title="The coach's guess from memory; it cannot hear the record">
+            {drafting ? 'Drafting…' : hasChart ? 'Coach: second opinion (from memory)' : 'Coach: draft from memory'}
           </button>
         )}
         {canAi && (

@@ -2344,6 +2344,15 @@ table.skeleton td {
   padding-top: 10px;
   margin-top: 10px;
 }
+.listen.compact {
+  padding: 10px 12px;
+}
+.listen .meter {
+  height: 10px;
+}
+.listen .meter span {
+  transition: width 0.3s ease;
+}
 /* print: just the sheet */
 @media print {
   .sidebar, .topbar, .no-print, .banner, .toast-host, .run-pill, .seg[role='tablist'], .back-link, .drawer {

@@ -67,7 +67,22 @@ export type GigSong = {
   videos: Partial<Record<GigVideoKind, { id: string; title: string | null }>>
   layout: { columns: 1 | 2; font: number; chords: 'none' | 'numbers' | 'names' }
   learned: boolean
+  /** What the app heard when it listened to the recording (v0.9): the bar timeline the chart came from. */
+  heard?: HeardChart
   updatedAt: string
+}
+export type HeardChart = {
+  at: string
+  source: 'file' | 'tab'
+  key: string
+  tempo: number
+  meter: 3 | 4
+  /** mean share of each bar its chord covered, 0..1 */
+  confidence: number
+  /** beat-tracker confidence as reported (0–5.3; above 3.5 is solid) */
+  beatConfidence: number
+  seconds: number
+  bars: { start: number; end: number; chords: string[]; confidence: number }[]
 }
 export type Setlist = { id: string; name: string; items: { songId: string; cut: boolean }[]; createdAt: string }
 export type GigState = { songs: Record<string, GigSong>; setlists: Record<string, Setlist>; order: string[] }

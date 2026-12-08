@@ -15,7 +15,14 @@ node scripts/smoke/playlist-smoke.cjs  # playlist-link import UI (stubbed API)
 node scripts/smoke/lab-smoke.cjs       # Fretboard Lab embed + Restart buttons
 node scripts/smoke/smoke4.cjs          # Practice: exercise pages, session log, coach review card
 node scripts/smoke/ai-e2e.cjs          # AI assessment flow with stubbed /api routes
+node scripts/smoke/listen-smoke.cjs path/to/song.wav   # the listener: upload a recording, read back the heard chart, apply it
 ```
+
+`listen-smoke.cjs` runs the real chord model and beat tracker in headless Chromium (10–20 s a song).
+A synthetic test tune with a known chart (G, 96 bpm, verse/chorus/tag) is a good input: generate it
+with a few lines of numpy (see DECISIONS.md, "The app listens to the record") and expect key G,
+96 bpm, 50 bars, form Part 1 ×2 · Part 2 · Part 1 · Part 2 ×2 · Ending. `BASE=https://… ` points it
+at a deployed build instead of the local preview.
 
 Each script stubs `/api/*` with `ctx.route(...)` and seeds the passcode with
 `ctx.addInitScript` **before** the app boots (a late `localStorage` edit gets

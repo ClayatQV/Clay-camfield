@@ -31,7 +31,8 @@ function swPrecache(): Plugin {
         }
       }
       walk(outDir)
-      const list = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map')).sort()
+      // The chord model, the inference runtime and the listening worker are fetched on first use (see sw.js), not precached.
+      const list = files.filter((f) => f !== 'sw.js' && !f.endsWith('.map') && !f.startsWith('models/') && !f.endsWith('.wasm') && !/assets\/worker-/.test(f)).sort()
       const h = createHash('sha1')
       for (const f of list) h.update(f).update(fs.readFileSync(path.join(outDir, f)))
       const version = h.digest('hex').slice(0, 12)

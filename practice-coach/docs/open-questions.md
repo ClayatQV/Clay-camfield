@@ -49,3 +49,11 @@ Things from the review that need a decision or a design conversation before buil
 - A YouTube Data API key for steadier video and playlist reads; the public-page readers work but can change under us (it already happened once, Dec 3: the playlist page changed layout; fixed, with the RSS feed as a safety net).
 - Video titles that run "Title - Artist" with an unrelated channel name (e.g. "I Want You Back - The Jackson 5" on a fan channel) still land artist-first; fix in the editor, or we add a Deezer lookup to confirm which half is the artist.
 - Setlist timing (durations from the import are read but not yet shown as a running total).
+
+## Charts from the recording (Dec 8)
+- **Tab-audio capture needs a live try in Clay's Chrome.** The file-upload path is verified end to end in headless Chromium; the "Listen to the video here" share dialog can't be automated. Check: the dialog offers this tab, "Also share tab audio" is ticked, the YouTube player keeps playing, Stop writes the chart.
+- **Where the recording comes from when there is no file.** Tab capture records in real time (a 4-minute song takes 4 minutes). Is that acceptable, or does Clay want a faster route (he owns the records; dropping the file in is instant)?
+- **12/8 and shuffle feels.** The tracker can lock onto 4/3 of the pulse; the chord-based check catches it when the chords are steady. On free-timed ballads the meter may read 3/4 wrongly. Add a "the feel is 4 / 3 / 12/8" switch on the result, or leave it to the cross-check?
+- **Colours the model cannot hear.** 9ths, 11ths (Clay's 5 11), 13ths, slash chords and alterations are not in the model's vocabulary; they must come from published charts, other versions and the coach (next task). Should the heard chart mark bars where the model's confidence was low, so the coach knows where to look hardest?
+- **The chart UI itself.** Clay: the chart section "is just pretty bad in general" and needs refining; he offered direct feedback or an interview. Not started; waiting for his notes.
+- **Parked note from Clay (Dec 8): "amp desktop app testing cloud".** Stored for context at his request; no action yet.

@@ -3,12 +3,13 @@
  * coach's draft charts. All local; nothing here touches the practice plan.
  */
 import type { Chart } from '../../api/_lib/schemas'
+import type { AudioChart } from '../audio/bars'
 import { TWO_SHADES, type SeedSong } from '../content/gigSeed'
 import { findLyricsFor } from '../ai/client'
 import { mergeLyrics, structureLyrics } from './lyricsAuto'
 import { textToSong } from './sheetText'
 import { logEvent } from '../lib/events'
-import { getData, update, type GigSection, type GigSong, type Setlist } from '../store/store'
+import { getData, update, type GigSection, type GigSong, type HeardChart, type Setlist } from '../store/store'
 
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const now = () => new Date().toISOString()
@@ -207,6 +208,32 @@ export function applyChart(songId: string, c: Chart) {
   }
   saveSong({ ...song, sections, key: song.key || c.key, tempo: song.tempo ?? c.tempo, feel: song.feel || (c.feel ?? ''), form: song.form.length ? song.form : c.form, tips: c.tips, notes: song.notes || (c.confidence !== 'high' ? `Coach's draft (confidence ${c.confidence}): check against the record.` : song.notes) })
   logEvent('gig-chart', { title: song.title, confidence: c.confidence })
+}
+
+/**
+ * Apply what the app heard in the recording: the heard sections (Part 1, 2, …, Ending)
+ * carry the bars; the song's existing sections keep their lyrics and notes but
+ * lose their bars, so one chart is on the page, not two. Key, tempo and form
+ * come from the recording. The bar timeline is kept for the cross-check.
+ */
+export function applyHeardChart(songId: string, c: AudioChart, source: HeardChart['source'], beatConfidence: number, seconds: number) {
+  const song = getData().gig.songs[songId]
+  if (!song) return
+  const heardSections: GigSection[] = c.sections.map((s) => ({ ...blankSection(s.label), bars: s.bars }))
+  const kept = song.sections.filter((s) => s.lyrics.trim() || s.note.trim()).map((s) => ({ ...s, bars: '' }))
+  const pct = Math.round(c.confidence * 100)
+  const heard: HeardChart = { at: now(), source, key: c.key, tempo: c.tempo, meter: c.meter, confidence: c.confidence, beatConfidence, seconds, bars: c.bars }
+  saveSong({
+    ...song,
+    sections: [...heardSections, ...kept],
+    key: c.key,
+    tempo: c.tempo,
+    feel: song.feel || (c.meter === 3 ? '3/4' : ''),
+    form: c.form,
+    heard,
+    notes: song.notes || `Heard from the recording (${pct}% of each bar matched). Sections are numbered until the lyrics name them.`,
+  })
+  logEvent('gig-chart', { title: song.title, confidence: pct >= 80 ? 'high' : pct >= 60 ? 'medium' : 'low', source: 'audio' })
 }
 
 /** Fetch lyrics for a song and lay them into condensed sections. Returns what happened, for the toast. */

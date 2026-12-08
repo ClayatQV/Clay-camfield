@@ -1,15 +1,19 @@
 # Handoff: where Practice Coach stands
 
-Written 2026-12-03 at the end of the Gig second pass, so a fresh session can pick up without the
-old conversation. Facts here were true at that date; the git log is the source of truth after.
+Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after the listener
+shipped, so a fresh session can pick up without the old conversation. Facts here were true at that
+date; the git log is the source of truth after.
 
 ## One-paragraph state
 Practice Coach is a Vite + React + TypeScript PWA (hash routing, hand-rolled service worker,
 localStorage store) with an AI coach behind Vercel functions. Everything Clay asked for through his
 Dec 2 Plaud notes is built, deployed and verified live, including the Gig tab's second pass
-("Planning Center merged with Ultimate Guitar"). The last thing fixed was YouTube playlist import
-(YouTube changed its page layout; the reader now handles both layouts plus the RSS feed).
-Tests: 13 files, 69 tests, all passing. `tsc -b` clean.
+("Planning Center merged with Ultimate Guitar"). Newest (Dec 8): **the app listens to the record
+and writes the chart itself**, in the browser, free (BTC chord model in ONNX + essentia.js beats;
+see DECISIONS "The app listens to the record"). Clay's brief, in force: charts must be very
+accurate, built from the original recording, cross-checked against published charts and other
+versions for voicings and colour; then the chart UI needs a pass with his feedback.
+Tests: 14 files, 83 tests, all passing. `tsc -b` clean.
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -36,7 +40,12 @@ Tests: 13 files, 69 tests, all passing. `tsc -b` clean.
 - `src/lib/` — `router.ts`, `sw.ts`, `events.ts` (activity log + `summarizeEvents`),
   `nashville.ts` (Nashville-number chart notation: tokens, bars, transposition, lyric chords),
   `streaks.ts`, `lab.ts`.
-- `src/gig/` — `actions.ts` (setlist/song CRUD, imports, `applyChart`, `fetchLyricsInto`),
+- `src/audio/` — the listener. `cqt.ts` (log constant-Q spectrogram matching librosa), `chordModel.ts`
+  (onnxruntime-web runner, label → segments), `bars.ts` (key, downbeats, bars, sections, tempo check;
+  pure, tested), `worker.ts` (runs it all off-thread, essentia.js beats), `analyze.ts` (decode,
+  resample, drive the worker), `capture.ts` (tab-audio share, file), `btcMeta.ts` (model constants).
+  The model lives at `public/models/btc_large_voca.onnx`; the UI is `src/components/ListenCard.tsx`.
+- `src/gig/` — `actions.ts` (setlist/song CRUD, imports, `applyChart`, `applyHeardChart`, `fetchLyricsInto`),
   `sheetText.ts` (song ⇄ editable text), `lyricsAuto.ts` (structure fetched lyrics into sections).
 - `src/screens/` — `Home`, `Today` + `practice/` (exercise pages), `Plan`, `Progress`,
   `Assessment`/`AssessmentResults`, `Lessons`, `Settings`, `gig/` (`Gig`, `GigSetlist`,
@@ -72,6 +81,15 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 ```
 A Vercel deploy from a push to `main` takes about a minute.
 
+## Next up (Clay's Dec 3 brief, in order)
+1. **Cross-check** (not started): a server route that finds published charts and other recordings of
+   the song, extracts chord sequences, reconciles them bar by bar with the heard timeline stored on
+   the song (`song.heard.bars`), flags disagreements, adds voicings and colours the model cannot hear
+   (9/11/13, slash chords, alterations), names the sections from the lyrics, and has the coach write
+   the final chart with per-bar confidence. Avoid scraping Ultimate Guitar (no API; terms of use).
+2. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
+3. A live try of tab-audio capture in Clay's Chrome (headless can't open the share dialog).
+
 ## Open with Clay (ask, do not guess)
 Full list in `docs/open-questions.md`. The ones most likely to come up next:
 - Whether to get a YouTube Data API key (steadier video and playlist reads).
@@ -85,6 +103,9 @@ test players with known true levels. Clay agreed to the shape (6 levels, no rati
 blocks in fixed order). Not started; the AI interviewer covers the gap for now.
 
 ## Habits that saved time
+- The listener's reference check lives outside the repo: the authors' Python pipeline vs our JS gave
+  identical chord frames on the same PCM. If `cqt.ts` is touched, re-verify against librosa before
+  trusting the model's output (see DECISIONS for the exact settings).
 - Playwright smokes seed the passcode with `ctx.addInitScript` before the app boots.
 - Node's `fetch` ignores the sandbox proxy; the live scripts shell out to `curl`.
 - When Vercel "silently" stops serving a new route, count the functions: the Hobby limit is 12.
