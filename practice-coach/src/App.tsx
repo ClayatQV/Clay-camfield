@@ -26,6 +26,7 @@ import { Gig } from './screens/gig/Gig'
 import { GigSetlist } from './screens/gig/GigSetlist'
 import { GigSong } from './screens/gig/GigSong'
 import { GigPerform } from './screens/gig/GigPerform'
+import { GigPrintSet } from './screens/gig/GigPrintSet'
 import { installPageTracking, trackPage } from './lib/events'
 import { applyUpdate } from './lib/sw'
 
@@ -91,6 +92,8 @@ export function App() {
           <GigSong id={route.segments[2]} query={route.query} />
         ) : second === 'perform' ? (
           <GigPerform setId={route.segments[2] === 'set' ? route.segments[3] : undefined} songId={route.segments[2] === 'song' ? route.segments[3] : undefined} query={route.query} />
+        ) : second === 'print' && route.segments[2] === 'set' && route.segments[3] ? (
+          <GigPrintSet id={route.segments[3]} />
         ) : (
           <Gig />
         )
@@ -120,7 +123,7 @@ export function App() {
       screen = <NotFound />
   }
 
-  const fullscreen = (first === 'assessment' && (second === 'tap' || (second === 'ai' && route.segments[2] !== 'results'))) || (first === 'gig' && second === 'perform')
+  const fullscreen = (first === 'assessment' && (second === 'tap' || (second === 'ai' && route.segments[2] !== 'results'))) || (first === 'gig' && (second === 'perform' || second === 'print'))
   return (
     <div className={fullscreen ? 'app fullscreen' : 'app'}>
       {!fullscreen && <Shell path={route.path} />}

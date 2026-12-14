@@ -320,14 +320,9 @@ p {
 /* chips */
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 4px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.chips::-webkit-scrollbar {
-  display: none;
 }
 .chip {
   flex: none;
@@ -1080,7 +1075,7 @@ table.plain th {
 .lab-screen {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  min-height: 100dvh;
   padding-top: var(--safe-t);
   padding-bottom: calc(var(--tabbar-h) + var(--safe-b));
 }
@@ -1102,11 +1097,12 @@ table.plain th {
   text-align: center;
 }
 .lab-frame {
-  flex: 1;
   width: 100%;
+  height: 480px; /* grows to the Lab's own height (useLabHeight) */
   border: 0;
   display: block;
   background: var(--bg);
+  overflow: hidden;
 }
 
 /* range slider */
@@ -1572,7 +1568,7 @@ textarea.longtext {
   }
 }
 .lab-screen {
-  height: calc(100dvh - var(--topbar-h) - var(--safe-t));
+  min-height: calc(100dvh - var(--topbar-h) - var(--safe-t));
   padding-top: 0;
   padding-bottom: var(--safe-b);
 }
@@ -1615,7 +1611,7 @@ textarea.longtext {
     padding: 28px 32px 48px;
   }
   .lab-screen {
-    height: 100dvh;
+    min-height: 100dvh;
   }
   h1 {
     font-size: 1.9rem;
@@ -1873,11 +1869,9 @@ a.chip {
 .inline-lab-frame {
   display: block;
   width: 100%;
-  height: 520px;
+  height: 520px; /* grows to the Lab's own height (useLabHeight) */
   border: 0;
-}
-.inline-lab-frame.tall {
-  height: 860px;
+  overflow: hidden;
 }
 .link-row.as-button.on {
   background: var(--surface-2);
@@ -2001,15 +1995,11 @@ table.skeleton td {
 }
 .exercise-lab {
   width: 100%;
-  height: 560px;
+  height: 560px; /* grows to the Lab's own height (useLabHeight) */
   border: 0;
   border-radius: 12px;
   background: var(--bg);
-}
-@media (max-width: 720px) {
-  .exercise-lab {
-    height: 520px;
-  }
+  overflow: hidden;
 }
 .exercise-tool .chips {
   margin-bottom: 8px;
@@ -2286,10 +2276,12 @@ table.skeleton td {
 .sheet-line {
   white-space: pre-wrap;
 }
+.sheet2 .lseg,
 .sheet .lseg {
   display: inline-block;
   vertical-align: bottom;
 }
+.sheet2 .chord,
 .sheet .chord {
   display: block;
   height: 1.15em;
@@ -2303,13 +2295,16 @@ table.skeleton td {
 .sheet-line.with-chords .lseg:not(:has(.chord)) {
   padding-top: 0.98em; /* keep baselines level with segments that carry a chord */
 }
+.sheet2 .clickable,
 .sheet .clickable {
   cursor: pointer;
 }
+.sheet2 .word.clickable:hover,
 .sheet .word.clickable:hover {
   background: var(--accent-soft);
   border-radius: 4px;
 }
+.sheet2 .chord.clickable:hover,
 .sheet .chord.clickable:hover {
   text-decoration: line-through;
 }
@@ -2388,8 +2383,6 @@ table.skeleton td {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 320px;
-  overflow: auto;
   display: grid;
   gap: 2px;
 }
@@ -2436,11 +2429,13 @@ table.skeleton td {
   }
 }
 .sheet-editor {
-  min-height: 420px;
+  min-height: 320px;
   font-size: 13px;
   line-height: 1.45;
-  white-space: pre;
-  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
 }
 .quick-hits .video-hit {
   padding: 6px 10px;
@@ -2622,5 +2617,314 @@ table.skeleton td {
   }
   .song-layout {
     display: block;
+  }
+}
+
+/* ---------------- video transport + Big mode (Clay, Dec 14) ---------------- */
+/* YouTube's own bar is off (it covered the tabs at the bottom of transcription videos); this is the app's. */
+.transport {
+  display: grid;
+  gap: 4px;
+}
+.transport-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.transport-play {
+  min-width: 104px;
+}
+.transport-time {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+.transport .speed-seg {
+  margin-left: auto;
+}
+.transport .speed-seg button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+.scrub {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+.scrub-loop {
+  position: absolute;
+  top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.3;
+  pointer-events: none;
+}
+.scrub-loop.on {
+  opacity: 0.6;
+}
+.scrub-range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 28px;
+}
+.scrub-range:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+body.no-scroll {
+  overflow: hidden;
+}
+/* Big: the video fills the screen inside the app, controls kept under it. Dark whatever the theme. */
+.video-work.big {
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --surface-2: #222;
+  --ink: #f0ece4;
+  --muted: #a9a398;
+  --line: #333;
+  --accent: #7cc4a8;
+  --accent-soft: #1f3a30;
+  --on-accent: #0f211a;
+  color-scheme: dark;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: var(--safe-t) 0 var(--safe-b);
+}
+.video-work.big .video-work-head {
+  padding: 6px 12px;
+}
+.video-work.big .video-work-head h2 {
+  font-size: 1rem;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-work.big .video-box {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.video-work.big .video-sticky {
+  position: static;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.video-work.big .transport,
+.video-work.big .moments,
+.video-work.big .loop-status {
+  padding: 4px 12px;
+}
+.video-work.big .not-big {
+  display: none !important;
+}
+.video-work.big .moments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.video-work.big .moment-row {
+  padding: 3px 6px;
+  gap: 6px;
+}
+.video-work.big .loop-status {
+  padding-bottom: 8px;
+}
+
+/* ---------------- Gig sheet pass (Clay, Dec 14) ---------------- */
+/* drag to reorder the setlist */
+.setlist-item {
+  transition: transform 0.12s ease;
+  touch-action: pan-y;
+}
+.setlist-item.dragging {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  background: var(--surface);
+}
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 6px 2px;
+  margin-left: -6px;
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.drag-handle .num {
+  width: auto;
+}
+.print-only {
+  display: none;
+}
+/* chords spread over the lyric lines */
+.auto-line {
+  margin: 0 0 0.3em;
+}
+.auto-gap {
+  height: 0.6em;
+}
+.bars-row.mini {
+  margin: 0;
+  font-size: 0.8em;
+}
+.bars-row.mini.empty {
+  min-height: 0;
+}
+.bars-row.mini .bar2 {
+  min-width: 3.4em;
+  padding: 0.05em 0.6em 0.05em 0.5em;
+  margin: 1px 0;
+}
+.sheet2 .sheet-line {
+  white-space: pre-wrap;
+}
+.sheet2-autonote {
+  margin: 10px 0 0;
+}
+/* print the whole set */
+.print-set {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 0 16px 48px;
+}
+.print-set-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.print-set-bar .seg button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+.print-set-head {
+  max-width: 900px;
+  margin: 20px auto 0;
+}
+.print-set-list {
+  columns: 2;
+  column-gap: 32px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.print-set-song {
+  max-width: 900px;
+  margin: 28px auto 0;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  break-before: page;
+  page-break-before: always;
+}
+.print-set-num {
+  margin-bottom: 6px;
+}
+@media print {
+  .print-only {
+    display: inline;
+  }
+  .drag-handle {
+    display: none;
+  }
+  .print-set {
+    padding: 0;
+    min-height: 0;
+  }
+  .print-set-head {
+    max-width: none;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-set-song {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .print-set-song:first-of-type {
+    break-before: auto;
+    page-break-before: auto;
+  }
+}
+
+/* ---------- cross-check: bars still in doubt, and what the check rested on ---------- */
+.bar2.doubt {
+  background: var(--amber-soft);
+  border-radius: 0 6px 6px 0;
+}
+.bar2 .doubt-mark {
+  color: var(--amber);
+  font-weight: 800;
+  font-size: 0.7em;
+  margin-left: -0.55em;
+  vertical-align: 0.7em;
+}
+.cc-notes .cc-summary {
+  margin: 0;
+}
+.cc-notes .meta {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.cc-notes ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.cc-notes li {
+  margin: 3px 0;
+  font-size: 0.93em;
+}
+.cc-notes .used {
+  color: var(--muted);
+}
+.cc-record {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.cc-record summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.cc-record[open] summary {
+  margin-bottom: 8px;
+}
+@media print {
+  .bar2.doubt {
+    background: none;
   }
 }

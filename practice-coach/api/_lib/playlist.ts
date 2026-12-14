@@ -5,7 +5,11 @@
  * playlists can't be read this way; the app says so and offers paste.
  */
 export type Track = { title: string; artist: string; album: string | null; seconds: number | null }
+/** A track whose "A - B" video title could read either way; Deezer settles it (confirmArtists). */
+type RawTrack = Track & { ambiguous?: { a: string; b: string } }
 export type PlaylistResult = { name: string; source: 'spotify' | 'apple' | 'youtube' | 'deezer'; tracks: Track[] }
+
+import { searchSongs } from './lyrics.js'
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15'
 
@@ -159,8 +163,8 @@ export function parseYouTubePlaylist(html: string): PlaylistResult | null {
     const r = rec.playlistVideoRenderer as Record<string, unknown> | undefined
     if (r && typeof r.videoId === 'string' && !seen.has(r.videoId)) {
       seen.add(r.videoId)
-      const { title, artist } = cleanVideoTitle(text(r.title), text(r.shortBylineText))
-      tracks.push({ title, artist, album: null, seconds: Number(r.lengthSeconds) > 0 ? Number(r.lengthSeconds) : null })
+      const { title, artist, ambiguous } = cleanVideoTitle(text(r.title), text(r.shortBylineText))
+      tracks.push({ title, artist, album: null, seconds: Number(r.lengthSeconds) > 0 ? Number(r.lengthSeconds) : null, ...(ambiguous ? { ambiguous } : {}) } as RawTrack)
       return
     }
     // 2025+ layout: lockupViewModel { contentId, contentType: LOCKUP_CONTENT_TYPE_VIDEO, metadata.lockupMetadataViewModel }
@@ -177,8 +181,8 @@ export function parseYouTubePlaylist(html: string): PlaylistResult | null {
       const badge = (b as Record<string, unknown>).thumbnailBadgeViewModel as Record<string, unknown> | undefined
       if (badge && typeof badge.text === 'string' && /^\d+(:\d\d)+$/.test(badge.text) && seconds == null) seconds = clockToSeconds(badge.text)
     })
-    const { title, artist } = cleanVideoTitle(rawTitle, channel)
-    tracks.push({ title, artist, album: null, seconds })
+    const { title, artist, ambiguous } = cleanVideoTitle(rawTitle, channel)
+    tracks.push({ title, artist, album: null, seconds, ...(ambiguous ? { ambiguous } : {}) } as RawTrack)
   })
   const name = (dig(data, ['metadata', 'playlistMetadataRenderer', 'title']) as string | undefined) ?? (dig(data, ['header', 'playlistHeaderRenderer', 'title', 'simpleText']) as string | undefined) ?? 'YouTube playlist'
   return { name, source: 'youtube', tracks }
@@ -195,8 +199,8 @@ export function parseYouTubeFeed(xml: string): PlaylistResult | null {
     const rawTitle = decodeXml(e.match(/<title>([^<]*)<\/title>/)?.[1] ?? '')
     const channel = decodeXml(e.match(/<author>[\s\S]*?<name>([^<]*)<\/name>/)?.[1] ?? '')
     if (!rawTitle) continue
-    const { title, artist } = cleanVideoTitle(rawTitle, channel)
-    tracks.push({ title, artist, album: null, seconds: null })
+    const { title, artist, ambiguous } = cleanVideoTitle(rawTitle, channel)
+    tracks.push({ title, artist, album: null, seconds: null, ...(ambiguous ? { ambiguous } : {}) } as RawTrack)
   }
   return { name, source: 'youtube', tracks }
 }
@@ -224,7 +228,8 @@ export function parseDeezer(json: string): PlaylistResult | null {
 }
 
 /** "Otis Redding - (Sittin' On) The Dock Of The Bay (Official Music Video)" → title + artist. */
-export function cleanVideoTitle(raw: string, channel: string): { title: string; artist: string } {
+export function cleanVideoTitle(raw: string, channel: string): { title: string; artist: string; ambiguous?: { a: string; b: string } } {
+  let ambiguous: { a: string; b: string } | undefined
   let t = raw
     .replace(/\s*[(\[][^)\]]*(official|video|audio|lyric|lyrics|hd|hq|remaster(ed)?|visualizer|live|version|mono|stereo|4k|clip|mv)[^)\]]*[)\]]/gi, '')
     .replace(/\s*[(\[]\s*(19|20)\d\d\s*[)\]]\s*$/, '')
@@ -244,11 +249,53 @@ export function cleanVideoTitle(raw: string, channel: string): { title: string; 
     // Usually "Artist - Title". If the channel is named after the second half, it is "Title - Artist".
     const norm = (x: string) => x.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
     const swap = artist && norm(b) && (norm(artist).includes(norm(b)) || norm(b).includes(norm(artist))) && !(norm(artist).includes(norm(a)) || norm(a).includes(norm(artist)))
+    const keep = artist && norm(a) && (norm(artist).includes(norm(a)) || norm(a).includes(norm(artist)))
+    if (!swap && !keep) ambiguous = { a, b }
     artist = swap ? b : a
     t = swap ? a : b
   }
   t = t.replace(/^["“]|["”]$/g, '').trim()
-  return { title: t || raw, artist }
+  return ambiguous ? { title: t || raw, artist, ambiguous } : { title: t || raw, artist }
+}
+
+/**
+ * "I Want You Back - The Jackson 5" on a fan channel reads artist-first until
+ * a catalog says otherwise. Given Deezer hits for "a b", swap when a hit's
+ * artist is b and its title is a; keep when it is the other way round.
+ */
+export function decideOrder(a: string, b: string, hits: { title: string; artist: string }[]): 'keep' | 'swap' | null {
+  const norm = (x: string) => x.toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '')
+  const match = (x: string, y: string) => !!x && !!y && (x === y || x.includes(y) || y.includes(x))
+  const na = norm(a)
+  const nb = norm(b)
+  for (const h of hits) {
+    const ha = norm(h.artist)
+    const ht = norm(h.title)
+    if (match(ha, nb) && match(ht, na)) return 'swap'
+    if (match(ha, na) && match(ht, nb)) return 'keep'
+  }
+  return null
+}
+
+/** Settle the ambiguous "A - B" titles with a catalog lookup, a few at a time; a failed lookup leaves the track as it was. */
+export async function confirmArtists(tracks: RawTrack[], lookup: (q: string) => Promise<{ title: string; artist: string }[]>, batch = 5): Promise<Track[]> {
+  const out: Track[] = tracks.map(({ ambiguous: _ambiguous, ...t }) => t)
+  const todo = tracks.map((t, i) => ({ t, i })).filter((x) => x.t.ambiguous)
+  for (let k = 0; k < todo.length; k += batch) {
+    await Promise.all(
+      todo.slice(k, k + batch).map(async ({ t, i }) => {
+        const { a, b } = t.ambiguous!
+        try {
+          const d = decideOrder(a, b, await lookup(`${a} ${b}`))
+          if (d === 'swap') out[i] = { ...out[i], title: a, artist: b }
+          else if (d === 'keep') out[i] = { ...out[i], title: b, artist: a }
+        } catch {
+          /* leave it artist-first */
+        }
+      }),
+    )
+  }
+  return out
 }
 
 /* ---------------- fetch by provider ---------------- */
@@ -283,7 +330,8 @@ export async function readPlaylist(url: string): Promise<PlaylistResult> {
       r = parseYouTubeFeed(xml)
     }
     if (!r || !r.tracks.length) throw new Error('YouTube gave no videos for that playlist. Is it public or unlisted?')
-    return r
+    // Fan-channel videos titled "Title - Artist" read artist-first; Deezer's catalog settles the ambiguous ones.
+    return { ...r, tracks: await confirmArtists(r.tracks as RawTrack[], searchSongs) }
   }
   const json = await fetchText(`https://api.deezer.com/${d.kind}/${d.id}`)
   const r = parseDeezer(json)

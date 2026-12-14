@@ -69,7 +69,23 @@ export type GigSong = {
   learned: boolean
   /** What the app heard when it listened to the recording (v0.9): the bar timeline the chart came from. */
   heard?: HeardChart
+  /** length of the record in seconds (from the playlist, Deezer, the lyrics database or the listener), for setlist timing */
+  seconds?: number | null
+  /** The last cross-check of this chart against published charts and other versions (v0.10). */
+  crosscheck?: CrossCheckNote | null
   updatedAt: string
+}
+/** One bar the cross-check could not settle: what the listener heard, what the sources say, what the chart now says. */
+export type Doubt = { section: string; bar: number; heard: string | null; published: string | null; chosen: string; why: string }
+export type CrossCheckNote = {
+  at: string
+  /** web: published pages were read; memory: the web tools were unavailable and the coach checked from memory */
+  mode: 'web' | 'memory'
+  searches: number
+  confidence: 'high' | 'medium' | 'low'
+  summary: string
+  sources: { title: string; url: string; used: string }[]
+  doubts: Doubt[]
 }
 export type HeardChart = {
   at: string
@@ -295,6 +311,43 @@ function normSession(v: unknown): Session | null {
   }
 }
 
+/** The listener's bar timeline, if the saved song has one (it is what the cross-check reads). */
+function normHeard(raw: unknown): HeardChart | undefined {
+  if (!isObj(raw) || !Array.isArray(raw.bars) || typeof raw.key !== 'string') return undefined
+  const bars = raw.bars
+    .filter((b): b is Record<string, unknown> => isObj(b) && Number.isFinite(Number(b.start)) && Number.isFinite(Number(b.end)) && Array.isArray(b.chords))
+    .map((b) => ({ start: Number(b.start), end: Number(b.end), chords: (b.chords as unknown[]).filter((c): c is string => typeof c === 'string'), confidence: Math.min(1, Math.max(0, Number(b.confidence) || 0)) }))
+  if (!bars.length) return undefined
+  return {
+    at: typeof raw.at === 'string' ? raw.at : new Date(0).toISOString(),
+    source: raw.source === 'tab' ? 'tab' : 'file',
+    key: raw.key,
+    tempo: Number(raw.tempo) > 0 ? Number(raw.tempo) : 120,
+    meter: Number(raw.meter) === 3 ? 3 : 4,
+    confidence: Math.min(1, Math.max(0, Number(raw.confidence) || 0)),
+    beatConfidence: Number(raw.beatConfidence) || 0,
+    seconds: Number(raw.seconds) > 0 ? Number(raw.seconds) : bars[bars.length - 1].end,
+    bars,
+  }
+}
+function normCrossCheck(raw: unknown): CrossCheckNote | null {
+  if (!isObj(raw) || typeof raw.summary !== 'string') return null
+  const conf = raw.confidence === 'high' || raw.confidence === 'low' ? raw.confidence : 'medium'
+  return {
+    at: typeof raw.at === 'string' ? raw.at : new Date(0).toISOString(),
+    mode: raw.mode === 'memory' ? 'memory' : 'web',
+    searches: Math.max(0, Math.round(Number(raw.searches) || 0)),
+    confidence: conf,
+    summary: raw.summary,
+    sources: Array.isArray(raw.sources) ? raw.sources.filter((x): x is Record<string, unknown> => isObj(x) && typeof x.url === 'string').map((x) => ({ title: String(x.title ?? x.url), url: String(x.url), used: typeof x.used === 'string' ? x.used : '' })) : [],
+    doubts: Array.isArray(raw.doubts)
+      ? raw.doubts
+          .filter((x): x is Record<string, unknown> => isObj(x) && typeof x.section === 'string' && Number(x.bar) >= 1)
+          .map((x) => ({ section: String(x.section), bar: Math.round(Number(x.bar)), heard: typeof x.heard === 'string' ? x.heard : null, published: typeof x.published === 'string' ? x.published : null, chosen: String(x.chosen ?? ''), why: String(x.why ?? '') }))
+      : [],
+  }
+}
+
 /** Accepts anything (old versions, hand-edited files) and returns valid AppData. */
 export function normalize(raw: unknown): AppData {
   const d = defaultData()
@@ -371,6 +424,9 @@ export function normalize(raw: unknown): AppData {
           videos: isObj(v.videos) ? (Object.fromEntries(Object.entries(v.videos).filter(([, x]) => isObj(x) && typeof x.id === 'string')) as GigSong['videos']) : {},
           layout: { columns: lay.columns === 2 ? 2 : 1, font: Math.min(28, Math.max(10, Number(lay.font) || 15)), chords: lay.chords === 'numbers' || lay.chords === 'names' ? lay.chords : 'none' },
           learned: !!v.learned,
+          seconds: Number(v.seconds) > 0 ? Math.round(Number(v.seconds)) : null,
+          heard: normHeard(v.heard),
+          crosscheck: normCrossCheck(v.crosscheck),
           updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : new Date(0).toISOString(),
         }
       }

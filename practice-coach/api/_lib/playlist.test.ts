@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { cleanVideoTitle, detect, parseApple, parseDeezer, parseSpotifyEmbed, parseYouTubeFeed, parseYouTubePlaylist } from './playlist'
+import { cleanVideoTitle, confirmArtists, decideOrder, detect, parseApple, parseDeezer, parseSpotifyEmbed, parseYouTubeFeed, parseYouTubePlaylist } from './playlist'
 
 describe('playlist links', () => {
   it('detects providers', () => {
@@ -33,14 +33,15 @@ describe('playlist links', () => {
     expect(r.name).toBe('Set')
     expect(r.tracks[0]).toMatchObject({ title: "(Sittin' On) The Dock Of The Bay", artist: 'Otis Redding', seconds: 160 })
     expect(r.tracks[1]).toMatchObject({ title: 'Lovely Day', artist: 'Bill Withers' })
-    expect(cleanVideoTitle('Stevie Wonder – Isn’t She Lovely [Lyrics]', 'x')).toEqual({ title: 'Isn’t She Lovely', artist: 'Stevie Wonder' })
+    expect(cleanVideoTitle('Stevie Wonder – Isn’t She Lovely [Lyrics]', 'x')).toMatchObject({ title: 'Isn’t She Lovely', artist: 'Stevie Wonder', ambiguous: { a: 'Stevie Wonder', b: 'Isn’t She Lovely' } })
+    expect(cleanVideoTitle('Stevie Wonder – Isn’t She Lovely', 'Stevie Wonder - Topic').ambiguous).toBeUndefined()
   })
   it('reads the 2025 YouTube playlist layout (lockupViewModel) from a captured page', () => {
     const html = readFileSync(new URL('./__fixtures__/youtube-playlist-lockup.html', import.meta.url), 'utf8')
     const r = parseYouTubePlaylist(html)!
     expect(r.name).toBe('100 Greatest Motown Songs')
     expect(r.tracks.length).toBe(2)
-    expect(r.tracks[0]).toEqual({ title: 'Please Mr. Postman', artist: 'The Marvelettes', album: null, seconds: 148 })
+    expect(r.tracks[0]).toMatchObject({ title: 'Please Mr. Postman', artist: 'The Marvelettes', album: null, seconds: 148 })
   })
   it('reads the YouTube RSS feed as a fallback', () => {
     const xml = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Soul Set</title><entry><id>1</id><title>Marvin Gaye - I Heard It Through The Grapevine</title><author><name>Luke Gibbons</name></author></entry><entry><title>Lovely Day</title><author><name>Bill Withers - Topic</name></author></entry></feed>`
@@ -53,7 +54,7 @@ describe('playlist links', () => {
     expect(parseYouTubeFeed('<html>nope</html>')).toBeNull()
   })
   it('cleans the common video-title shapes', () => {
-    expect(cleanVideoTitle('The Marvelettes - Please Mr. Postman (1961)', 'ticktock70')).toEqual({ title: 'Please Mr. Postman', artist: 'The Marvelettes' })
+    expect(cleanVideoTitle('The Marvelettes - Please Mr. Postman (1961)', 'ticktock70')).toMatchObject({ title: 'Please Mr. Postman', artist: 'The Marvelettes' })
     expect(cleanVideoTitle('Martha & The Vandellas "Dancing in the Streets"', 'Petr Wab')).toEqual({ title: 'Dancing in the Streets', artist: 'Martha & The Vandellas' })
     expect(cleanVideoTitle('I Want You Back - The Jackson 5', 'Jackson 5 Fans')).toEqual({ title: 'I Want You Back', artist: 'The Jackson 5' })
     expect(cleanVideoTitle('Superstition', 'Stevie Wonder - Topic')).toEqual({ title: 'Superstition', artist: 'Stevie Wonder' })
@@ -61,5 +62,22 @@ describe('playlist links', () => {
   it('reads Deezer JSON', () => {
     const r = parseDeezer(JSON.stringify({ title: 'D', tracks: { data: [{ title: 'Sunny', artist: { name: 'Bobby Hebb' }, album: { title: 'Sunny' }, duration: 164 }] } }))!
     expect(r.tracks[0]).toEqual({ title: 'Sunny', artist: 'Bobby Hebb', album: 'Sunny', seconds: 164 })
+  })
+  it('settles "Title - Artist" fan-channel videos with a catalog lookup', async () => {
+    const hits = [{ title: 'I Want You Back', artist: 'The Jackson 5' }]
+    expect(decideOrder('I Want You Back', 'The Jackson 5', hits)).toBe('swap')
+    expect(decideOrder('The Jackson 5', 'I Want You Back', hits)).toBe('keep')
+    expect(decideOrder('Something', 'Else', hits)).toBeNull()
+    expect(decideOrder('I Want You Back', 'Jackson 5', [{ title: 'I Want You Back (Remastered)', artist: 'The Jackson 5' }])).toBe('swap')
+    const raw = cleanVideoTitle('I Want You Back - The Jackson 5', 'SoulClassicsFan')
+    expect(raw).toMatchObject({ title: 'The Jackson 5', artist: 'I Want You Back' })
+    const fixed = await confirmArtists([{ ...raw, album: null, seconds: 180 }, { title: 'Lovely Day', artist: 'Bill Withers', album: null, seconds: null }], async (q) => (q.startsWith('I Want') ? hits : []))
+    expect(fixed).toEqual([
+      { title: 'I Want You Back', artist: 'The Jackson 5', album: null, seconds: 180 },
+      { title: 'Lovely Day', artist: 'Bill Withers', album: null, seconds: null },
+    ])
+    // a failed lookup leaves the track as it was, without the ambiguity flag
+    const same = await confirmArtists([{ ...raw, album: null, seconds: null }], async () => { throw new Error('offline') })
+    expect(same).toEqual([{ title: 'The Jackson 5', artist: 'I Want You Back', album: null, seconds: null }])
   })
 })

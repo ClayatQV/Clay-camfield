@@ -228,3 +228,21 @@ export function sectionName(label: string): string {
   const base = map[m[1].toLowerCase()] ?? label.replace(/\d+$/, '').trim()
   return m[2] ? `${base} ${m[2]}` : base
 }
+
+/* ---------------- chords over lyric lines ---------------- */
+
+/**
+ * Spread a section's bars over its lyric lines when no chord has been placed
+ * on the words: more bars than lines → each line takes a run of bars (the
+ * early lines take the extra one); more lines than bars → one bar per line,
+ * cycling (a repeated progression). An estimate until "Place chords" pins them.
+ */
+export function spreadBars<T>(bars: T[], lines: number): T[][] {
+  if (lines <= 0) return []
+  const n = bars.length
+  if (!n) return Array.from({ length: lines }, () => [])
+  if (lines >= n) return Array.from({ length: lines }, (_, i) => [bars[i % n]])
+  const out: T[][] = []
+  for (let i = 0; i < lines; i++) out.push(bars.slice(Math.round((i * n) / lines), Math.round(((i + 1) * n) / lines)))
+  return out
+}

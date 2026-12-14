@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { toast } from '../../components/Toast'
-import { addToSetlist, applyChart, importTitles, importTracks, renameSetlist, saveSong, blankSong, setItems } from '../../gig/actions'
+import { addToSetlist, applyChart, fmtLength, importTitles, importTracks, moveItem, renameSetlist, saveSong, blankSong, setItems, setlistTiming, patchSong } from '../../gig/actions'
 import { PlaylistImport } from '../../components/PlaylistImport'
 import { getChart, searchSongs } from '../../ai/client'
 import type { SongSearchHit } from '../../../api/_lib/schemas'
@@ -10,7 +10,7 @@ import { useAiStatus } from '../../ai/hooks'
 import { href, navigate } from '../../lib/router'
 import { useData } from '../../store/store'
 
-/** One setlist: order, cuts, keys, learned marks, printing, and adding songs. */
+/** One setlist: order (drag or arrows), cuts, keys, lengths, learned marks, printing, and adding songs. */
 export function GigSetlist({ id }: { id: string }) {
   const { gig } = useData()
   const set = gig.setlists[id]
@@ -23,6 +23,7 @@ export function GigSetlist({ id }: { id: string }) {
   const [hits, setHits] = useState<SongSearchHit[]>([])
   const searchTimer = useState<{ t: number | null }>({ t: null })[0]
   const stopRef = useState({ stop: false })[0]
+  const drag = useDragList((from, to) => moveItem(id, from, to))
   if (!set) {
     return (
       <div className="screen">
@@ -39,13 +40,12 @@ export function GigSetlist({ id }: { id: string }) {
   const move = (i: number, d: number) => {
     const j = i + d
     if (j < 0 || j >= items.length) return
-    const next = [...items]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    setItems(id, next)
+    moveItem(id, i, j)
   }
   const live = items.filter((i) => !i.cut)
   const inLib = Object.values(gig.songs).filter((s) => !items.some((i) => i.songId === s.id)).sort((a, b) => a.title.localeCompare(b.title))
   const needChart = live.map((i) => gig.songs[i.songId]).filter((s) => s && !s.sections.some((x) => x.bars.trim()))
+  const timing = setlistTiming(set, gig.songs)
 
   /** Draft a chart for every live song that has none, one at a time, applying each as it lands. */
   async function draftAll() {
@@ -68,6 +68,14 @@ export function GigSetlist({ id }: { id: string }) {
     toast(failed ? `Charts drafted, ${failed} failed (try those again from the song)` : 'Charts drafted for the whole set. Check each one against the record.', 5000)
   }
 
+  const addHit = (h: SongSearchHit) => {
+    const song = songByTitle(h.title, '', h.artist)
+    if (!song.seconds && h.seconds) patchSong(song.id, { seconds: h.seconds })
+    addToSetlist(id, song.id)
+    setQuick('')
+    setHits([])
+  }
+
   return (
     <div className="screen gig-set">
       <a className="back-link no-print" href={href('/gig')}>
@@ -76,18 +84,31 @@ export function GigSetlist({ id }: { id: string }) {
       <div className="screen-head">
         <span className="eyebrow">Setlist</span>
         <input className="h1-input" value={set.name} onChange={(e) => renameSetlist(id, e.target.value)} aria-label="Setlist name" />
-        <p className="muted small">
+        <p className="muted small set-stats">
           {live.length} songs{items.length > live.length ? `, ${items.length - live.length} cut` : ''} · {live.filter((i) => gig.songs[i.songId]?.learned).length} learned
+          {timing.timed > 0 && (
+            <>
+              {' · '}
+              <span title={timing.untimed ? `${timing.timed} songs timed; ${timing.untimed} have no length yet` : 'running time of the set'}>
+                {fmtLength(timing.seconds, true)}
+                {timing.untimed ? ` (${timing.untimed} untimed)` : ''}
+              </span>
+            </>
+          )}
         </p>
       </div>
 
-      <ol className="setlist-items">
+      <ol className="setlist-items" ref={drag.listRef}>
         {items.map((it, i) => {
           const s = gig.songs[it.songId]
           if (!s) return null
           return (
-            <li key={it.songId} className={`setlist-item${it.cut ? ' cut' : ''}${s.learned ? ' learned' : ''}`}>
-              <span className="num mono">{i + 1}</span>
+            <li key={it.songId} className={`setlist-item${it.cut ? ' cut' : ''}${s.learned ? ' learned' : ''}${drag.from === i ? ' dragging' : ''}`} style={drag.styleFor(i)} data-index={i}>
+              <span className="drag-handle no-print" onPointerDown={(e) => drag.start(e, i)} aria-label="Drag to reorder" title="Drag to reorder" role="button">
+                <Icon name="drag" size={18} />
+                <span className="num mono">{i + 1}</span>
+              </span>
+              <span className="num mono print-only">{i + 1}</span>
               <a className="grow" href={href(`/gig/song/${s.id}`)}>
                 <strong>{s.title}</strong>
                 {s.artist && <span className="muted small"> · {s.artist}</span>}
@@ -95,6 +116,7 @@ export function GigSetlist({ id }: { id: string }) {
                   {s.sections.some((x) => x.bars.trim()) ? 'chart' : 'no chart'}
                   {s.sections.some((x) => x.lyrics.trim()) ? ' · lyrics' : ''}
                   {s.videos.original || s.videos.chords ? ' · video' : ''}
+                  {s.seconds ? ` · ${fmtLength(s.seconds)}` : ''}
                 </div>
               </a>
               <span className="chart-key sm">{s.key || '?'}</span>
@@ -142,6 +164,9 @@ export function GigSetlist({ id }: { id: string }) {
           <button className="btn" onClick={() => window.print()}>
             <Icon name="print" size={16} /> Print the list
           </button>
+          <a className="btn" href={href(`/gig/print/set/${id}`)} title="Every chart in the set, one after another, ready to print as one PDF">
+            <Icon name="print" size={16} /> Print all charts
+          </a>
           {needChart.length > 0 && ai.configured && ai.hasPasscode && !drafting && (
             <button className="btn primary" onClick={() => void draftAll()} title="The coach writes a draft chart for every song that has none, in Nashville numbers, in the recording's key">
               Draft charts for {needChart.length} song{needChart.length === 1 ? '' : 's'}
@@ -193,15 +218,9 @@ export function GigSetlist({ id }: { id: string }) {
                   <span>
                     <strong>{h.title}</strong> <span className="muted">· {h.artist}</span>
                     {h.album && <span className="small muted"> · {h.album}</span>}
+                    {h.seconds ? <span className="small muted mono"> · {fmtLength(h.seconds)}</span> : null}
                   </span>
-                  <button
-                    className="btn sm primary"
-                    onClick={() => {
-                      addToSetlist(id, songByTitle(h.title, '', h.artist).id)
-                      setQuick('')
-                      setHits([])
-                    }}
-                  >
+                  <button className="btn sm primary" onClick={() => addHit(h)}>
                     Add
                   </button>
                 </li>
@@ -259,4 +278,71 @@ export function GigSetlist({ id }: { id: string }) {
       </section>
     </div>
   )
+}
+
+/**
+ * Drag a list item by its handle (mouse or touch) and drop it where it lands.
+ * The dragged row follows the pointer; the rows it passes slide out of the
+ * way; on release the order is committed through `onMove(from, to)`.
+ */
+function useDragList(onMove: (from: number, to: number) => void) {
+  const listRef = useRef<HTMLOListElement>(null)
+  const [from, setFrom] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const [dy, setDy] = useState(0)
+  const st = useRef({ startY: 0, from: -1, over: -1, rowH: 0, tops: [] as number[] })
+
+  const start = (e: React.PointerEvent, i: number) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    const list = listRef.current
+    if (!list) return
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('li[data-index]'))
+    st.current = { startY: e.clientY, from: i, over: i, rowH: rows[i]?.offsetHeight ?? 48, tops: rows.map((r) => r.getBoundingClientRect().top + r.offsetHeight / 2) }
+    setFrom(i)
+    setOver(i)
+    setDy(0)
+    const target = e.currentTarget as HTMLElement
+    try {
+      target.setPointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+    const onMoveEv = (ev: PointerEvent) => {
+      const d = ev.clientY - st.current.startY
+      setDy(d)
+      const y = st.current.tops[st.current.from] + d
+      let o = st.current.from
+      const tops = st.current.tops
+      for (let k = 0; k < tops.length; k++) if (y > tops[k]) o = k
+      if (y < tops[0]) o = 0
+      if (o !== st.current.over) {
+        st.current.over = o
+        setOver(o)
+      }
+      ev.preventDefault()
+    }
+    const end = () => {
+      target.removeEventListener('pointermove', onMoveEv)
+      target.removeEventListener('pointerup', end)
+      target.removeEventListener('pointercancel', end)
+      const { from: f, over: o } = st.current
+      setFrom(null)
+      setOver(null)
+      setDy(0)
+      if (f >= 0 && o >= 0 && f !== o) onMove(f, o)
+    }
+    target.addEventListener('pointermove', onMoveEv)
+    target.addEventListener('pointerup', end)
+    target.addEventListener('pointercancel', end)
+  }
+
+  const styleFor = (i: number): React.CSSProperties | undefined => {
+    if (from === null || over === null) return undefined
+    const h = st.current.rowH + 6
+    if (i === from) return { transform: `translateY(${dy}px)`, zIndex: 3, position: 'relative', transition: 'none' }
+    if (from < over && i > from && i <= over) return { transform: `translateY(-${h}px)` }
+    if (from > over && i >= over && i < from) return { transform: `translateY(${h}px)` }
+    return undefined
+  }
+  return { listRef, from, over, start, styleFor }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { convertChords, degreeOf, parseBars, parseLyricLine, parseToken, renderToken, transposeKey } from './nashville'
+import { convertChords, degreeOf, parseBars, parseLyricLine, parseToken, renderToken, spreadBars, transposeKey } from './nashville'
 
 const r = (tok: string, key: string, mode: 'numbers' | 'names') => renderToken(parseToken(tok), key, mode)
 
@@ -53,5 +53,21 @@ describe('nashville tokens', () => {
     expect(transposeKey('G', 2)).toBe('A')
     expect(transposeKey('Cm', 3)).toBe('Ebm')
     expect(transposeKey('F', -1)).toBe('E')
+  })
+})
+
+describe('spreadBars', () => {
+  it('splits more bars than lines into runs, early lines taking the extra', () => {
+    expect(spreadBars([1, 2, 3, 4, 5, 6, 7, 8], 4)).toEqual([[1, 2], [3, 4], [5, 6], [7, 8]])
+    expect(spreadBars([1, 2, 3, 4, 5], 2)).toEqual([[1, 2, 3], [4, 5]])
+    expect(spreadBars([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2], [3, 4, 5], [6, 7]])
+  })
+  it('cycles one bar per line when there are more lines than bars', () => {
+    expect(spreadBars([1, 2, 3, 4], 6)).toEqual([[1], [2], [3], [4], [1], [2]])
+    expect(spreadBars([1, 2], 2)).toEqual([[1], [2]])
+  })
+  it('handles empty input', () => {
+    expect(spreadBars([], 3)).toEqual([[], [], []])
+    expect(spreadBars([1], 0)).toEqual([])
   })
 })
