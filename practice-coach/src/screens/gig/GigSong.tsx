@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Chart } from '../../../api/_lib/schemas'
-import { getChart } from '../../ai/client'
+import type { Chart, CrossCheckResult } from '../../../api/_lib/schemas'
+import { getChart, getCrossCheck } from '../../ai/client'
 import { useAiStatus } from '../../ai/hooks'
 import { ChordSheet, type SheetOptions } from '../../components/ChordSheet'
+import { CrossCheckNotes } from '../../components/CrossCheckNotes'
 import { Icon } from '../../components/Icon'
 import { ListenCard } from '../../components/ListenCard'
 import { toast } from '../../components/Toast'
 import { VideoFinder } from '../../components/VideoFinder'
 import { VideoWorkbench } from '../../components/VideoWorkbench'
-import { applyChart, deleteSong, fetchLyricsInto, patchSection, patchSong, saveSongText } from '../../gig/actions'
+import { applyChart, applyCrossCheck, deleteSong, fetchLyricsInto, patchSection, patchSong, saveSongText } from '../../gig/actions'
+import { mergeCrossCheck } from '../../gig/crosscheck'
 import { songToText } from '../../gig/sheetText'
 import { KEYS, transposeKey, type Notation } from '../../lib/nashville'
 import { href, navigate } from '../../lib/router'
@@ -286,14 +288,31 @@ function EditPanel({ song, canAi }: { song: Song; canAi: boolean }) {
   const [drafting, setDrafting] = useState(false)
   const [draft, setDraft] = useState<Chart | null>(null)
   const [fetching, setFetching] = useState(false)
+  const [checking, setChecking] = useState<number | null>(null)
+  const [check, setCheck] = useState<CrossCheckResult | null>(null)
+  const [, tick] = useState(0)
   const timer = useRef<number | null>(null)
   const ta = useRef<HTMLTextAreaElement>(null)
+
+  // A running clock while the cross-check reads the web, so a two-minute wait looks alive.
+  useEffect(() => {
+    if (checking === null) return
+    const t = setInterval(() => tick((x) => x + 1), 1000)
+    return () => clearInterval(t)
+  }, [checking])
 
   // Keep the editor in step when the song changes from elsewhere (lyrics fetched, chart applied) and we're not mid-edit.
   useEffect(() => {
     if (!dirty) setText(songToText(song))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [song.updatedAt])
+  // The editor grows with its text, so the page scrolls instead of a box inside it.
+  useEffect(() => {
+    const el = ta.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.max(320, el.scrollHeight + 4)}px`
+  }, [text])
 
   const change = (v: string) => {
     setText(v)
@@ -326,6 +345,29 @@ function EditPanel({ song, canAi }: { song: Song; canAi: boolean }) {
       setDrafting(false)
     }
   }
+  async function crossCheck() {
+    setChecking(Date.now())
+    try {
+      const h = song.heard
+      const r = await getCrossCheck({
+        title: song.title.slice(0, 200),
+        artist: song.artist.slice(0, 200) || null,
+        key: song.key.slice(0, 10) || null,
+        tempo: song.tempo,
+        feel: song.feel.slice(0, 60) || null,
+        heard: h ? { key: h.key.slice(0, 10), tempo: h.tempo, meter: h.meter, seconds: h.seconds, confidence: h.confidence, bars: h.bars.slice(0, 800) } : null,
+        sections: song.sections.slice(0, 60).map((s) => ({ label: s.label.slice(0, 40), bars: s.bars.slice(0, 2000), lyrics: s.lyrics.slice(0, 4000), note: s.note.slice(0, 200) })),
+        form: song.form.slice(0, 80).map((f) => f.slice(0, 40)),
+        notes: song.notes.slice(0, 1000) || null,
+      })
+      setCheck(r)
+      setDraft(null)
+    } catch (e) {
+      toast(`Couldn't cross-check: ${e instanceof Error ? e.message : 'unknown error'}`, 6000)
+    } finally {
+      setChecking(null)
+    }
+  }
   async function lyrics() {
     setFetching(true)
     try {
@@ -338,11 +380,23 @@ function EditPanel({ song, canAi }: { song: Song; canAi: boolean }) {
     }
   }
   const hasChart = song.sections.some((s) => s.bars.trim())
+  const preview = check ? mergeCrossCheck(song, check, new Date().toISOString()) : null
+  const elapsed = checking ? Math.round((Date.now() - checking) / 1000) : 0
 
   return (
     <div className="stack-sm">
       <ListenCard song={song} />
       <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+        {canAi && (
+          <button
+            className="btn sm primary"
+            onClick={() => void crossCheck()}
+            disabled={checking !== null || (!hasChart && !song.heard)}
+            title={hasChart || song.heard ? 'Searches for published charts and other versions and reconciles them with what the listener heard, bar by bar. Takes a few minutes.' : 'Listen to the record or draft a chart first'}
+          >
+            {checking !== null ? `Checking… ${elapsed}s` : 'Cross-check against published charts'}
+          </button>
+        )}
         {canAi && (
           <button className="btn sm" onClick={() => void askChart()} disabled={drafting} title="The coach's guess from memory; it cannot hear the record">
             {drafting ? 'Drafting…' : hasChart ? 'Coach: second opinion (from memory)' : 'Coach: draft from memory'}
@@ -354,6 +408,41 @@ function EditPanel({ song, canAi }: { song: Song; canAi: boolean }) {
           </button>
         )}
       </div>
+      {checking !== null && <p className="muted small">Reading published charts and other versions, then checking them against the recording bar by bar. This can take two or three minutes; the page stays usable.</p>}
+      {check && preview?.crosscheck && (
+        <div className="card flat stack-sm draft cc-review">
+          <strong>
+            Cross-check · {check.key}
+            {check.tempo ? ` · ${check.tempo} bpm` : ''} · confidence {check.confidence}
+          </strong>
+          <CrossCheckNotes note={preview.crosscheck} />
+          <ChordSheet dense song={preview} o={{ mode: 'numbers', key: check.key, font: 13, columns: 1, lyrics: true, overLyrics: 'numbers' }} />
+          <div className="row">
+            <button className="btn ghost grow" onClick={() => setCheck(null)}>
+              Discard
+            </button>
+            <button
+              className="btn primary grow"
+              onClick={() => {
+                applyCrossCheck(song.id, check)
+                setCheck(null)
+                setDirty(false)
+                toast(check.doubts.length ? `Chart applied. ${check.doubts.length} bar${check.doubts.length === 1 ? '' : 's'} marked ? to settle by ear.` : 'Chart applied; nothing left in doubt.')
+              }}
+            >
+              Use this chart
+            </button>
+          </div>
+        </div>
+      )}
+      {!check && song.crosscheck && (
+        <details className="cc-record">
+          <summary>
+            Cross-checked {new Date(song.crosscheck.at).toLocaleDateString()} · {song.crosscheck.sources.length} source{song.crosscheck.sources.length === 1 ? '' : 's'} · {song.crosscheck.doubts.length} in doubt
+          </summary>
+          <CrossCheckNotes note={song.crosscheck} />
+        </details>
+      )}
       {draft && (
         <div className="card flat stack-sm draft">
           <strong>

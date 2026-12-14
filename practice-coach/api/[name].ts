@@ -3,12 +3,13 @@
  * allows 12 functions per deployment and we passed that, so the routes are
  * dispatched here by the last path segment instead of one file each.
  */
-import { chart, ear, interview, module as writeModule, modules, recheck, results, review, songs } from './_lib/handlers.js'
+import { chart, crosscheck, ear, interview, module as writeModule, modules, recheck, results, review, songs } from './_lib/handlers.js'
 import { json, readBody, route } from './_lib/http.js'
 import { findLyrics, searchSongs } from './_lib/lyrics.js'
 import { readPlaylist } from './_lib/playlist.js'
 import {
   ChartRequestSchema,
+  CrossCheckRequestSchema,
   EarRequestSchema,
   InterviewRequestSchema,
   LyricsRequestSchema,
@@ -86,6 +87,11 @@ const ROUTES: Record<string, Handler> = {
     const body = await readBody(req, ChartRequestSchema)
     if (!body.ok) return body.res
     return json(await chart(body.data))
+  }),
+  crosscheck: route(async (req) => {
+    const body = await readBody(req, CrossCheckRequestSchema)
+    if (!body.ok) return body.res
+    return json(await crosscheck(body.data))
   }),
   playlist: route(async (req) => {
     const body = await readBody(req, PlaylistRequestSchema)

@@ -166,19 +166,97 @@ export function songsUser(req: { module: unknown; genre: string; count: number; 
 
 /* ---------------- gig charts ---------------- */
 
-export function chartSystem(): string {
-  return `You write gig charts for Practice Coach the way a working bandleader writes them by hand: Nashville numbers, jazz qualities, one line per section, a roadmap.
-NOTATION (follow exactly; the app parses it):
+/** The chart notation the app parses; shared by the from-memory draft and the cross-check. */
+const CHART_NOTATION = `NOTATION (follow exactly; the app parses it):
 - Bars separated by "|". Start and end each section with "|". Two chords in one bar: "1 4" (space). A chord held for a bar you've already written: "%". A repeated section ends ":||" (and may start "||:"). Repeat counts and feel go in the note ("2x", "3x", "light groove").
 - Chords are degrees of the MAJOR scale of the key with the quality right after: 1, 4, 5 (majors), 6-7 (minor 7), 2-7, 1Δ (major 7), 4Δ, 17 (dominant 7), 57(#9), 57(b13), 7ø (half-diminished), 5#° (diminished), 4#°, b7, b6Δ, b3-7, 2-9(11), 511 (5 with the 11), 1sus4, 17sus4, 5/7 and 1/3 for slash chords (chord over bass degree), 4/1.
 - In a minor key still number from the parallel major: Grapevine in Cm is "1-", "57", "47", "6-".
 - Section labels: I (intro), V, Pre, C (chorus), C2 when a chorus differs, B (bridge), A/B for AABA tunes, Solo, Vamp, Tag, Out, Interlude. For a one-form song (a blues, Stand by Me) use one section "Form".
-- The form is the roadmap in played order, with solo sections written like "Solo: V / Pre / C".
+- The form is the roadmap in played order, with solo sections written like "Solo: V / Pre / C".`
+
+export function chartSystem(): string {
+  return `You write gig charts for Practice Coach the way a working bandleader writes them by hand: Nashville numbers, jazz qualities, one line per section, a roadmap.
+${CHART_NOTATION}
 RULES: write the changes most bands play (the hit record's version, in the recording's key unless a key is given: then write the degrees the same, the key field is what changes). Keep it to the chart: no lyrics (the player pastes their own lyric sheet). Be honest in confidence: "low" for an obscure song or one you half remember, and say in tips what to check against the record. No filler.`
 }
 
 export function chartUser(req: { title: string; artist?: string | null; key?: string | null; notes?: string | null }): string {
   return [`SONG: ${req.title}${req.artist ? ` — ${req.artist}` : ''}`, req.key ? `THE BAND'S KEY: ${req.key}` : 'KEY: the recording\'s key', req.notes ? `NOTES FROM THE PLAYER: ${req.notes}` : '', 'Write the chart.'].filter(Boolean).join('\n')
+}
+
+/* ---------------- cross-check: the recording vs published charts ---------------- */
+
+const fmtT = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
+
+/**
+ * The listener's bar timeline, compressed for the prompt: runs of the same
+ * chord become one line ("bars 5–8: F (0:09–0:17, matched 91%)"), so a
+ * four-minute song is a few dozen lines instead of a hundred and fifty.
+ */
+export function heardSummary(bars: { start: number; end: number; chords: string[]; confidence: number }[]): string {
+  if (!bars.length) return '(nothing heard)'
+  const lines: string[] = []
+  let i = 0
+  while (i < bars.length) {
+    const sig = bars[i].chords.join(' ')
+    let j = i
+    let conf = 0
+    while (j < bars.length && bars[j].chords.join(' ') === sig) {
+      conf += bars[j].confidence
+      j++
+    }
+    const n = j - i
+    const pct = Math.round((conf / n) * 100)
+    const range = n === 1 ? `bar ${i + 1}` : `bars ${i + 1}–${j}`
+    lines.push(`${range}: ${sig} (${fmtT(bars[i].start)}–${fmtT(bars[j - 1].end)}, matched ${pct}%${pct < 60 ? ', LOW' : ''})`)
+    i = j
+  }
+  return lines.join('\n')
+}
+
+export function crosscheckSystem(): string {
+  return `You verify gig charts for Practice Coach. A chart is only done when the record, the published charts and the player's own ear agree, so you check each against the others and say exactly where they don't.
+WHAT YOU GET: the song; what the app's listener heard on the recording bar by bar (chord names, with how much of each bar matched: a machine listening, right about the roots most of the time, often wrong on colours, passing chords and in bars marked LOW); the current chart sections (named "Part 1, Part 2, Ending" when they came straight from the listener); the lyric sections; the key the chart is in; the player's notes.
+WHAT YOU DO
+1. Search the web for the song's chords and form: published chord charts and tabs, songbook or sheet-music listings, chord-video descriptions, live or alternate versions. ultimate-guitar.com is blocked; use other sites. Prefer two independent sources that agree. You have at most 8 searches and 6 page reads; stop once two sources agree with each other and with the recording.
+2. Reconcile bar by bar. The recording is primary: where a well-matched heard bar and a published chart disagree on the root, the recording wins and the bar gets a doubt. Where the heard bar is LOW, or the listener heard a plain triad and the sources agree on a colour (6-7 for 6-, 1Δ, 17sus4, a slash bass), take the colour. Where sources disagree with each other, choose the reading that fits the recording and record the doubt. Keep the recording's bar count: don't add or drop bars to match a chart.
+3. Name the sections from the lyrics: match each run of bars to the lyric section sung over it (verse, pre, chorus, bridge), in song order. Write ONE chart section per lyric section in the order sung (V1, V2, C, V3, C, B, C, Out…) so the sheet shows each lyric under its own chords; set lyricsFrom to that lyric section's label copied exactly. Instrumental sections (I, Solo, Interlude, Out, Tag) have lyricsFrom null. If no lyric sections were given, write each distinct section once (I, V, Pre, C, B, Solo, Out) with lyricsFrom null.
+4. Key and tempo: the key field is the given chart key when one is given (the band's key), else the recording's; the degrees are the same either way. Tempo comes from the recording unless a source shows it was tracked at half or double time.
+5. Doubts: one per bar where anything disagreed or where the chosen bar rests on a LOW hearing, with the heard, published and chosen readings and one sentence on how to settle it by ear ("listen for the bass under the second chorus at 1:52"). No padding: a song where everything agrees has few or no doubts.
+6. Sources: every page that informed the chart, with what it contributed. If the search found nothing useful, say so in the summary and lean on the recording. Never invent a source or a URL.
+7. Summary: 3–5 plain sentences for a gigging player. You did not hear the audio yourself; the app's listener did, so write "the listener heard", never "I heard". Never write "tap" or "taps" for notation; it is "tabs".
+${CHART_NOTATION}`
+}
+
+export function crosscheckUser(req: {
+  title: string
+  artist?: string | null
+  key?: string | null
+  tempo?: number | null
+  feel?: string | null
+  heard?: { key: string; tempo: number; meter: number; seconds: number; confidence: number; bars: { start: number; end: number; chords: string[]; confidence: number }[] } | null
+  sections: { label: string; bars: string; lyrics: string; note: string }[]
+  form: string[]
+  notes?: string | null
+}): string {
+  const charted = req.sections.filter((s) => s.bars.trim())
+  const lyric = req.sections.filter((s) => s.lyrics.trim())
+  const h = req.heard
+  return [
+    `SONG: ${req.title}${req.artist ? ` — ${req.artist}` : ''}`,
+    req.key ? `CHART KEY (the band's key): ${req.key}` : 'CHART KEY: the recording\'s',
+    req.tempo ? `CHART TEMPO: ${req.tempo} bpm${req.feel ? `, ${req.feel}` : ''}` : req.feel ? `FEEL: ${req.feel}` : '',
+    h
+      ? `HEARD ON THE RECORDING by the app's listener (key ${h.key}, ${Math.round(h.tempo)} bpm, ${h.meter}/4, ${fmtT(h.seconds)} long, ${Math.round(h.confidence * 100)}% of each bar matched on average):\n${heardSummary(h.bars)}`
+      : 'HEARD ON THE RECORDING: nothing; the app has not listened to this one yet, so the check rests on the chart and the sources.',
+    charted.length ? `CURRENT CHART SECTIONS:\n${charted.map((s) => `[${s.label}] ${s.bars}${s.note ? `  (${s.note})` : ''}`).join('\n')}` : 'CURRENT CHART SECTIONS: none yet.',
+    req.form.length ? `CURRENT FORM: ${req.form.join(', ')}` : '',
+    lyric.length ? `LYRIC SECTIONS:\n${lyric.map((s) => `[${s.label}]\n${s.lyrics.trim()}`).join('\n\n')}` : 'LYRIC SECTIONS: none given.',
+    req.notes ? `NOTES FROM THE PLAYER: ${req.notes}` : '',
+    'Cross-check the chart.',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
 }
 
 /* ---------------- end-of-module re-check ---------------- */

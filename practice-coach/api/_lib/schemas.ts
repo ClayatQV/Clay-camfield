@@ -246,6 +246,72 @@ export const ChartRequestSchema = z.object({
 })
 export type ChartRequest = z.infer<typeof ChartRequestSchema>
 
+/* ---------------- cross-check: the recording vs published charts ---------------- */
+
+export const HeardBarSchema = z.object({
+  start: z.number(),
+  end: z.number(),
+  chords: z.array(z.string().max(16)).max(4),
+  confidence: z.number().min(0).max(1),
+})
+export const CrossCheckRequestSchema = z.object({
+  title: z.string().min(1).max(200),
+  artist: z.string().max(200).nullable().optional(),
+  key: z.string().max(10).nullable().optional().describe('the key the chart is in (the band\'s key when they transpose)'),
+  tempo: z.number().int().nullable().optional(),
+  feel: z.string().max(60).nullable().optional(),
+  /** what the app's listener heard on the record */
+  heard: z
+    .object({
+      key: z.string().max(10),
+      tempo: z.number(),
+      meter: z.number().int(),
+      seconds: z.number(),
+      confidence: z.number(),
+      bars: z.array(HeardBarSchema).max(800),
+    })
+    .nullable()
+    .optional(),
+  sections: z.array(z.object({ label: z.string().max(40), bars: z.string().max(2000), lyrics: z.string().max(4000), note: z.string().max(200) })).max(60),
+  form: z.array(z.string().max(40)).max(80),
+  notes: z.string().max(1000).nullable().optional(),
+})
+export type CrossCheckRequest = z.infer<typeof CrossCheckRequestSchema>
+
+export const DoubtSchema = z.object({
+  section: z.string().describe('the section label exactly as written in sections'),
+  bar: z.number().int().min(1).describe('1-based bar number within that section\'s bars as written ("%" counts as a bar)'),
+  heard: z.string().nullable().describe('what the listener heard in that bar (chord names), null if it heard nothing there'),
+  published: z.string().nullable().describe('what the published sources say for that bar, null if none covers it'),
+  chosen: z.string().describe('what the chart now says there, in numbers'),
+  why: z.string().describe('one sentence: why this reading, and how to settle it by ear ("listen for the bass at 1:12")'),
+})
+export type Doubt = z.infer<typeof DoubtSchema>
+export const CrossCheckSectionSchema = ChartSectionSchema.extend({
+  lyricsFrom: z.string().nullable().describe('the label of the LYRIC SECTION whose words are sung over these bars, copied exactly; null for an instrumental section or when no lyric sections were given'),
+  confidence: z.enum(['high', 'medium', 'low']).describe('how sure the bars of this section are after the check'),
+})
+export const SourceSchema = z.object({
+  title: z.string().describe('the page title or site and what it is'),
+  url: z.string().describe('the page URL as fetched or returned by search'),
+  used: z.string().describe('what it contributed, in a few words: "chords agree throughout", "shows the 2-7 in the pre", "live version: half-time bridge"'),
+})
+export const CrossCheckSchema = z.object({
+  key: z.string().describe('the chart\'s key: the given chart key if one was given, else the recording\'s'),
+  tempo: z.number().int().nullable().describe('bpm, from the recording unless the sources show it was heard at half or double time'),
+  feel: z.string().nullable().describe('"slow 12/8", "medium swing", "straight 8ths"'),
+  sections: z.array(CrossCheckSectionSchema).describe('the chart sections in song order'),
+  form: z.array(z.string()).describe('the roadmap: section labels in played order'),
+  tips: z.array(z.string()).describe('2–4 things a gigging player needs: the signature riff, the stop, the turnaround, how the ending goes'),
+  doubts: z.array(DoubtSchema).describe('every bar where the recording, the sources and the chart disagree, or where the chart rests on a low-confidence hearing; empty when everything agrees'),
+  sources: z.array(SourceSchema).describe('every page that informed the chart; empty if nothing useful was found'),
+  summary: z.string().describe('3–5 plain sentences for the player: what was checked against what, where the sources agreed, what is still in doubt'),
+  confidence: z.enum(['high', 'medium', 'low']).describe('how sure the whole chart is now'),
+})
+export type CrossCheck = z.infer<typeof CrossCheckSchema>
+/** What the route returns: the check plus how it was made (web pages read, or memory only when the web tools were unavailable). */
+export type CrossCheckResult = CrossCheck & { web: { searches: number; fetches: number; mode: 'web' | 'memory' } }
+
 /** A track read from a playlist link. */
 export type PlaylistTrack = { title: string; artist: string; album: string | null; seconds: number | null }
 export type PlaylistRead = { name: string; source: 'spotify' | 'apple' | 'youtube' | 'deezer'; tracks: PlaylistTrack[] }

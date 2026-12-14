@@ -2,9 +2,9 @@
  * The three AI routes as plain functions (input → output), so Vercel
  * functions and the local Vite dev server run the same code.
  */
-import { ask } from './claude.js'
+import { AiError, ask, askWeb } from './claude.js'
 import { cleanLabQuery } from './lab-vocab.js'
-import { BLOCK_BUDGET, chartSystem, chartUser, earSystem, earUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
+import { BLOCK_BUDGET, chartSystem, chartUser, crosscheckSystem, crosscheckUser, earSystem, earUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
 import {
   EarGuideSchema,
   type EarGuide,
@@ -21,6 +21,9 @@ import {
   ChartSchema,
   type Chart,
   type ChartRequest,
+  CrossCheckSchema,
+  type CrossCheckRequest,
+  type CrossCheckResult,
   InterviewResponseSchema,
   ModuleSchema,
   ModulesSchema,
@@ -106,6 +109,36 @@ export async function songs(req: SongsRequest): Promise<SongsResponse> {
     return true
   })
   return { ...out, songs }
+}
+
+/** Sites the cross-check never searches or reads: their terms forbid scraping. */
+const NO_SCRAPE = ['ultimate-guitar.com']
+
+/**
+ * The cross-check: Claude searches for published charts and other versions,
+ * reconciles them with what the listener heard bar by bar, names the sections
+ * from the lyrics and flags every bar still in doubt. If the web tools are
+ * refused for this account (a 4xx from the API, not a timeout), it checks from
+ * memory instead and says so, so the player still gets a labelled answer.
+ */
+export async function crosscheck(req: CrossCheckRequest): Promise<CrossCheckResult> {
+  const system = crosscheckSystem()
+  const user = crosscheckUser(req)
+  try {
+    const r = await askWeb({ system, user, schema: CrossCheckSchema, effort: 'high', maxTokens: 16_000, searches: 8, fetches: 6, blocked: NO_SCRAPE })
+    return { ...r.data, web: { searches: r.searches, fetches: r.fetches, mode: 'web' } }
+  } catch (e) {
+    if (!(e instanceof AiError) || !/^AI error \(4\d\d\)/.test(e.message)) throw e
+    console.error('crosscheck: web tools refused, checking from memory:', e.message)
+    const data = await ask({
+      system: `${system}\nTHIS RUN: the web tools are unavailable. Check from memory only, leave sources empty, and say in the summary that no published chart could be read.`,
+      user,
+      schema: CrossCheckSchema,
+      effort: 'medium',
+      maxTokens: 8000,
+    })
+    return { ...data, web: { searches: 0, fetches: 0, mode: 'memory' } }
+  }
 }
 
 /** A gig chart in Nashville numbers, written from memory and marked with a confidence. */

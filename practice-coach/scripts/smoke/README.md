@@ -16,6 +16,7 @@ node scripts/smoke/lab-smoke.cjs       # Fretboard Lab embed + Restart buttons
 node scripts/smoke/smoke4.cjs          # Practice: exercise pages, session log, coach review card
 node scripts/smoke/ai-e2e.cjs          # AI assessment flow with stubbed /api routes
 node scripts/smoke/listen-smoke.cjs path/to/song.wav   # the listener: upload a recording, read back the heard chart, apply it
+node scripts/smoke/dec14-smoke.cjs     # video transport + Big mode, Lab frame height, chords per lyric line, cross-check review (stub), setlist drag/timing, print the set
 ```
 
 `listen-smoke.cjs` runs the real chord model and beat tracker in headless Chromium (10–20 s a song).

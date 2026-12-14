@@ -2,7 +2,7 @@
  * Talks to the app's own server functions (/api/*), which talk to Claude.
  * The passcode lives in the store; every AI request sends it.
  */
-import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit } from '../../api/_lib/schemas'
+import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, CrossCheckRequest, CrossCheckResult, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit } from '../../api/_lib/schemas'
 import { getData } from '../store/store'
 
 export class AiClientError extends Error {
@@ -18,11 +18,11 @@ export class AiClientError extends Error {
 const base = () => (import.meta.env.BASE_URL === './' ? '' : import.meta.env.BASE_URL.replace(/\/$/, ''))
 
 /** One automatic retry on a retryable failure (busy AI, dropped connection, a structured answer that failed to parse). All AI routes are stateless, so a retry is safe. */
-async function call<T>(path: string, body: unknown, passcode?: string): Promise<T> {
+async function call<T>(path: string, body: unknown, passcode?: string, retry = true): Promise<T> {
   try {
     return await once<T>(path, body, passcode)
   } catch (e) {
-    if (e instanceof AiClientError && e.retryable && path !== 'auth') {
+    if (retry && e instanceof AiClientError && e.retryable && path !== 'auth') {
       await new Promise((r) => setTimeout(r, 1500))
       return once<T>(path, body, passcode)
     }
@@ -75,6 +75,8 @@ export const getSongs = (req: SongsRequest) => call<SongsResponse>('songs', req)
 export const getReview = (req: ReviewRequest) => call<Review>('review', req)
 export const getRecheck = (req: RecheckRequest) => call<RecheckResponse>('recheck', req)
 export const getChart = (req: ChartRequest) => call<Chart>('chart', req)
+/** The cross-check reads the web and can run minutes, so it is never retried on its own; the player presses the button again. */
+export const getCrossCheck = (req: CrossCheckRequest) => call<CrossCheckResult>('crosscheck', req, undefined, false)
 export const readPlaylistLink = (req: PlaylistRequest) => call<PlaylistRead>('playlist', req)
 export const findLyricsFor = (req: LyricsRequest) => call<LyricsResult>('lyrics', req)
 export const searchSongs = (req: SongSearchRequest) => call<{ hits: SongSearchHit[] }>('songsearch', req)
