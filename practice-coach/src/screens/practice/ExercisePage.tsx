@@ -6,7 +6,7 @@ import { SongViewer } from '../../components/SongViewer'
 import { formatClock } from '../../lib/dates'
 import { chime, keepAwake, primeAudio } from '../../lib/feedback'
 import { labFileUrl } from '../../lib/lab'
-import { useLabTimer } from '../../lib/labTimer'
+import { useLabHeight, useLabTimer } from '../../lib/labTimer'
 import { href, navigate } from '../../lib/router'
 import { lastDetail, suggestedTempo } from '../../lib/sessionScale'
 import { tempoTarget } from '../../ai/review'
@@ -188,6 +188,7 @@ function LabTool({ part, onBpm }: { part: SessionPart; onBpm: (bpm: number) => v
   const [which, setWhich] = useState(0)
   const frameRef = useRef<HTMLIFrameElement>(null)
   useLabTimer(frameRef, (bpm) => onBpm(bpm))
+  useLabHeight(frameRef)
   const link = links[which] ?? links[0]
   const query = new URLSearchParams(link.labUrl.split('?')[1] ?? '')
   const src = labFileUrl(query, { theme, embed: '1' })
@@ -203,7 +204,7 @@ function LabTool({ part, onBpm }: { part: SessionPart; onBpm: (bpm: number) => v
         </div>
       )}
       {links.length === 1 && <span className="label">{link.label}</span>}
-      <iframe ref={frameRef} key={src} className="exercise-lab" src={src} title={`Fretboard Lab: ${link.label}`} />
+      <iframe ref={frameRef} key={src} className="exercise-lab" src={src} title={`Fretboard Lab: ${link.label}`} scrolling="no" />
     </section>
   )
 }

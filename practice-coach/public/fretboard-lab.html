@@ -102,6 +102,11 @@ svg.win{width:100%;max-width:620px;display:block;margin:0 auto}
 /* Practice Coach embed (?embed=1): drop the big header so the neck fits on a phone */
 body.embed header h1, body.embed header .lede{display:none}
 body.embed header{padding-top:12px}
+/* The embedding page grows the frame to our height (see sizeParent), so nothing scrolls inside the frame */
+html.embed{overflow:hidden}
+body.embed .wrap{padding-bottom:16px}
+.neck-wrap{scrollbar-width:none}
+.neck-wrap::-webkit-scrollbar{display:none}
 body.embed .panel:has(#q-neck){display:none}
 /* Click settings panel */
 .tempo{flex-wrap:wrap}
@@ -466,7 +471,7 @@ function presetValue(g,key,v){
   return null;}
 function applyPreset(P){if(!P)return null;
   if(P.theme==="light"||P.theme==="dark")document.documentElement.setAttribute("data-theme",P.theme);
-  if(P.embed==="1"&&document.body)document.body.classList.add("embed");
+  if(P.embed==="1"&&document.body){document.body.classList.add("embed");document.documentElement.classList.add("embed");}
   var g=PRESET_GROUP[String(P.mode||"").toLowerCase()],mode=g?PRESET_MODE[g]:null;
   if(!g)g=({chords:"c",arpeggios:"a",scales:"s",technique:"t"})[state.mode]||"c";
   if(mode)state.mode=mode;
@@ -829,6 +834,10 @@ $("click-test").addEventListener("click",function(){try{metro.ctx=metro.ctx||new
   var t=metro.ctx.currentTime+.05,spt=60/state.bpm;for(var i=0;i<4;i++)metroClick(t+i*spt,i===0?2:1);}catch(e){}});
 /* Practice Coach: report the active mode and practice activity to the app (for time stats) */
 function tellParent(type){try{if(window.parent!==window)window.parent.postMessage({source:"fretboard-lab",type:type,mode:state.mode,metro:metro.on,bpm:state.bpm},location.origin);}catch(e){}}
+/* Tell the embedding page how tall we are, so its frame fits and the page scrolls as one (Clay: no boxes with scroll bars). */
+var lastH=0;function sizeParent(){try{if(window.parent===window)return;var h=Math.ceil(document.documentElement.scrollHeight);if(h&&h!==lastH){lastH=h;window.parent.postMessage({source:"fretboard-lab",type:"size",height:h},location.origin);}}catch(e){}}
+if(window.ResizeObserver){new ResizeObserver(sizeParent).observe(document.body);}else{setInterval(sizeParent,500);}
+window.addEventListener("load",sizeParent);setTimeout(sizeParent,50);setTimeout(sizeParent,600);
 var lastPing=0;function ping(){var n=Date.now();if(n-lastPing>5000){lastPing=n;tellParent("active");}}
 document.addEventListener("pointerdown",ping,true);document.addEventListener("keydown",ping,true);
 setInterval(function(){if(metro.on)tellParent("active");},10000);labs.addEventListener("change",function(){state.label=labs.value;save();renderAll();});

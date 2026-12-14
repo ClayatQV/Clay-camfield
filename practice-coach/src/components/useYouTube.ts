@@ -16,6 +16,7 @@ export function useYouTube(videoId: string) {
   const [playing, setPlaying] = useState(false)
   const [rate, setRate] = useState(1)
   const [ended, setEnded] = useState(0)
+  const [duration, setDuration] = useState(0)
   const videoRef = useRef(videoId)
 
   useEffect(() => {
@@ -34,9 +35,19 @@ export function useYouTube(videoId: string) {
           videoId: videoRef.current,
           width: '100%',
           height: '100%',
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+          // controls: 0 keeps YouTube's own bar off the video, where it sat over the tabs at the
+          // bottom of transcription videos; the app draws its own transport (VideoTransport).
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, origin: location.origin },
           events: {
-            onReady: () => !cancelled && setStatus('ready'),
+            onReady: (e) => {
+              if (cancelled) return
+              setStatus('ready')
+              try {
+                setDuration(e.target.getDuration() || 0)
+              } catch {
+                /* ignore */
+              }
+            },
             onError: (e) => {
               if (cancelled) return
               setError(e.data)
@@ -48,6 +59,13 @@ export function useYouTube(videoId: string) {
               if (e.data === 2) logEvent('video', { id: videoRef.current, state: 'pause' })
               setPlaying(e.data === 1 || e.data === 3)
               if (e.data === 0) setEnded((n) => n + 1)
+              // The length is only known once the video is cued or playing.
+              try {
+                const d = e.target.getDuration() || 0
+                if (d) setDuration(d)
+              } catch {
+                /* ignore */
+              }
             },
             onPlaybackRateChange: (e) => !cancelled && setRate(e.data),
           },
@@ -75,6 +93,7 @@ export function useYouTube(videoId: string) {
     if (videoRef.current === videoId) return
     videoRef.current = videoId
     setError(null)
+    setDuration(0)
     const p = playerRef.current
     if (p && status !== 'loading') {
       try {
@@ -86,5 +105,5 @@ export function useYouTube(videoId: string) {
     }
   }, [videoId, status])
 
-  return { mountRef, playerRef, status, error, playing, rate, ended }
+  return { mountRef, playerRef, status, error, playing, rate, ended, duration }
 }

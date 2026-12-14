@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Icon } from '../components/Icon'
 import { labFileUrl } from '../lib/lab'
-import { useLabTimer } from '../lib/labTimer'
+import { useLabHeight, useLabTimer } from '../lib/labTimer'
 import { effectiveTheme } from '../lib/theme'
 import { useData } from '../store/store'
 
@@ -23,6 +23,7 @@ export function Lab({ query }: { query: URLSearchParams }) {
   const hasPreset = query.has('mode')
   const frameRef = useRef<HTMLIFrameElement>(null)
   useLabTimer(frameRef)
+  useLabHeight(frameRef, 480)
   const summary = hasPreset
     ? [
         MODE_NAMES[query.get('mode') ?? ''] ?? query.get('mode'),
@@ -50,7 +51,7 @@ export function Lab({ query }: { query: URLSearchParams }) {
           <Icon name="external" size={18} />
         </a>
       </div>
-      <iframe ref={frameRef} key={src} className="lab-frame" src={src} title="Fretboard Lab" />
+      <iframe ref={frameRef} key={src} className="lab-frame" src={src} title="Fretboard Lab" scrolling="no" />
     </div>
   )
 }

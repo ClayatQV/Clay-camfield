@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { toast } from '../components/Toast'
 import { useYouTube } from '../components/useYouTube'
 import { SPEEDS, r1, useLoop, type LoopApi } from '../components/useLoop'
+import { BigButton, VideoTransport, bigKeys, useBigMode } from '../components/VideoTransport'
 import {
   clearLessonStatus,
   fmtTime,
@@ -177,6 +178,7 @@ function Player({
   const yt = useYouTube(videoId)
   const ready = yt.status === 'ready'
   const loop = useLoop(yt.playerRef, ready, passes, yt.ended)
+  const [big, setBig] = useBigMode(bigKeys(yt.playerRef, yt.playing))
 
   const seekAndPlay = (t: number) => {
     const p = yt.playerRef.current
@@ -191,7 +193,13 @@ function Player({
 
   return (
     <div className="lesson-grid">
-      <div className="lesson-video">
+      <div className={`lesson-video${big ? ' video-work big' : ''}`}>
+      {big && (
+        <div className="row-between video-work-head">
+          <h2>{lesson.title}</h2>
+          <BigButton big onToggle={() => setBig(false)} />
+        </div>
+      )}
       <div className="video-sticky">
         <div className="video-box">
           <div ref={yt.mountRef} className="video-mount" />
@@ -212,6 +220,10 @@ function Player({
             </div>
           )}
         </div>
+        <VideoTransport yt={yt} ready={ready} loop={loop}>
+          {!big && <BigButton big={false} onToggle={() => setBig(true)} />}
+        </VideoTransport>
+        {big && <p className="small muted loop-status">Space plays and pauses · ← → move 5 s · Esc closes{loop.loopOn ? ` · looping ${fmtTime(loop.a ?? 0)} – ${fmtTime(loop.b ?? 0)}` : ''}</p>}
       </div>
 
       </div>
@@ -227,7 +239,6 @@ function Player({
       {tab === 'watch' && (
         <WatchTab
           ready={ready}
-          playing={yt.playing}
           rate={yt.rate}
           loop={loop}
           playerRef={yt.playerRef}
@@ -263,7 +274,6 @@ function Player({
 
 function WatchTab({
   ready,
-  playing,
   rate,
   loop,
   playerRef,
@@ -274,7 +284,6 @@ function WatchTab({
   videoId,
 }: {
   ready: boolean
-  playing: boolean
   rate: number
   loop: LoopApi
   playerRef: RefObject<YT.Player | null>
@@ -331,22 +340,6 @@ function WatchTab({
   return (
     <div className="stack">
       <section className="card">
-        <div className="row-between">
-          <button
-            className="btn primary"
-            style={{ minWidth: 120 }}
-            disabled={!ready}
-            onClick={() => call((pl) => (playing ? pl.pauseVideo() : pl.playVideo()))}
-          >
-            <Icon name={playing ? 'pause' : 'play'} size={20} /> {playing ? 'Pause' : 'Play'}
-          </button>
-          <span className="mono" aria-label="Current time">
-            {fmtTime(loop.time)}
-          </span>
-          <button className="btn icon" disabled={!ready} aria-label="Back 2 seconds" onClick={() => call((pl) => pl.seekTo(Math.max(0, pl.getCurrentTime() - 2), true))}>
-            −2s
-          </button>
-        </div>
         <div className="field">
           <span className="label">Speed</span>
           <div className="seg full" role="group" aria-label="Playback speed">

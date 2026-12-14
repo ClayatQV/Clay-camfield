@@ -7,11 +7,13 @@ import { Icon } from './Icon'
 import { toast } from './Toast'
 import { SPEEDS, useLoop } from './useLoop'
 import { useYouTube } from './useYouTube'
+import { BigButton, VideoTransport, bigKeys, useBigMode } from './VideoTransport'
 
 /**
  * A video with the tools for learning from it inside the app: play/pause,
  * speed, "mark a section here", and per-section looping with the speed
- * ladder. Used by the song page and the learn-by-ear page.
+ * ladder. Used by the song page and the learn-by-ear page. "Big" fills the
+ * screen with the video and keeps these controls under it.
  */
 export function VideoWorkbench({
   videoId,
@@ -34,6 +36,7 @@ export function VideoWorkbench({
   const ready = yt.status === 'ready'
   const loop = useLoop(yt.playerRef, ready, settings.ladderPasses, yt.ended)
   const [label, setLabel] = useState('')
+  const [big, setBig] = useBigMode(bigKeys(yt.playerRef, yt.playing))
   const call = (fn: (p: YT.Player) => void) => {
     const p = yt.playerRef.current
     if (!p || !ready) return
@@ -66,10 +69,13 @@ export function VideoWorkbench({
   }
 
   return (
-    <section className="card">
-      <div className="row-between">
+    <section className={`card video-work${big ? ' big' : ''}`}>
+      <div className="row-between video-work-head">
         <h2>{heading}</h2>
-        {actions && <div className="row" style={{ gap: 6 }}>{actions}</div>}
+        <div className="row" style={{ gap: 6 }}>
+          {actions}
+          <BigButton big={big} onToggle={() => setBig(!big)} />
+        </div>
       </div>
       <div className="video-box">
         <div ref={yt.mountRef} className="video-mount" />
@@ -85,20 +91,8 @@ export function VideoWorkbench({
         )}
       </div>
 
-      <div className="row-between">
-        <button className="btn primary" style={{ minWidth: 120 }} disabled={!ready} onClick={() => call((p) => (yt.playing ? p.pauseVideo() : p.playVideo()))}>
-          <Icon name={yt.playing ? 'pause' : 'play'} size={20} /> {yt.playing ? 'Pause' : 'Play'}
-        </button>
-        <span className="mono" aria-label="Current time">
-          {fmtTime(loop.time)}
-        </span>
-        <button className="btn icon" disabled={!ready} aria-label="Back 2 seconds" onClick={() => call((p) => p.seekTo(Math.max(0, p.getCurrentTime() - 2), true))}>
-          −2s
-        </button>
-      </div>
-      <div className="field">
-        <span className="label">Speed</span>
-        <div className="seg full" role="group" aria-label="Playback speed">
+      <VideoTransport yt={yt} ready={ready} loop={loop}>
+        <div className="seg speed-seg" role="group" aria-label="Playback speed">
           {SPEEDS.map((sp) => (
             <button
               key={sp}
@@ -113,9 +107,9 @@ export function VideoWorkbench({
             </button>
           ))}
         </div>
-      </div>
+      </VideoTransport>
 
-      <div className="field">
+      <div className="field not-big">
         <span className="label">Mark the sections as they go by</span>
         <p className="small muted">{markHelp ?? 'Play it through once. Each time a new part starts (intro, verse, the lick you want…), name it and press Mark. Then loop one section at a time.'}</p>
         <form
@@ -147,10 +141,10 @@ export function VideoWorkbench({
                     {fmtTime(s.a)} – {fmtTime(s.b)}
                   </span>
                 </span>
-                <button className="btn sm ghost" disabled={!ready} onClick={() => setEnd(i)} title="Set the end of this section to the current time">
+                <button className="btn sm ghost not-big" disabled={!ready} onClick={() => setEnd(i)} title="Set the end of this section to the current time">
                   End here
                 </button>
-                <button className="btn sm ghost" aria-label="Remove section" onClick={() => onSections(sorted.filter((_, k) => k !== i))}>
+                <button className="btn sm ghost not-big" aria-label="Remove section" onClick={() => onSections(sorted.filter((_, k) => k !== i))}>
                   <Icon name="close" size={14} />
                 </button>
               </li>
@@ -158,28 +152,30 @@ export function VideoWorkbench({
           })}
         </ul>
       )}
-      {loop.loopOn && (
-        <div className="row-between small">
+      {(loop.loopOn || big) && (
+        <div className="row-between small loop-status">
           <span className="muted">
-            Looping {fmtTime(loop.a ?? 0)} – {fmtTime(loop.b ?? 0)}
+            {loop.loopOn ? `Looping ${fmtTime(loop.a ?? 0)} – ${fmtTime(loop.b ?? 0)}` : 'Space plays and pauses · ← → move 5 s · Esc closes'}
             {loop.ladder ? ` · ladder ${SPEEDS[loop.ladder.idx]}× pass ${loop.ladder.pass + 1}/${settings.ladderPasses}` : ''}
           </span>
-          <span className="row" style={{ gap: 6 }}>
-            {!loop.ladder && (
-              <button className="btn sm" onClick={() => loop.startLadder() || toast('Set a section first')}>
-                Speed ladder
+          {loop.loopOn && (
+            <span className="row" style={{ gap: 6 }}>
+              {!loop.ladder && (
+                <button className="btn sm" onClick={() => loop.startLadder() || toast('Set a section first')}>
+                  Speed ladder
+                </button>
+              )}
+              <button
+                className="btn sm ghost"
+                onClick={() => {
+                  loop.setLoopOn(false)
+                  loop.stopLadder()
+                }}
+              >
+                Stop loop
               </button>
-            )}
-            <button
-              className="btn sm ghost"
-              onClick={() => {
-                loop.setLoopOn(false)
-                loop.stopLadder()
-              }}
-            >
-              Stop loop
-            </button>
-          </span>
+            </span>
+          )}
         </div>
       )}
     </section>

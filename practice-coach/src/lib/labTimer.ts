@@ -11,6 +11,24 @@ import { LAB_MODES, type LabMode } from '../store/store'
 
 const IDLE_MS = 90_000
 
+/**
+ * The Lab posts its document height; the frame follows it, so there is never a
+ * scroll box inside the page (Clay: scroll the whole page, not a box in it).
+ */
+export function useLabHeight(frameRef: RefObject<HTMLIFrameElement | null>, min = 320) {
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      const f = frameRef.current
+      if (!f || e.origin !== location.origin || e.source !== f.contentWindow) return
+      const d = e.data as { source?: string; type?: string; height?: number }
+      if (d?.source !== 'fretboard-lab' || d.type !== 'size' || typeof d.height !== 'number') return
+      f.style.height = `${Math.max(min, Math.min(6000, Math.ceil(d.height)))}px`
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [frameRef, min])
+}
+
 export function useLabTimer(frameRef: RefObject<HTMLIFrameElement | null>, onBpm?: (bpm: number, metroOn: boolean) => void) {
   const st = useRef({ mode: null as LabMode | null, lastActive: 0, pending: 0, lastTick: Date.now() })
   const bpmRef = useRef(onBpm)
