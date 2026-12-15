@@ -35,10 +35,10 @@ function commit() {
   }
 }
 
-/** Called on every route change. */
-export function trackActive(path: string) {
+/** Called on every route change (and when the `pi` item param changes). */
+export function trackActive(path: string, query?: URLSearchParams | null) {
   commit()
-  const key = practiceKey(path)
+  const key = practiceKey(path, query)
   visit = key ? { key, last: Date.now(), acc: 0, hidden: document.visibilityState === 'hidden' } : null
 }
 

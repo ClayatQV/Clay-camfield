@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PartId, SessionPart } from '../../content/types'
-import { PART_IDS } from '../../content/types'
 import { Icon } from '../../components/Icon'
 import { SongViewer } from '../../components/SongViewer'
 import { formatClock } from '../../lib/dates'
@@ -14,29 +12,34 @@ import { tempoTarget } from '../../ai/review'
 import { VampPlayer } from '../../components/VampPlayer'
 import { vampFor } from '../../lib/vamp'
 import { effectiveTheme } from '../../lib/theme'
+import { findPart, parseRef, refHref, refLabel, splitSong } from '../../plan/plans'
 import { elapsedOf, pauseAll, resetPartClock, setPartTempo, startPart, toggleDone } from '../../store/actions'
-import { usePractice } from './usePractice'
+import { useData } from '../../store/store'
+import { useRoutine } from './useRoutine'
 
 /**
- * One part of today's session on its own page: the instruction, the timer,
- * and the tool for doing it (the Lab for warm-ups and concepts, the song
- * viewer for the application). "Done · move on" takes you to the next part.
+ * One part of a routine on its own page: the instruction, the timer, and the
+ * tool for doing it (the Lab for a preset, the song viewer for a song, a link
+ * for a lesson or a chart). "Done · move on" takes you to the next part.
  */
 export function ExercisePage({ partId, query }: { partId: string; query: URLSearchParams }) {
-  const { data, today, parts, lengthMode, active, running, now, moduleId, pos } = usePractice()
-  const idx = PART_IDS.indexOf(partId as PartId)
+  const all = useData()
+  const found = findPart(all, partId)
+  const { data, today, parts, draft, running, now } = useRoutine(found?.item.id ?? null)
+  const idx = parts.findIndex((p) => p.id === partId)
   const part = idx >= 0 ? parts[idx] : undefined
   const next = idx >= 0 && idx < parts.length - 1 ? parts[idx + 1] : null
+  const routineId = found?.item.id ?? null
   const autoStart = query.get('go') === '1'
   const started = useRef(false)
 
-  // Arriving via "Start exercise" starts the clock; otherwise the player presses play.
+  // Arriving via "Start" starts the clock; otherwise the player presses play.
   useEffect(() => {
     if (!part || !autoStart || started.current) return
     started.current = true
-    if (running !== part.id && !active?.done[part.id]) {
+    if (running !== part.id && !draft?.done[part.id]) {
       primeAudio()
-      startPart(today, part.id)
+      startPart(today, part.id, routineId)
     }
     navigate(`/practice/exercise/${part.id}`, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,18 +50,17 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
     return () => keepAwake(false)
   }, [running])
 
-  const seconds = part ? elapsedOf(active, part.id, now) : 0
-  const target = part ? part.minutes[lengthMode] * 60 : 0
-  // Only at the moment the clock crosses the target, only if the chime is on in Settings.
+  const seconds = part ? elapsedOf(draft, part.id, now) : 0
+  const target = part ? part.minutes * 60 : 0
   useTargetChime(seconds, target, !!part && running === part.id, data.settings.chime)
 
-  if (!part) {
+  if (!part || !found) {
     return (
       <div className="screen">
         <div className="card empty">
           <h2>No such part</h2>
           <a className="btn primary" href={href('/practice')}>
-            Back to the routine
+            Back to Today
           </a>
         </div>
       </div>
@@ -66,31 +68,33 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
   }
 
   const isRunning = running === part.id
-  const done = !!active?.done[part.id]
-  const last = lastDetail(data.sessions, part.shareLabel)
-  const suggest = tempoTarget(data, part.shareLabel) ?? suggestedTempo(data.sessions, part.shareLabel)
-  const tempo = active?.tempo?.[part.id] ?? null
+  const done = !!draft?.done[part.id]
+  const last = lastDetail(data.sessions, part.title)
+  const suggest = tempoTarget(data, part.title) ?? suggestedTempo(data.sessions, part.title)
+  const tempo = draft?.tempo?.[part.id] ?? null
   const pct = target ? Math.min(100, (seconds / target) * 100) : 0
+  const ref = parseRef(part.ref)
+  const routineHref = `/practice/routine/${found.item.id}`
 
   const moveOn = () => {
-    if (!done) toggleDone(today, part.id)
+    if (!done) toggleDone(today, part.id, routineId)
     else if (isRunning) pauseAll(today)
     if (next) navigate(`/practice/exercise/${next.id}?go=1`)
-    else navigate('/practice?finish=1')
+    else navigate(`${routineHref}?finish=1`)
     window.scrollTo({ top: 0 })
   }
 
   return (
     <div className="screen exercise">
-      <a className="back-link" href={href('/practice')}>
-        <Icon name="back" size={20} /> Routine
+      <a className="back-link" href={href(routineHref)}>
+        <Icon name="back" size={20} /> {found.item.title}
       </a>
       <div className="screen-head">
         <span className="eyebrow">
-          {idx + 1} of {parts.length} · {part.title} · Block {pos.block} week {pos.week}
+          {idx + 1} of {parts.length} · {found.week.title}
         </span>
-        <h1>{part.focus}</h1>
-        <p className="muted">{part.instruction}</p>
+        <h1>{part.title}</h1>
+        {part.sub && <p className="muted">{part.sub}</p>}
         {(last || suggest) && (
           <p className="small muted">
             {last ? `Last time: ${last.minutes} min${last.tempo ? ` · ${last.tempo} bpm` : ''}` : ''}
@@ -106,7 +110,7 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
             onClick={() => {
               primeAudio()
               if (isRunning) pauseAll(today)
-              else startPart(today, part.id)
+              else startPart(today, part.id, routineId)
             }}
             aria-pressed={isRunning}
             aria-label={isRunning ? 'Pause timer' : 'Start timer'}
@@ -114,13 +118,13 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
             <Icon name={isRunning ? 'pause' : 'play'} size={22} />
             <span className="mono">{formatClock(seconds)}</span>
             <span className="small muted" style={{ marginLeft: 'auto' }}>
-              / {part.minutes[lengthMode]}:00
+              / {part.minutes}:00
             </span>
             <span className="timer-bar" aria-hidden>
               <span style={{ width: `${pct}%`, background: seconds >= target ? 'var(--accent)' : undefined }} />
             </span>
           </button>
-          <button className={`btn done-btn${done ? ' on' : ''}`} onClick={() => toggleDone(today, part.id)} aria-pressed={done}>
+          <button className={`btn done-btn${done ? ' on' : ''}`} onClick={() => toggleDone(today, part.id, routineId)} aria-pressed={done}>
             <Icon name="check" size={20} />
             {done ? 'Done' : 'Done?'}
           </button>
@@ -139,7 +143,7 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
               value={tempo ?? ''}
               onChange={(e) => setPartTempo(today, part.id, e.target.value ? Number(e.target.value) : null)}
             />
-            <span className="muted">bpm {part.labLinks?.length ? '· fills in from the Lab click' : ''}</span>
+            <span className="muted">bpm {ref?.kind === 'lab' ? '· fills in from the Lab click' : ''}</span>
           </label>
           {seconds > 0 && !isRunning && (
             <button className="linklike small" onClick={() => resetPartClock(today, part.id)}>
@@ -149,101 +153,60 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
         </div>
       </section>
 
-      {part.id !== 'application' && (() => {
-        const bars = vampFor(part.vamp, part.focus, part.instruction)
-        return bars.length ? <VampPlayer key={part.id} initial={bars} bpm={part.vampBpm ?? 80} label={`Loop it · ${bars.map((b) => b.chord.symbol).join(' ')}`} /> : null
-      })()}
-      {part.id === 'application' ? (
-        <ApplicationTool part={part} moduleId={moduleId} />
-      ) : part.labLinks?.length ? (
-        <LabTool part={part} onBpm={(b) => setPartTempo(today, part.id, b)} />
-      ) : null}
+      {ref?.kind !== 'song' &&
+        (() => {
+          const bars = vampFor(part.vamp, part.title, part.sub ?? '')
+          return bars.length ? <VampPlayer key={part.id} initial={bars} bpm={part.vampBpm ?? 80} label={`Loop it · ${bars.map((b) => b.chord.symbol).join(' ')}`} /> : null
+        })()}
 
-      {part.lessonId && (
-        <a className="btn block" href={href(`/lessons/${part.lessonId}`)}>
-          <Icon name="lessons" size={18} /> Open the lesson video
+      {ref?.kind === 'lab' && <LabTool query={ref.id} label={part.title} onBpm={(b) => setPartTempo(today, part.id, b)} />}
+      {ref?.kind === 'song' && <SongTool id={ref.id} />}
+      {ref && ref.kind !== 'lab' && ref.kind !== 'song' && (
+        <a className="btn block" href={href(refHref(part.ref, found.item.id)!)}>
+          <Icon name={ref.kind === 'lesson' ? 'lessons' : ref.kind === 'gig' ? 'gig' : ref.kind === 'concept' ? 'plan' : 'play'} size={18} /> {openLabel(ref.kind)} · {refLabel(part.ref, data).split(' · ').slice(1).join(' · ')}
         </a>
       )}
 
       <div className="row guided-nav">
-        <a className="btn" href={href('/practice')}>
+        <a className="btn" href={href(routineHref)}>
           Routine
         </a>
         <button className="btn primary grow big" onClick={moveOn}>
-          <Icon name="check" /> {next ? `Done · move on to ${next.title.toLowerCase()}` : 'Done · finish session'}
+          <Icon name="check" /> {next ? `Done · move on to ${next.title}` : 'Done · finish session'}
         </button>
       </div>
     </div>
   )
 }
 
+const openLabel = (kind: string) => (kind === 'lesson' ? 'Open the lesson video' : kind === 'gig' ? 'Open the chart' : kind === 'concept' ? 'Open the concept page' : kind === 'ear' ? 'Open the learn-by-ear page' : 'Open')
+
 /** The Lab, full width, with its click tempo reported back to the session. */
-function LabTool({ part, onBpm }: { part: SessionPart; onBpm: (bpm: number) => void }) {
-  const theme = effectiveTheme(usePractice().data.settings.theme)
-  const links = part.labLinks ?? []
-  const [which, setWhich] = useState(0)
+function LabTool({ query, label, onBpm }: { query: string; label: string; onBpm: (bpm: number) => void }) {
+  const theme = effectiveTheme(useData().settings.theme)
   const frameRef = useRef<HTMLIFrameElement>(null)
   useLabTimer(frameRef, (bpm) => onBpm(bpm))
   useLabHeight(frameRef)
-  const link = links[which] ?? links[0]
-  const query = new URLSearchParams(link.labUrl.split('?')[1] ?? '')
-  const src = labFileUrl(query, { theme, embed: '1' })
+  const src = labFileUrl(new URLSearchParams(query), { theme, embed: '1' })
   return (
     <section className="card exercise-tool">
-      {links.length > 1 && (
-        <div className="chips" role="group" aria-label="Exercise variant">
-          {links.map((l, i) => (
-            <button key={l.labUrl} className="chip" aria-pressed={i === which} onClick={() => setWhich(i)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {links.length === 1 && <span className="label">{link.label}</span>}
-      <iframe ref={frameRef} key={src} className="exercise-lab" src={src} title={`Fretboard Lab: ${link.label}`} scrolling="no" />
+      <span className="label">{label}</span>
+      <iframe ref={frameRef} key={src} className="exercise-lab" src={src} title={`Fretboard Lab: ${label}`} scrolling="no" />
     </section>
   )
 }
 
-/** The application: pick one of the module's songs, then work on it in the viewer. */
-function ApplicationTool({ part, moduleId }: { part: SessionPart; moduleId: string | null }) {
-  const options = part.options ?? []
-  const [sel, setSel] = useState(0)
-  const [override, setOverride] = useState<{ title: string; artist: string } | null>(null)
-  const current = override ?? (options[sel] ? parse(options[sel]) : null)
-  // No song choices (the original plan's lesson-based weeks): the lesson link below the timer is the tool.
-  if (!current) return null
+/** A song part: the in-app viewer (video search, looper). */
+function SongTool({ id }: { id: string }) {
+  const [current, setCurrent] = useState(() => splitSong(id))
+  if (!current.title) return null
   return (
     <section className="card exercise-tool">
-      {options.length > 1 && (
-        <div className="chips" role="group" aria-label="Song">
-          {options.map((o, i) => (
-            <button
-              key={o.label}
-              className={`chip${o.kind === 'goal' ? ' goal' : ''}`}
-              aria-pressed={!override && i === sel}
-              onClick={() => {
-                setOverride(null)
-                setSel(i)
-              }}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-      )}
       <h3 style={{ margin: '4px 0 0' }}>
         {current.title} <span className="muted small">{current.artist}</span>
       </h3>
-      <SongViewer key={`${current.title}|${current.artist}`} title={current.title} artist={current.artist} moduleId={moduleId ?? undefined} onNewSong={(s) => setOverride(s)} />
+      <SongViewer key={`${current.title}|${current.artist}`} title={current.title} artist={current.artist} onNewSong={(s) => setCurrent(s)} />
     </section>
   )
 }
 
-/** "Title (Artist)" + sub "Artist · …" → title and artist. */
-function parse(o: { label: string; sub?: string }): { title: string; artist: string } {
-  const artist = (o.sub ?? '').split(' · ')[0]?.trim() ?? ''
-  let title = o.label
-  if (artist && title.endsWith(`(${artist})`)) title = title.slice(0, -artist.length - 2).trim()
-  return { title, artist: artist === 'tabs on screen' || artist === 'find the transcription' ? '' : artist }
-}

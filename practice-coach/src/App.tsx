@@ -22,6 +22,8 @@ import { BuildPlan } from './screens/BuildPlan'
 import { EarGuide } from './screens/EarGuide'
 import { SongPage } from './screens/SongPage'
 import { ExercisePage } from './screens/practice/ExercisePage'
+import { RoutinePage } from './screens/practice/RoutinePage'
+import { ConceptPage } from './screens/ConceptPage'
 import { Gig } from './screens/gig/Gig'
 import { GigSetlist } from './screens/gig/GigSetlist'
 import { GigSong } from './screens/gig/GigSong'
@@ -60,8 +62,12 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
     trackPage(route.path)
-    trackActive(route.path)
   }, [route.path])
+  // Counted time follows the page, and the plan item it was opened from (`pi`).
+  const pi = route.query.get('pi')
+  useEffect(() => {
+    trackActive(route.path, pi ? new URLSearchParams({ pi }) : null)
+  }, [route.path, pi])
   useEffect(() => {
     installPageTracking()
     installActiveTracking()
@@ -83,13 +89,23 @@ export function App() {
       screen = <Home />
       break
     case 'practice':
-      screen = second === 'exercise' && route.segments[2] ? <ExercisePage partId={route.segments[2]} query={route.query} /> : <Today query={route.query} />
+      screen =
+        second === 'exercise' && route.segments[2] ? (
+          <ExercisePage partId={route.segments[2]} query={route.query} />
+        ) : second === 'routine' && route.segments[2] ? (
+          <RoutinePage itemId={route.segments[2]} query={route.query} />
+        ) : (
+          <Today query={route.query} />
+        )
       break
     case 'progress':
       screen = <Progress />
       break
     case 'plan':
-      screen = <Plan blockParam={second === 'block' ? route.segments[2] : undefined} />
+      screen = <Plan segments={route.segments.slice(1)} query={route.query} />
+      break
+    case 'concept':
+      screen = <ConceptPage slug={decodeURIComponent(second ?? '')} />
       break
     case 'lessons':
       screen = second ? <LessonPage id={decodeURIComponent(second)} query={route.query} /> : <Lessons query={route.query} />

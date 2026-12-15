@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
-import { activePlan, blockLen } from '../plan/model'
+import { activePlanOf } from '../plan/plans'
 import { toast } from '../components/Toast'
 import { CLICK_TONES, getClick, setClick, testClick } from '../lib/click'
 import { setPasscode } from '../ai/actions'
 import { verifyPasscode } from '../ai/client'
 import { useAiStatus } from '../ai/hooks'
-import { formatLong, isValidKey, todayKey } from '../lib/dates'
-import { planPosition, startDateFor } from '../lib/plan'
+import { formatLong } from '../lib/dates'
 import { href } from '../lib/router'
 import {
   buildBackup,
@@ -23,13 +22,8 @@ import {
 export function Settings() {
   const data = useData()
   const s = data.settings
-  const today = todayKey()
-  const plan = activePlan(data)
-  const pos = planPosition(s, today, plan)
-  const blockLength = (n: number) => blockLen(plan.blocks[n - 1] ?? plan.blocks[0])
+  const plan = activePlanOf(data)
   const fileRef = useRef<HTMLInputElement>(null)
-  const [pinBlock, setPinBlock] = useState(s.override?.block ?? pos.block)
-  const [pinWeek, setPinWeek] = useState(s.override?.week ?? pos.week)
   const [confirmReset, setConfirmReset] = useState(false)
   const [click, setClickState] = useState(getClick)
   const changeClick = (patch: Partial<typeof click>) => {
@@ -63,7 +57,6 @@ export function Settings() {
     }
   }
 
-  const weeksInPin = blockLength(pinBlock)
 
   return (
     <div className="screen">
@@ -81,90 +74,24 @@ export function Settings() {
 
       <section className="card">
         <h2>Plan</h2>
-        <div className="field">
-          <label htmlFor="plan-start">Plan start date</label>
-          <input
-            id="plan-start"
-            className="input"
-            type="date"
-            value={s.planStart}
-            onChange={(e) => isValidKey(e.target.value) && updateSettings({ planStart: e.target.value })}
-          />
-          <p className="small muted">
-            {pos.source === 'override'
-              ? `Pinned to Block ${pos.block} · Week ${pos.week}. The start date is ignored while pinned.`
-              : pos.status === 'before'
-                ? `The plan starts ${formatLong(s.planStart)} (in ${pos.daysUntilStart} day${pos.daysUntilStart === 1 ? '' : 's'}).`
-                : pos.status === 'after'
-                  ? `All ${plan.totalWeeks} weeks are done. Pick a new start date to run it again.`
-                  : `Today is Block ${pos.block} · Week ${pos.week} (plan week ${pos.globalWeek} of ${plan.totalWeeks}).`}
+        {plan ? (
+          <p className="small">
+            Running: <strong>{plan.title}</strong> · week {plan.current + 1} of {plan.weeks.length}
+            {plan.currentSince ? `, on it since ${formatLong(plan.currentSince)}` : ''}. <a href={href('/plan')}>Open the plan</a>
           </p>
-        </div>
-
-        <hr className="divider" />
-        <div className="stack-sm">
-          <span className="label">Current block and week</span>
-          <div className="row">
-            <select
-              className="input grow"
-              aria-label="Block"
-              value={pinBlock}
-              onChange={(e) => {
-                const b = Number(e.target.value)
-                setPinBlock(b)
-                setPinWeek((w) => Math.min(w, blockLength(b)))
-              }}
-            >
-              {plan.blocks.map((b) => (
-                <option key={b.n} value={b.n}>
-                  Block {b.n} · {b.title}
-                </option>
-              ))}
-            </select>
-            <select className="input" style={{ width: 120 }} aria-label="Week" value={pinWeek} onChange={(e) => setPinWeek(Number(e.target.value))}>
-              {Array.from({ length: weeksInPin }, (_, i) => i + 1).map((w) => (
-                <option key={w} value={w}>
-                  Week {w}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="row">
-            <button
-              className="btn sm"
-              onClick={() => {
-                updateSettings({ planStart: startDateFor(pinBlock, pinWeek, today, plan), override: null })
-                toast(`Start date moved: today is Block ${pinBlock} · Week ${pinWeek}`)
-              }}
-            >
-              Start this week today
-            </button>
-            <button
-              className="btn sm"
-              onClick={() => {
-                updateSettings({ override: { block: pinBlock, week: pinWeek } })
-                toast(`Pinned to Block ${pinBlock} · Week ${pinWeek}`)
-              }}
-            >
-              Pin it
-            </button>
-            {s.override && (
-              <button className="btn sm ghost" onClick={() => updateSettings({ override: null })}>
-                Unpin (use start date)
-              </button>
-            )}
-          </div>
+        ) : (
           <p className="small muted">
-            "Start this week today" moves the start date so weeks keep advancing on their own. "Pin it" holds this week until you unpin.
+            No plan running. <a href={href('/plan/start')}>Start one</a>; paused plans wait there.
           </p>
-        </div>
+        )}
+        <p className="small muted">Weeks have no dates: a week is done when you say so. The Plan page reminds you after {plan?.nudgeDays ?? 10} days on one week (change it there).</p>
       </section>
 
       <section className="card">
         <h2>Session</h2>
         <div className="field">
           <span className="label">Session length</span>
-          <p className="small muted">Set it on the Practice page (Edit next to the minutes). {s.sessionMinutes ? `Currently ${s.sessionMinutes} min.` : "Currently the plan's own length."}</p>
+          <p className="small muted">Each routine has its own length: on the routine page tap Edit next to the minutes, or Scale in the week editor. The parts keep their shares at any length, 10 minutes or 3 hours.</p>
         </div>
         <div className="field">
           <span className="label">Practice page</span>
@@ -239,7 +166,7 @@ export function Settings() {
 
       <section className="card">
         <h2>Assessment</h2>
-        <p className="small muted">The questions your plan was built from. Retake it any time; the Plan face of Practice also links here.</p>
+        <p className="small muted">The questions the coach writes plans from. Retake it any time; Start a plan can draft from it.</p>
         <a className="btn" href={href('/assessment')}>
           Open the assessment
         </a>
@@ -307,8 +234,6 @@ export function Settings() {
                   resetAll()
                   setClickState(getClick())
                   setConfirmReset(false)
-                  setPinBlock(1)
-                  setPinWeek(1)
                   toast('All data erased')
                 }}
               >

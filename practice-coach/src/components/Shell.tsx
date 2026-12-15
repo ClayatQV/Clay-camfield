@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { PART_IDS } from '../content/types'
 import { formatClock } from '../lib/dates'
 import { useNow } from '../lib/hooks'
 import { href } from '../lib/router'
-import { elapsedOf } from '../store/actions'
+import { findPart } from '../plan/plans'
+import { elapsedOf, totalElapsed } from '../store/actions'
 import { useData } from '../store/store'
 import { Icon } from './Icon'
 
@@ -15,7 +15,7 @@ type NavItem = { to: string; label: string; icon: string; match: (p: string) => 
  */
 export const NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home', match: (p) => p === '/' },
-  { to: '/practice', label: 'Practice', icon: 'today', match: (p) => /^\/(practice|lessons|plan|song|ear)(\/|$)/.test(p) },
+  { to: '/practice', label: 'Practice', icon: 'today', match: (p) => /^\/(practice|lessons|plan|song|ear|concept)(\/|$)/.test(p) },
   { to: '/lab', label: 'Fretboard Lab', icon: 'lab', match: (p) => p.startsWith('/lab') },
   { to: '/gig', label: 'Gig', icon: 'gig', match: (p) => p.startsWith('/gig') },
   { to: '/progress', label: 'Progress', icon: 'progress', match: (p) => p.startsWith('/progress') },
@@ -27,6 +27,7 @@ export function pageTitle(path: string): string {
   if (/^\/lessons(\/|$)/.test(path)) return 'Library'
   if (/^\/plan(\/|$)/.test(path)) return 'Plan'
   if (/^\/assessment(\/|$)/.test(path)) return 'Assessment'
+  if (/^\/concept(\/|$)/.test(path)) return 'Concept'
   return NAV.find((n) => n.match(path))?.label ?? 'Practice Coach'
 }
 
@@ -34,15 +35,18 @@ const PART_NAMES: Record<string, string> = { triads: 'Chords', arps: 'Arpeggios'
 
 /** The running practice timer, visible from every page. */
 export function RunningTimer({ compact }: { compact?: boolean }) {
-  const { draft } = useData()
+  const data = useData()
+  const { draft } = data
   const running = draft?.running ?? null
   const now = useNow(!!running, 1000)
   if (!draft || !running) return null
-  const total = PART_IDS.reduce((s, p) => s + elapsedOf(draft, p, now), 0)
+  const total = totalElapsed(draft, now)
+  const hit = findPart(data, running)
+  const name = hit?.part.title ?? PART_NAMES[running] ?? 'Exercise'
   return (
-    <a className={`run-pill${compact ? ' compact' : ''}`} href={href('/practice')} aria-label={`Timer running: ${PART_NAMES[running]}`}>
+    <a className={`run-pill${compact ? ' compact' : ''}`} href={href(hit ? `/practice/routine/${hit.item.id}` : '/practice')} aria-label={`Timer running: ${name}`}>
       <span className="run-dot" aria-hidden />
-      <span>{PART_NAMES[running]}</span>
+      <span className="run-name">{name}</span>
       <span className="mono">{formatClock(elapsedOf(draft, running, now))}</span>
       {!compact && <span className="muted small mono">· {formatClock(total)} total</span>}
     </a>

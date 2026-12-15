@@ -1,45 +1,13 @@
 import { todayKey } from '../lib/dates'
-import { update } from '../store/store'
 import type { AssessmentResult } from '../assessment/scoring'
+import { startPlan } from './edit'
 import { buildPlan } from './generate'
+import { planFromGenerated } from './migrate'
 
-/** Build a plan from assessment results and make it the active plan (the old one stays restorable). */
+/** Build a plan from the tap assessment's results and start it (whatever was running is paused, not lost). */
 export function replacePlanFrom(result: AssessmentResult) {
-  const plan = buildPlan(result)
-  update((x) => ({
-    ...x,
-    previousPlan: { plan: x.plan, planStart: x.settings.planStart, override: x.settings.override },
-    plan,
-    settings: { ...x.settings, planStart: todayKey(), override: null, sessionLength: result.goals.minutes >= 60 ? 60 : 30 },
-  }))
+  const generated = buildPlan(result)
+  const plan = planFromGenerated(generated, { sessionMinutes: result.goals.minutes, sessionLength: result.goals.minutes >= 60 ? 60 : 30 }, todayKey())
+  startPlan(plan, todayKey())
   return plan
-}
-
-export function restorePreviousPlan() {
-  update((x) => {
-    if (!x.previousPlan) return x
-    const p = x.previousPlan
-    return { ...x, plan: p.plan, previousPlan: null, settings: { ...x.settings, planStart: p.planStart, override: p.override } }
-  })
-}
-
-/**
- * "Not feeling this block?" — rebuild the plan without that block's focus.
- * Blocks before it stay the same (the builder is deterministic); the swapped
- * block and the ones after it get re-chosen.
- */
-export function swapBlock(blockN: number): boolean {
-  let ok = false
-  update((x) => {
-    const plan = x.plan
-    if (!plan) return x
-    const result = x.assessment.results.find((r) => r.id === plan.resultId)
-    const focusId = plan.blocks[blockN - 1]?.focusId
-    if (!result || !focusId || focusId === 'together') return x
-    const rejected = [...new Set([...(plan.rejected ?? []), focusId])]
-    const next = buildPlan(result, new Date(), rejected)
-    ok = true
-    return { ...x, plan: { ...next, id: plan.id, createdAt: plan.createdAt } }
-  })
-  return ok
 }

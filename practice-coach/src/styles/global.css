@@ -2965,3 +2965,144 @@ body.no-scroll {
   text-decoration: none;
   color: inherit;
 }
+
+/* ---------------- plans of weeks and items (Dec 15) ---------------- */
+
+.anything .anything-hits {
+  margin-top: 8px;
+}
+.anything-hit {
+  gap: 10px;
+}
+.item-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.item-row:first-child {
+  border-top: 0;
+}
+.item-row.done .item-main strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.item-main .tag {
+  align-self: flex-start;
+}
+.item-min {
+  flex: none;
+  min-width: 48px;
+  text-align: right;
+  padding-top: 3px;
+}
+.item-list.compact .item-row {
+  padding: 5px 0;
+}
+.tick {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.tick.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.editable {
+  cursor: text;
+  border-bottom: 1px dashed transparent;
+  border-radius: 4px;
+}
+.editable:hover,
+.editable:focus-visible {
+  border-bottom-color: var(--line);
+  outline: none;
+}
+.editable-empty {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+h1.editable,
+h2.editable,
+p.editable {
+  display: block;
+}
+.editable-input {
+  font: inherit;
+  width: 100%;
+}
+.as-text {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sheet-list {
+  min-height: 80px;
+}
+.item-edit .item-main {
+  padding-top: 3px;
+}
+.item-fields {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.part-edit {
+  padding: 8px 10px;
+}
+.routine-edit {
+  margin-top: 4px;
+}
+.week-card.done {
+  opacity: 0.72;
+}
+.this-week h2 {
+  font-size: 1.15rem;
+}
+.btn.icon.sm {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+select.input {
+  appearance: auto;
+}

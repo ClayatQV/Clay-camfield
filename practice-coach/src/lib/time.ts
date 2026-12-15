@@ -6,7 +6,9 @@
  * The pure parts live here so they can be tested; the DOM listener is in
  * activeTime.ts, the per-day record in the store's `timeLog`.
  */
+import { conceptBySlug } from '../content/conceptMap'
 import { lessonById } from '../content/lessons'
+import { findItem, findPart, unslug } from '../plan/plans'
 import type { AppData, Session, TimeLog } from '../store/store'
 import type { DayKey } from './dates'
 
@@ -14,20 +16,29 @@ export const IDLE_MS = 5 * 60_000
 /** A day counts as practiced with this many counted minutes, even with no logged session. */
 export const PRACTICE_DAY_MIN = 10
 
-/** Which learning page a path is, or null when time there is not practice (lists, settings, progress). */
-export function practiceKey(path: string): string | null {
+/**
+ * Which learning page a path is, or null when time there is not practice
+ * (lists, settings, progress). A generic page (the Lab, a song, a learn-by-ear
+ * piece) opened from a plan item carries `pi=<itemId>` and counts on that
+ * item instead (Dec 15 plans); pages that are already one thing keep their key.
+ */
+export function practiceKey(path: string, query?: URLSearchParams | null): string | null {
   const seg = path.split('/').filter(Boolean)
+  const pi = query?.get('pi')
+  const generic = (key: string) => (pi && /^[A-Za-z0-9_-]{1,60}$/.test(pi) ? `item:${pi}` : key)
   switch (seg[0]) {
     case 'practice':
       return seg[1] === 'exercise' && seg[2] ? `exercise:${seg[2]}` : null
     case 'lessons':
       return seg[1] ? `lesson:${decodeURIComponent(seg[1])}` : null
+    case 'concept':
+      return seg[1] ? `concept:${decodeURIComponent(seg[1])}` : null
     case 'lab':
-      return 'lab'
+      return generic('lab')
     case 'song':
-      return 'song'
+      return generic('song')
     case 'ear':
-      return 'ear'
+      return generic('ear')
     case 'gig':
       if (seg[1] === 'song' && seg[2]) return `gig:${seg[2]}`
       if (seg[1] === 'perform') return 'perform'
@@ -58,11 +69,19 @@ export function activeSeconds(touches: number[], start: number, end: number, idl
 
 const PART_NAMES: Record<string, string> = { triads: 'Chords', arps: 'Arpeggios', concept: 'Concept', application: 'Application' }
 
-export function labelFor(key: string, data: Pick<AppData, 'gig'>): string {
-  const [kind, id = ''] = key.split(':', 2)
+export type LabelData = Pick<AppData, 'gig' | 'plans' | 'planDraft'>
+
+export function labelFor(key: string, data: LabelData): string {
+  const i = key.indexOf(':')
+  const kind = i < 0 ? key : key.slice(0, i)
+  const id = i < 0 ? '' : key.slice(i + 1)
   switch (kind) {
     case 'exercise':
-      return PART_NAMES[id] ?? 'Exercise'
+      return findPart(data, id)?.part.title ?? PART_NAMES[id] ?? 'Exercise'
+    case 'item':
+      return findItem(data, id)?.item.title ?? 'Plan item'
+    case 'concept':
+      return conceptBySlug(id)?.title ?? unslug(id)
     case 'lesson':
       return lessonById(id)?.title ?? 'Lesson'
     case 'gig':
@@ -110,7 +129,7 @@ export function dayMinutes(log: TimeLog, sessions: Session[], day: DayKey): numb
 }
 
 /** Lines for the day's card: the counted pages, biggest first, with a line for a logged session's extra minutes. */
-export function dayLines(log: TimeLog, sessions: Session[], day: DayKey, data: Pick<AppData, 'gig'>): { key: string; label: string; minutes: number }[] {
+export function dayLines(log: TimeLog, sessions: Session[], day: DayKey, data: LabelData): { key: string; label: string; minutes: number }[] {
   const auto = autoMinutes(log, day)
   const lines = Object.entries(auto.byKey).map(([key, m]) => ({ key, label: labelFor(key, data), minutes: Math.round(m) }))
   const logged = sum(sessions.filter((s) => s.date === day).map((s) => s.minutes))

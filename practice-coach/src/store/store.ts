@@ -6,11 +6,12 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { LessonStatus, Moment, PartId } from '../content/types'
-import { PART_IDS } from '../content/types'
 import { isValidKey, todayKey, type DayKey } from '../lib/dates'
 import type { Answers } from '../assessment/types'
 import type { AssessmentResult } from '../assessment/scoring'
 import type { GeneratedPlan } from '../plan/model'
+import type { Item, Part, Plan } from '../plan/plans'
+import { migrateOldPlans } from '../plan/migrate'
 import type { AiModule, AiResult, AiScreen, BlockId, EarGuide, Proposal } from '../../api/_lib/schemas'
 import { moduleFromBlock } from '../plan/moduleFromBlock'
 
@@ -30,6 +31,9 @@ export type Session = {
   lengthMode: LengthMode
   block?: number
   week?: number
+  /** The routine the session ran (Dec 15 plans): its item id and title at the time. */
+  routineId?: string
+  routine?: string
   /** Short part labels at the time ("Triads (G–B–E)"), for history and sharing. */
   partLabels?: string[]
   /** Seconds on each part's clock (for stats). Missing on sessions logged before v0.2. */
@@ -132,6 +136,8 @@ export type Settings = {
 export type Draft = {
   date: DayKey
   lengthMode: LengthMode
+  /** The routine item this session runs (null for sessions started before the Dec 15 plans). */
+  routineId: string | null
   /** Accumulated seconds per part, not counting the running stretch. */
   elapsed: Record<PartId, number>
   running: PartId | null
@@ -244,14 +250,19 @@ export type AppData = {
   labTime: LabTime
   timeLog: TimeLog
   assessment: AssessmentState
-  /** null = Clay's original hand-built plan */
+  /** The plans the player owns (Dec 15): one active, the rest paused or done. */
+  plans: Plan[]
+  activePlanId: string | null
+  /** A plan being drafted (typed goal, a starter, a concept) before it starts. */
+  planDraft: Plan | null
+  /** The pre-Dec-15 plan slices, kept for the one-time migration and the song pages' module lookups. null = Clay's original hand-built plan. */
   plan: GeneratedPlan | null
   previousPlan: PreviousPlan | null
   ai: AiState
 }
 
-export const emptyParts = (): Record<PartId, boolean> => ({ triads: false, arps: false, concept: false, application: false })
-export const zeroElapsed = (): Record<PartId, number> => ({ triads: 0, arps: 0, concept: 0, application: 0 })
+export const emptyParts = (): Record<PartId, boolean> => ({})
+export const zeroElapsed = (): Record<PartId, number> => ({})
 
 export function defaultData(): AppData {
   return {
@@ -280,6 +291,9 @@ export function defaultData(): AppData {
     labTime: {},
     timeLog: {},
     assessment: { draft: null, results: [], dismissedPrompt: false },
+    plans: [],
+    activePlanId: null,
+    planDraft: null,
     plan: null,
     previousPlan: null,
     ai: { passcode: '', interview: null, result: null, resultAt: null, build: null },
@@ -290,9 +304,15 @@ export function defaultData(): AppData {
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
+const PART_KEY = /^[A-Za-z0-9_-]{1,60}$/
 function normParts(v: unknown): Record<PartId, boolean> {
   const out = emptyParts()
-  if (isObj(v)) for (const p of PART_IDS) out[p] = !!v[p]
+  if (isObj(v)) for (const [p, x] of Object.entries(v)) if (PART_KEY.test(p) && x) out[p] = true
+  return out
+}
+function normSeconds(v: unknown): Record<PartId, number> {
+  const out = zeroElapsed()
+  if (isObj(v)) for (const [p, x] of Object.entries(v)) if (PART_KEY.test(p) && Number(x) > 0) out[p] = Math.max(0, Number(x))
   return out
 }
 
@@ -308,13 +328,13 @@ function normSession(v: unknown): Session | null {
     lengthMode: v.lengthMode === 60 ? 60 : 30,
     block: typeof v.block === 'number' ? v.block : undefined,
     week: typeof v.week === 'number' ? v.week : undefined,
+    routineId: typeof v.routineId === 'string' ? v.routineId : undefined,
+    routine: typeof v.routine === 'string' ? v.routine : undefined,
     partLabels: Array.isArray(v.partLabels) ? v.partLabels.filter((x): x is string => typeof x === 'string') : undefined,
-    partSeconds: isObj(v.partSeconds)
-      ? (Object.fromEntries(PART_IDS.map((p) => [p, Math.max(0, Math.round(Number((v.partSeconds as Record<string, unknown>)[p]) || 0))])) as Record<PartId, number>)
-      : undefined,
+    partSeconds: isObj(v.partSeconds) ? (Object.fromEntries(Object.entries(normSeconds(v.partSeconds)).map(([p, n]) => [p, Math.round(n)])) as Record<PartId, number>) : undefined,
     partDetails: Array.isArray(v.partDetails)
       ? v.partDetails
-          .filter((x) => isObj(x) && PART_IDS.includes(x.part as PartId) && typeof x.label === 'string')
+          .filter((x) => isObj(x) && typeof x.part === 'string' && PART_KEY.test(x.part) && typeof x.label === 'string')
           .map((x) => {
             const r = x as Record<string, unknown>
             return { part: r.part as PartId, label: String(r.label), minutes: Math.max(0, Math.round(Number(r.minutes) || 0)), tempo: Number(r.tempo) >= 30 ? Math.round(Number(r.tempo)) : null }
@@ -593,21 +613,93 @@ export function normalize(raw: unknown): AppData {
   }
   if (isObj(raw.draft) && isValidKey(raw.draft.date)) {
     const r = raw.draft
-    const el = zeroElapsed()
-    if (isObj(r.elapsed)) for (const p of PART_IDS) el[p] = Math.max(0, Number(r.elapsed[p]) || 0)
-    const running = PART_IDS.includes(r.running as PartId) ? (r.running as PartId) : null
+    const el = normSeconds(r.elapsed)
+    const running = typeof r.running === 'string' && PART_KEY.test(r.running) ? r.running : null
     d.draft = {
       date: r.date as DayKey,
       lengthMode: r.lengthMode === 60 ? 60 : 30,
+      routineId: typeof r.routineId === 'string' ? r.routineId : null,
       elapsed: el,
       running,
       startedAt: running && Number(r.startedAt) > 0 ? Number(r.startedAt) : null,
       done: normParts(r.done),
       note: typeof r.note === 'string' ? r.note : '',
-      tempo: isObj(r.tempo) ? (Object.fromEntries(PART_IDS.filter((p) => Number((r.tempo as Record<string, unknown>)[p]) >= 30).map((p) => [p, Math.round(Number((r.tempo as Record<string, unknown>)[p]))])) as Partial<Record<PartId, number>>) : undefined,
+      tempo: isObj(r.tempo) ? (Object.fromEntries(Object.entries(r.tempo).filter(([p, n]) => PART_KEY.test(p) && Number(n) >= 30).map(([p, n]) => [p, Math.round(Number(n))])) as Partial<Record<PartId, number>>) : undefined,
     }
   }
+  // Plans (Dec 15). Saved data from before has none: the running plan and the restorable one migrate into paused plans, once.
+  if (Array.isArray(raw.plans)) {
+    d.plans = raw.plans.map(normPlan).filter((p): p is Plan => !!p)
+    d.activePlanId = typeof raw.activePlanId === 'string' && d.plans.some((p) => p.id === raw.activePlanId) ? raw.activePlanId : null
+    // One active plan at a time; the id names it, every other "active" plan is paused.
+    d.plans = d.plans.map((p) => (p.status === 'active' && p.id !== d.activePlanId ? { ...p, status: 'paused' } : p))
+    if (d.activePlanId) d.plans = d.plans.map((p) => (p.id === d.activePlanId ? { ...p, status: 'active' } : p))
+  } else {
+    d.plans = migrateOldPlans(d, todayKey())
+    d.activePlanId = null
+  }
+  d.planDraft = normPlan(raw.planDraft)
   return d
+}
+
+const str = (v: unknown, max = 400): string => (typeof v === 'string' ? v.slice(0, max) : '')
+const ITEM_KINDS = ['concept', 'lesson', 'song', 'lick', 'lab', 'listen', 'routine', 'note']
+const SOURCES = ['starter', 'typed', 'assessment', 'custom', 'migrated']
+
+function normPart(v: unknown): Part | null {
+  if (!isObj(v) || typeof v.id !== 'string' || !PART_KEY.test(v.id) || typeof v.title !== 'string') return null
+  return {
+    id: v.id,
+    title: str(v.title, 200),
+    sub: typeof v.sub === 'string' && v.sub ? str(v.sub, 600) : undefined,
+    minutes: Math.min(720, Math.max(1, Math.round(Number(v.minutes) || 1))),
+    ref: typeof v.ref === 'string' && v.ref ? str(v.ref, 600) : null,
+    vamp: typeof v.vamp === 'string' && v.vamp ? str(v.vamp, 200) : null,
+    vampBpm: Number(v.vampBpm) >= 30 && Number(v.vampBpm) <= 240 ? Math.round(Number(v.vampBpm)) : null,
+  }
+}
+
+function normItem(v: unknown): Item | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.title !== 'string' || !ITEM_KINDS.includes(v.kind as string)) return null
+  const parts = Array.isArray(v.parts) ? v.parts.map(normPart).filter((p): p is Part => !!p) : undefined
+  return {
+    id: v.id,
+    kind: v.kind as Item['kind'],
+    ref: typeof v.ref === 'string' && v.ref ? str(v.ref, 600) : null,
+    title: str(v.title, 200),
+    sub: typeof v.sub === 'string' && v.sub ? str(v.sub, 600) : undefined,
+    minutes: Number(v.minutes) > 0 ? Math.min(720, Math.round(Number(v.minutes))) : undefined,
+    done: !!v.done,
+    parts: v.kind === 'routine' ? (parts ?? []) : parts?.length ? parts : undefined,
+  }
+}
+
+/** A saved plan, or null when it is not one. Unknown kinds and broken rows are dropped, never the plan. */
+export function normPlan(v: unknown): Plan | null {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.title !== 'string' || !Array.isArray(v.weeks)) return null
+  const weeks = v.weeks
+    .filter((w): w is Record<string, unknown> => isObj(w) && typeof w.id === 'string')
+    .map((w) => ({
+      id: w.id as string,
+      title: str(w.title, 200) || 'Week',
+      why: str(w.why, 600),
+      items: Array.isArray(w.items) ? w.items.map(normItem).filter((i): i is Item => !!i) : [],
+      done: !!w.done,
+    }))
+  const status = v.status === 'active' || v.status === 'done' ? v.status : 'paused'
+  return {
+    id: v.id,
+    title: str(v.title, 200) || 'Plan',
+    goal: typeof v.goal === 'string' && v.goal ? str(v.goal, 600) : null,
+    source: SOURCES.includes(v.source as string) ? (v.source as Plan['source']) : 'custom',
+    startedAt: typeof v.startedAt === 'string' ? v.startedAt : new Date(0).toISOString(),
+    weeks,
+    current: Math.min(Math.max(0, weeks.length - 1), Math.max(0, Math.round(Number(v.current) || 0))),
+    status,
+    notes: typeof v.notes === 'string' && v.notes ? str(v.notes, 2000) : undefined,
+    nudgeDays: v.nudgeDays === null ? null : Number(v.nudgeDays) >= 1 ? Math.min(365, Math.round(Number(v.nudgeDays))) : 10,
+    currentSince: isValidKey(v.currentSince) ? v.currentSince : null,
+  }
 }
 
 /* ---------------- persistence ---------------- */
@@ -633,7 +725,11 @@ function load(): AppData {
   const raw = readStorage(STORAGE_KEY)
   if (!raw) return defaultData()
   try {
-    return normalize(JSON.parse(raw))
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const d = normalize(parsed)
+    // Saved before the Dec 15 plans: the old plan was just migrated; write it back once.
+    if (isObj(parsed) && !Array.isArray(parsed.plans) && d.plans.length) writeStorage(STORAGE_KEY, JSON.stringify(d))
+    return d
   } catch {
     return defaultData()
   }

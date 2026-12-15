@@ -6,6 +6,8 @@ import type { AiModule, AiResult, AiScreen, AiSong, BlockId, InterviewRequest, R
 import type { Moment } from '../content/types'
 import { todayKey } from '../lib/dates'
 import { planFromModules } from '../plan/fromModules'
+import { planFromGenerated } from '../plan/migrate'
+import { startPlan } from '../plan/edit'
 import { getSongs } from './client'
 import { getData, songKey, update, type AiInterview, type AppData } from '../store/store'
 import { logEvent } from '../lib/events'
@@ -232,17 +234,12 @@ export function setSongSections(title: string, artist: string, sections: Moment[
   update((x) => (x.songs[key] ? { ...x, songs: { ...x.songs, [key]: { ...x.songs[key], sections } } } : x))
 }
 
-/** Make the built curriculum the active plan (the previous plan stays restorable). */
+/** Make the built curriculum a plan of weeks and start it (whatever was running is paused, not lost). */
 export function applyBuild(): boolean {
-  const { ai } = getData()
+  const { ai, settings } = getData()
   if (!ai.result || !ai.build || !ai.build.modules.length) return false
-  const plan = planFromModules(ai.result, ai.build.modules, new Date(), ai.build.minutes)
-  update((x) => ({
-    ...x,
-    previousPlan: { plan: x.plan, planStart: x.settings.planStart, override: x.settings.override },
-    plan,
-    // The plan's full length is what they chose on the Build page; "30" is the short-day mode.
-    settings: { ...x.settings, planStart: todayKey(), override: null, sessionLength: 60 },
-  }))
+  const generated = planFromModules(ai.result, ai.build.modules, new Date(), ai.build.minutes)
+  const plan = planFromGenerated(generated, { sessionMinutes: ai.build.minutes, sessionLength: settings.sessionLength }, todayKey())
+  startPlan(plan, todayKey())
   return true
 }

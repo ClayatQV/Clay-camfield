@@ -4,7 +4,7 @@
  */
 import { AiError, ask, askWeb } from './claude.js'
 import { cleanLabQuery } from './lab-vocab.js'
-import { BLOCK_BUDGET, chartSystem, chartUser, crosscheckSystem, crosscheckUser, earSystem, earUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
+import { BLOCK_BUDGET, chartSystem, chartUser, crosscheckSystem, crosscheckUser, earSystem, earUser, planDraftSystem, planDraftUser, recheckSystem, recheckUser, reviewSystem, reviewUser, songsSystem, songsUser, interviewSystem, interviewUser, moduleSystem, moduleUser, modulesSystem, modulesUser, resultsSystem, resultsUser } from './prompts.js'
 import {
   EarGuideSchema,
   type EarGuide,
@@ -35,6 +35,9 @@ import {
   type InterviewResponse,
   type ModuleRequest,
   type ResultsRequest,
+  PlanDraftSchema,
+  type PlanDraft,
+  type PlanDraftRequest,
 } from './schemas.js'
 
 export async function interview(req: InterviewRequest): Promise<InterviewResponse> {
@@ -177,4 +180,49 @@ export async function ear(req: EarRequest): Promise<EarGuide> {
 export async function module(req: ModuleRequest): Promise<AiModule> {
   const out = await ask({ system: moduleSystem(), user: moduleUser(req), schema: ModuleSchema, effort: 'medium', maxTokens: 4000, fast: true })
   return cleanModule(out)
+}
+
+/**
+ * A plan draft from a typed goal, a concept or a week to fill (Dec 15 plans).
+ * Lab presets are validated, lesson ids must be in the library sent, and the
+ * sizes are capped; the player edits the rest.
+ */
+export async function planDraft(req: PlanDraftRequest): Promise<PlanDraft> {
+  const out = await ask({ system: planDraftSystem(), user: planDraftUser(req), schema: PlanDraftSchema, effort: 'medium', maxTokens: 9000, fast: true })
+  const lessonIds = new Set(req.library.map((l) => l.id))
+  const gigIds = new Set(req.gigSongs.map((g) => g.id))
+  const vamp = (v: string | null | undefined) => (v && v.trim() ? v.trim().slice(0, 120) : null)
+  const bpm = (b: number | null | undefined) => (b && b >= 40 && b <= 200 ? Math.round(b) : null)
+  const weeks = (req.fill ? out.weeks.slice(0, 1) : out.weeks.slice(0, req.weeks ?? 8)).map((w) => ({
+    title: w.title.trim().slice(0, 120) || 'Week',
+    why: w.why.trim().slice(0, 400),
+    items: w.items.slice(0, 12).map((it) => ({
+      ...it,
+      title: it.title.trim().slice(0, 120),
+      sub: it.sub?.trim().slice(0, 300) || null,
+      minutes: it.minutes && it.minutes > 0 ? Math.min(120, Math.round(it.minutes)) : null,
+      concept: it.kind === 'concept' ? (it.concept ?? it.title).trim().slice(0, 60) : null,
+      lab: it.kind === 'lab' ? cleanLabQuery(it.lab) : null,
+      lesson: it.kind === 'lesson' && it.lesson && lessonIds.has(it.lesson) ? it.lesson : null,
+      gig: it.kind === 'song' && it.gig && gigIds.has(it.gig) ? it.gig : null,
+      song: it.kind === 'song' && it.song?.title ? it.song : null,
+      vamp: vamp(it.vamp),
+      vampBpm: bpm(it.vampBpm),
+      parts:
+        it.kind === 'routine'
+          ? (it.parts ?? []).slice(0, 8).map((p) => ({
+              ...p,
+              title: p.title.trim().slice(0, 120),
+              sub: p.sub?.trim().slice(0, 300) || null,
+              minutes: Math.min(120, Math.max(1, Math.round(p.minutes))),
+              lab: cleanLabQuery(p.lab),
+              lesson: p.lesson && lessonIds.has(p.lesson) ? p.lesson : null,
+              song: p.song?.title ? p.song : null,
+              vamp: vamp(p.vamp),
+              vampBpm: bpm(p.vampBpm),
+            }))
+          : null,
+    })),
+  }))
+  return { ...out, title: out.title.trim().slice(0, 120) || req.goal.slice(0, 120), goal: out.goal.trim().slice(0, 300), weeks: weeks.length ? weeks : [{ title: req.goal.slice(0, 120), why: '', items: [] }] }
 }

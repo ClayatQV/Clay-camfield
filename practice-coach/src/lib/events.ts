@@ -13,13 +13,13 @@ export const EVENT_DAYS = 60
 
 let page = { path: '', since: 0, visibleSince: 0, hidden: false }
 let buffer: AppEvent[] = []
-let flushTimer: number | null = null
+let flushTimer: ReturnType<typeof setTimeout> | null = null
 
 /** Append an event. Batched: writes hit localStorage at most every 2 s. */
 export function logEvent(type: string, payload: Record<string, unknown> = {}) {
   if (getData().settings.activityLog === false) return
   buffer.push({ t: new Date().toISOString(), type, page: page.path || undefined, ...payload })
-  if (flushTimer === null) flushTimer = window.setTimeout(flush, 2000)
+  if (flushTimer === null) flushTimer = setTimeout(flush, 2000)
 }
 
 export function flush() {

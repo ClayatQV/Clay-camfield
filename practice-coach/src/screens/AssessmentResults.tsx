@@ -31,7 +31,7 @@ export function AssessmentResults({ id }: { id?: string }) {
     }
     return <NotFound />
   }
-  const builtFrom = data.plan?.resultId === r.id
+  const builtFrom = data.plans.some((p) => p.source === 'assessment' && p.status !== 'done')
 
   return (
     <div className="screen results">

@@ -231,8 +231,8 @@ function DayRow({ date, sessions, minutes, lines, frozenBefore }: { date: DayKey
       {sessions.map((s) => (
         <div key={s.id} className="stack-sm history-item">
           <div className="small muted">
-            {s.block ? `Block ${s.block} · Week ${s.week} · ` : ''}
-            {s.lengthMode}-min plan · {Object.values(s.parts).filter(Boolean).length}/4 parts
+            {s.routine ? `${s.routine} · ` : s.block ? `Block ${s.block} · Week ${s.week} · ` : ''}
+            {Object.values(s.parts).filter(Boolean).length}/{Math.max(Object.keys(s.parts).length, s.partLabels?.length ?? 0) || 4} parts
             {sessions.length > 1 ? ` · ${s.minutes} min` : ''}
           </div>
           {s.partLabels && s.partLabels.length > 0 && <div className="small">{s.partLabels.join(' · ')}</div>}

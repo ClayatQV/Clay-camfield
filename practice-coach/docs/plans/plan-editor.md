@@ -180,6 +180,8 @@ removed and reordered, the lesson swapped. Time counts under `concept:diminished
 "Add Satin Doll to this week" → add item. Every write previews first and has undo.
 
 ## Build order
+**Phase 1 was built on Dec 15** (see DECISIONS "Dec 15: plans you own"); the decisions below were taken with the recommended defaults, and the under-the-hood question (case studies, a stored concept library) is in `docs/plans/under-the-hood.md`.
+
 - **Phase 1, one session:** model + one-time migration, Plan face (active plan, week list, week
   editor with add / remove / reorder / extend / done, pause / switch, tap-to-edit on every field
   including a routine's parts), Today's "This week" list wired to counted time, the concept map

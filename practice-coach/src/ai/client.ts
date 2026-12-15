@@ -2,7 +2,7 @@
  * Talks to the app's own server functions (/api/*), which talk to Claude.
  * The passcode lives in the store; every AI request sends it.
  */
-import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, CrossCheckRequest, CrossCheckResult, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit } from '../../api/_lib/schemas'
+import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, CrossCheckRequest, CrossCheckResult, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit, PlanDraft, PlanDraftRequest } from '../../api/_lib/schemas'
 import { getData } from '../store/store'
 
 export class AiClientError extends Error {
@@ -80,4 +80,5 @@ export const getCrossCheck = (req: CrossCheckRequest) => call<CrossCheckResult>(
 export const readPlaylistLink = (req: PlaylistRequest) => call<PlaylistRead>('playlist', req)
 export const findLyricsFor = (req: LyricsRequest) => call<LyricsResult>('lyrics', req)
 export const searchSongs = (req: SongSearchRequest) => call<{ hits: SongSearchHit[] }>('songsearch', req)
+export const draftPlan = (req: PlanDraftRequest) => call<PlanDraft>('plan-draft', req)
 export const searchVideos = (req: VideoSearchRequest) => call<{ results: VideoHit[]; source: 'api' | 'page' }>('video-search', req)

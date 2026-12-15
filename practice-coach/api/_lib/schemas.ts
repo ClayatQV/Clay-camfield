@@ -451,3 +451,63 @@ export const ModuleRequestSchema = z.object({
   existing: z.array(z.string()).describe('titles of modules already in their plan'),
 })
 export type ModuleRequest = z.infer<typeof ModuleRequestSchema>
+
+/* ---------------- a plan draft (Dec 15 plans) ---------------- */
+
+export const PLAN_ITEM_KINDS = ['concept', 'lesson', 'song', 'lick', 'lab', 'listen', 'routine', 'note'] as const
+const DraftSongSchema = z.object({ title: z.string(), artist: z.string(), how: z.enum(['transcription', 'ear']).nullable().describe('"transcription" when a full tabs/notation-on-screen video almost certainly exists; "ear" otherwise') })
+export const PlanDraftPartSchema = z.object({
+  title: z.string().describe('what to do, named for the music, 2–8 words'),
+  sub: z.string().nullable().describe('one sentence: exactly what to do today'),
+  minutes: z.number().int().min(1).max(120),
+  lab: z.string().nullable().describe('Fretboard Lab preset query from the allowed vocabulary, when the part is a Lab drill'),
+  lesson: z.string().nullable().describe('a LIBRARY lesson id, when the part works a transcription from the library'),
+  song: DraftSongSchema.nullable().describe('a real recording to work on, when the part is a song'),
+  vamp: z.string().nullable().describe('chords to loop while doing it, one bar per "|", 2–8 bars, real symbols; null when not played over chords'),
+  vampBpm: z.number().int().nullable().describe('starting tempo for the vamp, 40–200'),
+})
+export const PlanDraftItemSchema = z.object({
+  kind: z.enum(PLAN_ITEM_KINDS),
+  title: z.string().describe('2–8 words, named for the music or the idea'),
+  sub: z.string().nullable().describe('one line: what it is or what to do with it'),
+  minutes: z.number().int().nullable().describe('a suggested length for one sitting, or null'),
+  concept: z.string().nullable().describe('kind concept: the concept in 1–4 words (the app makes a page for it)'),
+  lab: z.string().nullable().describe('kind lab: the preset query, from the allowed vocabulary only'),
+  lesson: z.string().nullable().describe('kind lesson: a LIBRARY lesson id, exactly as listed; never invent one'),
+  gig: z.string().nullable().describe('kind song: a GIG song id when the song is in the gig list'),
+  song: DraftSongSchema.nullable().describe('kind song: a real recording with the artist whose version you mean'),
+  vamp: z.string().nullable(),
+  vampBpm: z.number().int().nullable(),
+  parts: z.array(PlanDraftPartSchema).nullable().describe('kind routine: 3 to 6 parts whose minutes add up to about the session length'),
+})
+export const PlanDraftSchema = z.object({
+  title: z.string().describe('the plan, 2–6 words, named for the music or the outcome'),
+  goal: z.string().describe('one line in the player\'s terms: what they can do when it is done'),
+  group: z.enum(['theory', 'harmony', 'rhythm', 'melody', 'solos', 'technique', 'fretboard', 'ear', 'repertoire', 'players']).nullable().describe('where the plan sits on the concept map'),
+  weeks: z.array(
+    z.object({
+      title: z.string().describe('the week, 2–8 words'),
+      why: z.string().describe('one or two sentences: what this week is for, in the player\'s terms'),
+      items: z.array(PlanDraftItemSchema).describe('4 to 9 items: the concept, Lab presets, a library lesson or a song, one routine, one listen pick, one "done when" note'),
+    }),
+  ),
+})
+export type PlanDraft = z.infer<typeof PlanDraftSchema>
+export type PlanDraftItem = z.infer<typeof PlanDraftItemSchema>
+export const PlanDraftRequestSchema = z.object({
+  goal: z.string().min(1).max(400),
+  /** how many weeks the player asked for; null lets the coach choose (1–4) */
+  weeks: z.number().int().min(1).max(8).nullable(),
+  /** a note for a second pass ("less Lab, more songs") */
+  note: z.string().max(600).nullable(),
+  sessionMinutes: z.number().int().min(5).max(240),
+  /** the player's profile from the AI assessment, if any */
+  result: z.unknown().nullable(),
+  library: z.array(z.object({ id: z.string(), title: z.string(), artist: z.string(), concepts: z.array(z.string()) })).max(60),
+  gigSongs: z.array(z.object({ id: z.string(), title: z.string(), artist: z.string() })).max(80),
+  /** titles already in the player's plans, so the draft adds rather than repeats */
+  existing: z.array(z.string()).max(60),
+  /** fill one week only (the week editor's "ask the coach"): exactly one week, for this title and why */
+  fill: z.object({ title: z.string(), why: z.string() }).nullable(),
+})
+export type PlanDraftRequest = z.infer<typeof PlanDraftRequestSchema>

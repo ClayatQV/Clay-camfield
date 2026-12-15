@@ -1,9 +1,9 @@
 # Handoff: where Practice Coach stands
 
 Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after the listener
-shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, and 2026-12-15 after
-the quiet-down pass (chime, one Practice tab, counted time), so a fresh session can pick up without
-the old conversation. Facts here were true at that date; the git log is the
+shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, 2026-12-15 after
+the quiet-down pass (chime, one Practice tab, counted time), and again 2026-12-15 (late) after
+phase 1 of the plan editor shipped, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -23,10 +23,17 @@ chime only at a live crossing and off by default, no "Unfinished session" card (
 themselves), one Practice tab with Today / Library / Plan faces and a six-item nav, the Library
 without status filters, and practice time that counts itself on learning pages with a five-minute
 idle cutoff** (the day's total on the Practice page, editable; it feeds the streak, Progress and the
-coach). The bigger direction he set (plans you pick or type and edit freely, concept pages with
-licks, the Library's taste-based shelf, an assistant) is written up in DECISIONS and open-questions
-and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `tsc -b` clean.
-**The live cross-check has still not been run** (no API key here).
+coach). Dec 15, late: **phase 1 of the plan editor** (DECISIONS "plans you own"): a plan is weeks of
+items you own, every line tap-to-edit; Start a plan from a typed goal (the coach drafts it through
+the new `plan-draft` route), the concept map (ten groups, ~105 seeds, anything typed gets a page), five
+hand-written suggested starts, or the assessment; weeks have no dates; one plan runs, the rest wait;
+sessions run on a routine item's own parts at any length; Today has a "practice anything" box and
+the week's items with counted minutes; the old block plan migrated to a paused plan. The same day
+Clay asked whether the content needs rewiring under the hood; the answer and the phase-2 proposal
+(a stored, researched, checked concept library with case-study songs) are in
+`docs/plans/under-the-hood.md`, with interview questions for him. Tests: 19 files, 123 tests, all
+passing. `tsc -b` clean. **The live cross-check and the live `plan-draft` route have not been run
+with a real key from here.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -36,7 +43,7 @@ and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `ts
 ## Map of the code (practice-coach/)
 - `api/[name].ts` — the one Vercel function. `ROUTES` maps the last path segment to a handler:
   `health auth interview results modules module songs ear video-search review recheck chart
-  crosscheck playlist lyrics songsearch`. `maxDuration = 300`. `vite.config.ts` mounts the same file in dev.
+  crosscheck playlist lyrics songsearch plan-draft`. `maxDuration = 300`. `vite.config.ts` mounts the same file in dev.
 - `api/_lib/` — `claude.ts` (Anthropic SDK, `claude-opus-5-5`, structured output via Zod: `ask()`
   for plain calls, `askWeb()` for the cross-check with server-side web search + fetch, streaming,
   pause_turn resume, a 270 s budget), `handlers.ts` (all AI routes; `crosscheck()` falls back to a
@@ -46,9 +53,19 @@ and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `ts
   `playlist.ts` (Spotify embed / Apple JSON-LD / YouTube page+RSS / Deezer), `lyrics.ts`
   (LRCLIB lyrics, Deezer song search). Tests beside them (`*.test.ts`), fixtures in `__fixtures__/`.
 - `src/store/store.ts` — one localStorage key `practice-coach`, `normalize()` on load. Slices:
-  settings (incl. `chime`), sessions, plan (+modules), lessons, ai (passcode, interview, result),
+  settings (incl. `chime`), sessions (with `routineId`/`routine`), draft (today's clocks, with
+  `routineId`), **plans / activePlanId / planDraft** (the Dec 15 plans; `plan`/`previousPlan` are
+  the old model, kept only for the one-time migration), lessons, ai (passcode, interview, result),
   songs, ear, coach (memory, reviews, tempoTargets, rechecks), events (activity log), gig (songs,
   setlists), timeLog (counted practice seconds per day and page, plus the player's correction).
+- `src/plan/` — `plans.ts` (the model: Plan → Week → Item → Part, refs ⇄ pages, `itemKeys` /
+  `itemMinutes` for counted time, `scaleRoutine`, `fundamentalsRoutine`), `edit.ts` (every edit:
+  start/pause/resume, weeks, items, parts, `itemFromKey`), `migrate.ts` (old blocks/modules → weeks),
+  `fromDraft.ts` (the coach's draft → a plan; `draftRequest`), plus the old `model.ts`,
+  `generate.ts`, `fromModules.ts` that still build the assessment's curriculum before it is migrated.
+- `src/content/conceptMap.ts` (groups and ~105 seeds with Lab presets; a test checks every preset),
+  `src/content/starts.ts` (the five suggested starts), `src/lib/anything.ts` (the practice-anything
+  matcher).
 - `src/assessment/` — the current fixed-script assessment engine (`engine.ts`, `skills.ts`,
   `genres.ts`, `scoring.ts`, `personas.ts`). The AI interviewer (`src/ai/`) sits on top of it.
 - `src/ai/` — `client.ts` (every API call, one retry), `actions.ts`, `review.ts` (weekly coach:
@@ -70,7 +87,9 @@ and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `ts
   `applyHeardChart`, `applyCrossCheck`, `fetchLyricsInto`), `crosscheck.ts` (`mergeCrossCheck`: the
   checked bars under the lyric sections they name, nothing typed is lost; `doubtMap` for the sheet),
   `sheetText.ts` (song ⇄ editable text), `lyricsAuto.ts` (structure fetched lyrics into sections).
-- `src/screens/` — `Home`, `Today` + `practice/` (exercise pages), `Plan`, `Progress`,
+- `src/screens/` — `Home`, `Today` + `practice/` (`RoutinePage`, `ExercisePage`, `useRoutine`),
+  `Plan` (dispatcher) + `plan/` (`PlanFace`, `StartPlan`, `WeekEditor`, `AddSheet`, `DraftScreen`,
+  `ItemRows`), `ConceptPage`, `Progress`,
   `Assessment`/`AssessmentResults`, `Lessons`, `Settings`, `gig/` (`Gig`, `GigSetlist` with
   drag-reorder and timing, `GigSong` with the cross-check review, `GigPerform`, `GigPrintSet`).
 - `src/components/` — `Shell` (six-tab nav, `pageTitle`), `PracticeTabs` (Today / Library / Plan),
@@ -83,12 +102,19 @@ and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `ts
 - `src/content/gigSeed.ts` — the "2 Shades of Soul" example set (33 titles, artists, keys, cuts; no charts, no lyrics).
 
 ## What each tab does today
-- **Home:** greeting, the block, streak, song of the day, listening.
+- **Home:** greeting, the vision, the running plan's week, streak, this week's Lab drills, song of
+  the day (from the plan's songs), listening (this week's listen items, else taste).
 - **Practice** (one tab, three faces): **Today** shows the day's counted time (editable), the
-  plan-driven session of any length with one exercise page per part (timer, tempo, Lab embed, vamp
-  player, in-app song video) and the finish card; **Library** lists lessons with a checked video
-  plus the songs waiting on one; **Plan** shows the blocks/modules with a genre emphasis, listening,
-  a song per module with "New song" reroll and in-app video pick, and the assessment card.
+  "practice anything" box (library, gig songs, concepts, or a new concept page), this week's items
+  with today's minutes and ticks, "Also today" (pages opened that are not in the week, one tap to
+  add), and the assessment card; a routine item opens the routine page (parts, timers, tempo, Lab
+  embed, vamp player, in-app song video, the finish card) at any length; **Library** lists lessons
+  with a checked video plus the songs waiting on one; **Plan** shows the running plan (title and
+  goal tap-to-edit, this week's items with the minutes counted since the week began, Done with this
+  week, every week with its menu, the nudge, pause/switch/delete, paused plans), or Start a plan
+  (typed goal → coach draft, the concept map, suggested starts, from the assessment, resume). The
+  week editor edits every field of every item and part and adds from Library · Gig songs · Lab ·
+  Concepts · Listen · Note · Routine; "Ask the coach to fill it" writes a week.
 - **Coach:** weekly review from the activity log and session log; proposals (tempo, extend,
   advance, swap warm-up, emphasis, session length, note) with accept/veto; end-of-module
   rechecks (2 questions with proof).
@@ -115,25 +141,33 @@ A Vercel deploy from a push to `main` takes about a minute.
 ## Next up
 1. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
    apply it screen by screen when it arrives; only the Lessons header was changed so far.
-2. **Agree the plan and concept-page design before building** (see open-questions, Dec 15): plans
-   you pick (five concept plans or a typed goal), fully editable, a week-long case study or a year;
-   concept pages = short theory blurb → scale/arpeggio in the Lab → licks as tab pictures with sound,
-   a backing track and a transcription. Needs a tab renderer and a plan model; sketch first. The
-   assistant lands with the plan editor. The sketch is `docs/plans/plan-editor.md`; waiting on
-   Clay's six decisions.
-3. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
+2. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): ask Clay the
+   six interview questions there first, then build the stored concept page (research pass with web
+   sources, check pass, case-study songs with where-it-happens and a transcription search), make
+   `plan-draft` read stored pages before writing, and give the module/songs/results prompts the same
+   prose rules as `plan-draft`. Then the rest of `docs/plans/plan-editor.md` phase 2: rechecks on
+   "Done with this week", a suggested routine of the day, the review proposing items.
+   A small one he may ask for: rename "week" to "step" (one word in the model, several in copy).
+3. **Try phase 1 live with a real key**: Start a plan → type "diminished sounds" → Draft it (20–40 s)
+   → check the draft's songs are case studies with a bar or timestamp, the Lab presets open, the
+   routine scales; "Ask the coach to fill it" on an empty week. Tune `planDraftSystem` from the
+   first few real drafts.
+4. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
    Edit → "Cross-check against published charts" → two to three minutes → review → "Use this chart".
    Check it read pages, kept the recording's bar count, and that the doubts are the right bars. If it
    says the web tools were unavailable, web search needs enabling on the Anthropic account. Tune the
    prompt (`crosscheckSystem`) from what the first few real songs show.
-4. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
-5. A live try of tab-audio capture, Big mode, setlist drag and the counted time on Clay's own
-   devices (headless can't open the share dialog, a finger, or a phone lock).
+5. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
+6. A live try of tab-audio capture, Big mode, setlist drag, the counted time and the new plan
+   screens on Clay's own devices (headless can't open the share dialog, a finger, or a phone lock).
 
 ## Open with Clay (ask, do not guess)
 Full list in `docs/open-questions.md`. The ones most likely to come up next:
-- Ten counted minutes as the bar for a practice day (the streak); the five starting plans; whether
-  licks come from the coach (played back by the app) or from transcription videos.
+- The under-the-hood interview (`docs/plans/under-the-hood.md`): reading order on a concept page,
+  how many case studies, which genres lead, "week" or "step", how much the assessment shapes a plan,
+  one key with web research or a second vendor.
+- Ten counted minutes as the bar for a practice day (the streak); whether licks come from the coach
+  (played back by the app) or from transcription videos.
 - What "clean up the feature case on the gig sheet" meant beyond the leftovers now built.
 - Whether the cross-check should run by itself after a listen, and whether "Draft charts for N
   songs" should cross-check too (a dollar-ish and a couple of minutes a song).
@@ -141,16 +175,13 @@ Full list in `docs/open-questions.md`. The ones most likely to come up next:
 - Gig: drag chords onto words, Tidal/Amazon links, private playlists.
 
 ## Big items parked, with written plans
-`docs/plans/plan-editor.md` (Dec 15): the plan as weeks of items you own (add, remove, reorder,
-extend, pause, switch), started from five starter plans, a typed goal the coach drafts, or the
-assessment; Today lists the week's items with counted time; the coach suggests one routine a day;
-concept pages with licks and the assistant come after. Sketched with wireframes for Clay (artifact
-"Plan editor sketch"). Clay's rule after seeing it: **every point of a plan is customizable**; the
-coach's draft is a first pass he switches things in and out of; **any concept, theory or technique
-on guitar** (a concept map: Theory, Harmony, Rhythm, Melody, Solos, Technique, Fretboard, Ear,
-Repertoire, Players, plus typing anything); and **a right turn on a dime** (a "practice anything" box
-on Today, nothing ever "incomplete"). The doc has the list of every point and how it is edited, the
-map, and the remaining decisions at the end. Nothing built.
+`docs/plans/plan-editor.md` (Dec 15): the plan as weeks of items you own, started from suggested
+starts, a typed goal the coach drafts, the concept map or the assessment. **Phase 1 is built** (see
+DECISIONS "plans you own"); phases 2–4 (coach-written concept pages, licks with a tab renderer, the
+assistant drawer) are not. Clay's three rules are in force: every point customizable, any concept
+on guitar, a right turn on a dime. `docs/plans/under-the-hood.md` (Dec 15, later) answers his
+"do we need to rewire what things pull from" with the phase-2 shape: a concept library written once
+with researched, checked case studies, personalised on top.
 
 `docs/plans/adaptive-assessment.md`: replace the fixed assessment script with a skill map, a
 target built from the player's vision, adaptive question choice on a 6-step mastery scale, and
@@ -169,6 +200,11 @@ blocks in fixed order). Not started; the AI interviewer covers the gap for now.
   a new long-running thing (a player, a metronome) keeps the counter awake with `setEngaged`.
 - Smokes that seed a draft or sessions should guard the seed (`if (!d.sessions?.length)`), because
   the init script runs on every load and the app settles old drafts on boot.
+- Never `navigate()` during render: the hash change after a click is asynchronous, so a redirect
+  from a re-render overrides it. Render the other screen instead (PlanFace renders StartPlan).
+- A new `AppData` field needs three touches: the type, `defaultData()`, and `normalize()`; the
+  store drops anything `normalize` does not know. Plan ids must be unique across plans (part ids
+  are time-log keys), so copies go through `clonePlan` / `extendWeek`, never a spread.
 - Node's `fetch` ignores the sandbox proxy; the live scripts shell out to `curl`.
 - When Vercel "silently" stops serving a new route, count the functions: the Hobby limit is 12.
 - Clay's handwritten "Charts v3" PDF was a reference for his workflow, not for the look, and on Dec 3

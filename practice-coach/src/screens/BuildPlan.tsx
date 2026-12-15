@@ -295,7 +295,7 @@ export function BuildPlan() {
       >
         <Icon name="check" /> Make this my plan · {totalWeeks} weeks
       </button>
-      {data.plan && <p className="small muted" style={{ textAlign: 'center' }}>Your current plan stays restorable from the Plan page.</p>}
+      {data.plans.some((p) => p.status === 'active') && <p className="small muted" style={{ textAlign: 'center' }}>The plan running now is paused, not lost: resume it from Start a plan.</p>}
     </div>
   )
 }

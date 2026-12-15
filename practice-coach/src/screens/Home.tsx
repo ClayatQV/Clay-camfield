@@ -1,19 +1,13 @@
-import { useMemo } from 'react'
-import { splitPiece } from '../assessment/vision'
 import { AssessmentCard } from '../components/AssessmentCard'
 import { CoachReview } from '../components/CoachReview'
 import { Icon } from '../components/Icon'
 import { WeekStrip } from '../components/WeekStrip'
 import { LESSONS } from '../content/lessons'
-import type { PartOption } from '../content/types'
-import { PART_IDS } from '../content/types'
 import { diffDays, formatLong, weekStart } from '../lib/dates'
 import { useStats, useToday } from '../lib/hooks'
-import { planPosition } from '../lib/plan'
 import { href } from '../lib/router'
 import { ytThumb } from '../lib/youtube'
-import { activePlan } from '../plan/model'
-import { totalElapsed } from '../store/actions'
+import { activePlanOf, currentWeek, itemHref, KIND_NAMES } from '../plan/plans'
 import { useData } from '../store/store'
 
 /** Day-of-year style rotation so picks change daily but stay stable all day. */
@@ -27,37 +21,37 @@ function greeting() {
 export function Home() {
   const data = useData()
   const today = useToday()
-  const plan = useMemo(() => activePlan(data), [data])
-  const pos = planPosition(data.settings, today, plan)
-  const block = plan.blocks[pos.block - 1]
-  const parts = block.weekParts[pos.week - 1] ?? block.weekParts[0]
+  const plan = activePlanOf(data)
+  const week = currentWeek(plan)
   const stats = useStats(data, today)
   const latest = data.assessment.results[data.assessment.results.length - 1]
-  const vision = plan.vision ?? latest?.vision
+  const vision = data.ai.result?.vision ?? latest?.vision
   const todays = stats.byDay.get(today) ?? []
-  const draft = data.draft && data.draft.date === today ? data.draft : null
-  const doneParts = draft ? PART_IDS.filter((p) => draft.done[p]).length : 0
   const minutesToday = todays.reduce((s, x) => s + x.minutes, 0)
+  const items = week?.items ?? []
 
-  // Song of the day: rotate through this week's song choices (not your goal pieces).
-  const songs: PartOption[] = plan.blocks.flatMap((b) => b.weekParts.flatMap((w) => w[3]?.options ?? [])).filter((o) => o.kind !== 'goal')
-  const uniqueSongs = [...new Map(songs.map((s) => [s.label, s])).values()]
-  const songOfDay = uniqueSongs.length ? uniqueSongs[dayIndex(today) % uniqueSongs.length] : null
+  // Song of the day: rotate through the plan's songs.
+  const songs = plan ? plan.weeks.flatMap((w) => w.items.filter((i) => i.kind === 'song')) : []
+  const songOfDay = songs.length ? songs[dayIndex(today) % songs.length] : null
 
   // Our pick: an approved song lesson, rotating daily.
   const lessons = LESSONS.filter((l) => (data.lessonState[l.id]?.status ?? l.status) === 'approved' && l.kind === 'song')
   const pick = lessons.length ? lessons[dayIndex(today) % lessons.length] : null
 
-  // Listen this week: the current module's picks (its listening genres) → the AI results' list → the tap assessment's list; rotating weekly.
+  // Listen this week: this week's listen items → the AI results' list → the assessment's list; rotating weekly.
   const wk = Math.floor(dayIndex(weekStart(today)) / 7)
-  type Listen = { artist: string; album?: string; genre: string; sub?: string; why?: string }
-  const pool: Listen[] = block.listen?.length
-    ? block.listen.map((l) => ({ artist: l.artist, album: l.album, genre: l.genre, why: l.why }))
+  type Listen = { artist: string; album?: string; genre?: string; sub?: string; why?: string }
+  const listenItems = items.filter((i) => i.kind === 'listen')
+  const pool: Listen[] = listenItems.length
+    ? listenItems.map((i) => {
+        const [artist, album] = i.title.split(/\s+[—–-]\s+/)
+        return { artist, album, why: i.sub }
+      })
     : data.ai.result?.taste.listening.length
       ? data.ai.result.taste.listening.map((l) => ({ artist: l.artist, album: l.album ?? undefined, genre: l.genre, why: l.why }))
       : (latest?.listening ?? []).map((l) => ({ artist: l.artist, genre: l.genre, sub: l.era }))
-  const listen = pool.length ? [pool[wk % pool.length], pool[(wk + 1) % pool.length]].filter((x, i, a) => a.indexOf(x) === i) : []
-  const listenGenres = block.listening?.length ? block.listening.join(' + ') : null
+  const listen = listenItems.length ? pool : pool.length ? [pool[wk % pool.length], pool[(wk + 1) % pool.length]].filter((x, i, a) => a.indexOf(x) === i) : []
+  const labItems = items.filter((i) => i.kind === 'lab' && i.ref)
 
   return (
     <div className="screen home">
@@ -72,69 +66,59 @@ export function Home() {
             <section className="card vision-card">
               <span className="eyebrow">Your vision</span>
               <blockquote className="vision-quote">“{vision.statement}”</blockquote>
-              {plan.milestones && plan.milestones.length > 0 && (
-                <div className="milestones">
-                  {plan.milestones.map((m) => {
-                    const total = m.blocks.length
-                    const done = m.blocks.filter((n) => n < pos.block).length
-                    const now = m.blocks.includes(pos.block)
-                    const next = m.blocks.find((n) => n > pos.block)
-                    return (
-                      <div key={m.piece} className="milestone">
-                        <div className="row-between">
-                          <strong>{splitPiece(m.piece).title}</strong>
-                          <span className="small muted">
-                            {done}/{total} blocks
-                          </span>
-                        </div>
-                        <div className="meter">
-                          <span style={{ width: `${Math.max(4, ((done + (now ? 0.5 : 0)) / Math.max(1, total)) * 100)}%` }} />
-                        </div>
-                        <span className="small muted">{now ? 'You’re working on it now' : next ? `Next up in block ${next}` : total ? 'Milestone reached' : 'Coming up'}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
             </section>
           ) : (
             <AssessmentCard />
           )}
 
-          <section className="card jump">
-            <span className="eyebrow">
-              Block {pos.block} · Week {pos.week}
-              {block.towards ? ` · toward “${block.towards}”` : ''}
-            </span>
-            <h2>{block.title}</h2>
-            <ul className="today-parts">
-              {parts.map((p) => (
-                <li key={p.id} className={draft?.done[p.id] ? 'done' : ''}>
-                  <Icon name={draft?.done[p.id] ? 'check' : 'play'} size={14} />
-                  <span>
-                    <strong>{p.title}:</strong> {p.focus}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {todays.length > 0 && !draft ? (
-              <a className="btn block" href={href('/practice')}>
-                <Icon name="check" /> Done today · {minutesToday} min — share or practice more
-              </a>
-            ) : (
+          {plan && week ? (
+            <section className="card jump">
+              <span className="eyebrow">
+                {plan.title} · week {plan.current + 1} of {plan.weeks.length}
+              </span>
+              <h2>{week.title}</h2>
+              {items.length > 0 ? (
+                <ul className="today-parts">
+                  {items.slice(0, 7).map((it) => (
+                    <li key={it.id} className={it.done ? 'done' : ''}>
+                      <Icon name={it.done ? 'check' : 'play'} size={14} />
+                      <span>
+                        <strong>{KIND_NAMES[it.kind]}:</strong> {it.title}
+                      </span>
+                    </li>
+                  ))}
+                  {items.length > 7 && <li className="small muted">and {items.length - 7} more</li>}
+                </ul>
+              ) : (
+                <p className="small muted">Nothing in this week yet.</p>
+              )}
               <a className="btn primary big block" href={href('/practice')}>
-                <Icon name="play" /> {draft ? `Jump back in · ${doneParts}/4 done · ${Math.round(totalElapsed(draft) / 60)} min` : 'Start today’s practice'}
+                <Icon name="play" /> {minutesToday ? `Today · ${minutesToday} min so far` : 'Open today'}
               </a>
-            )}
-          </section>
+            </section>
+          ) : (
+            <section className="card jump">
+              <span className="eyebrow">No plan running</span>
+              <h2>Practice anything, or start a plan</h2>
+              <p className="small muted">Open a song, a lesson, a concept or the Lab and the time counts. A plan is weeks of things to open; every line of it is yours to change.</p>
+              <div className="row">
+                <a className="btn primary grow" href={href('/plan/start')}>
+                  Start a plan
+                </a>
+                <a className="btn grow" href={href('/practice')}>
+                  Today
+                </a>
+              </div>
+            </section>
+          )}
 
-          {parts.some((p) => p.labLinks?.length) && (
+          {labItems.length > 0 && (
             <section className="card">
               <h2>This week’s drills</h2>
               <div className="chips wrap">
-                {parts.flatMap((p) => p.labLinks ?? []).map((l) => (
-                  <a key={l.labUrl} className="chip" href={href(l.labUrl)}>
-                    {l.label}
+                {labItems.map((l) => (
+                  <a key={l.id} className="chip" href={href(itemHref(l)!)}>
+                    {l.title}
                   </a>
                 ))}
               </div>
@@ -151,18 +135,20 @@ export function Home() {
               </span>
             </div>
             <WeekStrip practiced={(d) => stats.practiced.has(d)} frozen={stats.frozen} today={today} />
-
-      <CoachReview />
           </section>
+
+          <CoachReview />
 
           {songOfDay && (
             <section className="card">
               <span className="eyebrow">Song of the day</span>
-              <h3>{songOfDay.label}</h3>
+              <h3>{songOfDay.title}</h3>
               {songOfDay.sub && <p className="small muted">{songOfDay.sub}</p>}
-              <a className="btn sm" href={songOfDay.url} {...(songOfDay.url.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' })}>
-                <Icon name={songOfDay.url.startsWith('#') ? 'play' : 'external'} size={16} /> {songOfDay.url.startsWith('#/lessons') ? 'Open the lesson' : 'Open in the app'}
-              </a>
+              {itemHref(songOfDay) && (
+                <a className="btn sm" href={href(itemHref(songOfDay)!)}>
+                  <Icon name="play" size={16} /> Open in the app
+                </a>
+              )}
             </section>
           )}
 
@@ -184,16 +170,14 @@ export function Home() {
 
           {listen.length > 0 && (
             <section className="card">
-              <span className="eyebrow">Listen this week{listenGenres ? ` · ${listenGenres}` : ''}</span>
+              <span className="eyebrow">Listen this week</span>
               {listen.map((l) => (
                 <div key={`${l.artist}|${l.album ?? ''}`} className="listen-row">
                   <div className="grow">
                     <strong>{l.artist}</strong>
                     {l.album && <span> — {l.album}</span>}
                     <div className="small muted">
-                      {l.genre}
-                      {l.sub ? ` · ${l.sub}` : ''}
-                      {l.why ? ` · ${l.why}` : ''}
+                      {[l.genre, l.sub, l.why].filter(Boolean).join(' · ')}
                     </div>
                   </div>
                   <a className="btn sm" href={`https://open.spotify.com/search/${encodeURIComponent(`${l.artist} ${l.album ?? ''}`.trim())}`} target="_blank" rel="noreferrer">

@@ -1,6 +1,11 @@
 /** Content types. Everything under /src/content is static, typed data. */
 
-export type PartId = 'triads' | 'arps' | 'concept' | 'application'
+/**
+ * A session part's id. The four fixed ids were the whole story until Dec 15;
+ * now a routine item carries its own parts with unique ids, so this is any
+ * string. PART_IDS stays as the default four, for old data and the old plans.
+ */
+export type PartId = string
 export const PART_IDS: PartId[] = ['triads', 'arps', 'concept', 'application']
 
 export type LessonStatus = 'approved' | 'candidate' | 'rejected'
