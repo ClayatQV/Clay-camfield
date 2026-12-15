@@ -35,6 +35,9 @@ then `practice-coach/DECISIONS.md` (why things are the way they are) and
 - **No rating scales** in the assessment ("too vague"): ask specific things a player knows, can
   play, or would choose.
 - **Keep the plan vision-led**: signature pieces and wants first, needs in service of them.
+- **Every point of a plan is customizable** (Dec 15): the coach's draft is a first pass ("if the AI
+  makes it and it's 70% there you can switch things in and out and make it perfect for you").
+  Nothing in a plan, starter, routine or suggestion is locked; every field is tap-to-edit.
 - **Secrets never go in chat or in files.** The passcode and API key live in Vercel. Test scripts
   read `PASS` from the environment.
 - Clay's notes often arrive as **Plaud voice recordings**; when he says "look at my Plaud" use the

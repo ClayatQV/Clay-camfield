@@ -145,7 +145,9 @@ Full list in `docs/open-questions.md`. The ones most likely to come up next:
 extend, pause, switch), started from five starter plans, a typed goal the coach drafts, or the
 assessment; Today lists the week's items with counted time; the coach suggests one routine a day;
 concept pages with licks and the assistant come after. Sketched with wireframes for Clay (artifact
-"Plan editor sketch"); six decisions listed at the end of the doc. Nothing built.
+"Plan editor sketch"). Clay's rule after seeing it: **every point of a plan is customizable**; the
+coach's draft is a first pass he switches things in and out of. The doc has the list of every point
+and how it is edited; the remaining decisions are at the end. Nothing built.
 
 `docs/plans/adaptive-assessment.md`: replace the fixed assessment script with a skill map, a
 target built from the player's vision, adaptive question choice on a 6-step mastery scale, and
