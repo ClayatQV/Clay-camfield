@@ -119,7 +119,8 @@ A Vercel deploy from a push to `main` takes about a minute.
    you pick (five concept plans or a typed goal), fully editable, a week-long case study or a year;
    concept pages = short theory blurb → scale/arpeggio in the Lab → licks as tab pictures with sound,
    a backing track and a transcription. Needs a tab renderer and a plan model; sketch first. The
-   assistant lands with the plan editor.
+   assistant lands with the plan editor. The sketch is `docs/plans/plan-editor.md`; waiting on
+   Clay's six decisions.
 3. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
    Edit → "Cross-check against published charts" → two to three minutes → review → "Use this chart".
    Check it read pages, kept the recording's bar count, and that the doubts are the right bars. If it
@@ -139,7 +140,13 @@ Full list in `docs/open-questions.md`. The ones most likely to come up next:
 - Whether to get a YouTube Data API key (steadier video and playlist reads).
 - Gig: drag chords onto words, Tidal/Amazon links, private playlists.
 
-## Big item parked, with a written plan
+## Big items parked, with written plans
+`docs/plans/plan-editor.md` (Dec 15): the plan as weeks of items you own (add, remove, reorder,
+extend, pause, switch), started from five starter plans, a typed goal the coach drafts, or the
+assessment; Today lists the week's items with counted time; the coach suggests one routine a day;
+concept pages with licks and the assistant come after. Sketched with wireframes for Clay (artifact
+"Plan editor sketch"); six decisions listed at the end of the doc. Nothing built.
+
 `docs/plans/adaptive-assessment.md`: replace the fixed assessment script with a skill map, a
 target built from the player's vision, adaptive question choice on a 6-step mastery scale, and
 test players with known true levels. Clay agreed to the shape (6 levels, no rating scales, three
