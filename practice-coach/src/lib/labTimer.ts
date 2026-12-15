@@ -5,6 +5,7 @@
  * session log can record "80 bpm" without the player typing it.
  */
 import { useEffect, useRef, type RefObject } from 'react'
+import { touchActive } from './activeTime'
 import { todayKey } from './dates'
 import { addLabTime } from '../store/actions'
 import { LAB_MODES, type LabMode } from '../store/store'
@@ -43,7 +44,10 @@ export function useLabTimer(frameRef: RefObject<HTMLIFrameElement | null>, onBpm
         if (st.current.mode !== d.mode) flush()
         st.current.mode = d.mode as LabMode
       }
-      if (d.type === 'active') st.current.lastActive = Date.now()
+      if (d.type === 'active') {
+        st.current.lastActive = Date.now()
+        touchActive() // the Lab's taps happen inside its frame, so it reports them
+      }
       if (typeof d.bpm === 'number' && d.bpm >= 30 && d.bpm <= 240 && (d.type === 'bpm' || d.metro)) bpmRef.current?.(d.bpm, !!d.metro)
     }
     const tick = () => {

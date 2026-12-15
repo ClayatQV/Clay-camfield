@@ -150,7 +150,7 @@ export function Home() {
                 <Icon name="fire" size={16} /> {stats.current} days
               </span>
             </div>
-            <WeekStrip practiced={(d) => stats.byDay.has(d)} frozen={stats.frozen} today={today} />
+            <WeekStrip practiced={(d) => stats.practiced.has(d)} frozen={stats.frozen} today={today} />
 
       <CoachReview />
           </section>

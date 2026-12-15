@@ -9,17 +9,26 @@ import { Icon } from './Icon'
 
 type NavItem = { to: string; label: string; icon: string; match: (p: string) => boolean }
 
+/**
+ * Six tabs (Dec 15). Practice holds three faces, Today / Library / Plan, plus the
+ * song and learn-by-ear pages; the assessment is reached from Plan and Settings.
+ */
 export const NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: 'home', match: (p) => p === '/' },
-  { to: '/practice', label: 'Practice', icon: 'today', match: (p) => p.startsWith('/practice') },
-  { to: '/plan', label: 'Plan', icon: 'plan', match: (p) => p.startsWith('/plan') },
-  { to: '/lessons', label: 'Lessons', icon: 'lessons', match: (p) => p.startsWith('/lessons') },
+  { to: '/practice', label: 'Practice', icon: 'today', match: (p) => /^\/(practice|lessons|plan|song|ear)(\/|$)/.test(p) },
   { to: '/lab', label: 'Fretboard Lab', icon: 'lab', match: (p) => p.startsWith('/lab') },
   { to: '/gig', label: 'Gig', icon: 'gig', match: (p) => p.startsWith('/gig') },
   { to: '/progress', label: 'Progress', icon: 'progress', match: (p) => p.startsWith('/progress') },
-  { to: '/assessment', label: 'Assessment', icon: 'vision', match: (p) => p.startsWith('/assessment') },
   { to: '/settings', label: 'Settings', icon: 'settings', match: (p) => p.startsWith('/settings') },
 ]
+
+/** The phone's top bar names the face of Practice you're on. */
+export function pageTitle(path: string): string {
+  if (/^\/lessons(\/|$)/.test(path)) return 'Library'
+  if (/^\/plan(\/|$)/.test(path)) return 'Plan'
+  if (/^\/assessment(\/|$)/.test(path)) return 'Assessment'
+  return NAV.find((n) => n.match(path))?.label ?? 'Practice Coach'
+}
 
 const PART_NAMES: Record<string, string> = { triads: 'Chords', arps: 'Arpeggios', concept: 'Concept', application: 'Application' }
 
@@ -66,8 +75,6 @@ export function Shell({ path }: { path: string }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
-  const current = NAV.find((n) => n.match(path))
-
   return (
     <>
       <aside className="sidebar">
@@ -85,7 +92,7 @@ export function Shell({ path }: { path: string }) {
         <button className="btn icon ghost" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
           <Icon name="menu" />
         </button>
-        <span className="topbar-title">{current?.label ?? 'Practice Coach'}</span>
+        <span className="topbar-title">{pageTitle(path)}</span>
         <RunningTimer compact />
       </header>
 

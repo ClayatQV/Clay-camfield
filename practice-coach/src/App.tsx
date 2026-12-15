@@ -28,11 +28,17 @@ import { GigSong } from './screens/gig/GigSong'
 import { GigPerform } from './screens/gig/GigPerform'
 import { GigPrintSet } from './screens/gig/GigPrintSet'
 import { installPageTracking, trackPage } from './lib/events'
+import { installActiveTracking, setEngaged, trackActive } from './lib/activeTime'
+import { settleStaleDraft } from './lib/settle'
+import { useToday } from './lib/hooks'
+import { formatShort } from './lib/dates'
+import { toast } from './components/Toast'
 import { applyUpdate } from './lib/sw'
 
 export function App() {
   const route = useRoute()
-  const { settings } = useData()
+  const { settings, draft } = useData()
+  const today = useToday()
   const [updateReady, setUpdateReady] = useState(false)
 
   useEffect(() => {
@@ -54,8 +60,21 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
     trackPage(route.path)
+    trackActive(route.path)
   }, [route.path])
-  useEffect(() => installPageTracking(), [])
+  useEffect(() => {
+    installPageTracking()
+    installActiveTracking()
+  }, [])
+
+  // A running clock keeps the practice-time counter awake even with no touch.
+  useEffect(() => setEngaged('timer', !!draft?.running), [draft?.running])
+
+  // A session left running on an earlier day is settled quietly: logged when it had real time on it, dropped otherwise.
+  useEffect(() => {
+    const r = settleStaleDraft(today)
+    if (r?.outcome === 'logged') toast(`Logged your session from ${formatShort(r.date)}`)
+  }, [today])
 
   const [first, second] = route.segments
   let screen

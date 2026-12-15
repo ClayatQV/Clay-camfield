@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { update, useData } from '../store/store'
 import { REPERTOIRE } from '../content/repertoire'
 import { AssessmentCard } from '../components/AssessmentCard'
+import { PracticeTabs } from '../components/PracticeTabs'
 import { ModuleGenre } from '../components/ModuleGenre'
 import { CoachReview } from '../components/CoachReview'
 import { RecheckCard } from '../components/RecheckCard'
@@ -36,6 +37,7 @@ function PlanHome({ plan }: { plan: ActivePlan }) {
 
   return (
     <div className="screen">
+      <PracticeTabs current="plan" />
       <div className="screen-head">
         <span className="eyebrow">Plan</span>
         <h1>{plan.source === 'original' ? 'Six months, nine blocks' : plan.title}</h1>

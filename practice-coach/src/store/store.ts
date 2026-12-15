@@ -124,6 +124,8 @@ export type Settings = {
   activityLog: boolean
   theme: Theme
   ladderPasses: number
+  /** Play a two-note chime the moment a part reaches its minutes (default off; Clay found it noisy). */
+  chime: boolean
 }
 
 /** Today's in-progress session, so a reload or a locked phone loses nothing. */
@@ -145,6 +147,14 @@ export type LabMode = 'chords' | 'arpeggios' | 'scales' | 'technique'
 export const LAB_MODES: LabMode[] = ['chords', 'arpeggios', 'scales', 'technique']
 /** Active seconds in Fretboard Lab, per day and mode. */
 export type LabTime = Record<DayKey, Partial<Record<LabMode, number>>>
+
+/**
+ * Practice time the app counted on its own (v0.11): active seconds per learning
+ * page (see lib/activeTime.ts for the keys and the idle rule), plus the
+ * player's correction for the day in minutes.
+ */
+export type DayTime = { auto: Record<string, number>; adjust: number }
+export type TimeLog = Record<DayKey, DayTime>
 
 export type LessonState = { status: LessonStatus; youtubeId?: string; decidedAt?: string }
 
@@ -232,6 +242,7 @@ export type AppData = {
   gig: GigState
   draft: Draft | null
   labTime: LabTime
+  timeLog: TimeLog
   assessment: AssessmentState
   /** null = Clay's original hand-built plan */
   plan: GeneratedPlan | null
@@ -254,6 +265,7 @@ export function defaultData(): AppData {
       activityLog: true,
       theme: 'system',
       ladderPasses: 4,
+      chime: false,
     },
     sessions: [],
     lessonState: {},
@@ -266,6 +278,7 @@ export function defaultData(): AppData {
     gig: { songs: {}, setlists: {}, order: [] },
     draft: null,
     labTime: {},
+    timeLog: {},
     assessment: { draft: null, results: [], dismissedPrompt: false },
     plan: null,
     previousPlan: null,
@@ -364,6 +377,7 @@ export function normalize(raw: unknown): AppData {
     activityLog: s.activityLog !== false,
     theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system',
     ladderPasses: Math.min(20, Math.max(1, Math.round(Number(s.ladderPasses) || 4))),
+    chime: s.chime === true,
   }
   if (Array.isArray(raw.sessions)) {
     d.sessions = raw.sessions.map(normSession).filter((x): x is Session => !!x)
@@ -495,6 +509,20 @@ export function normalize(raw: unknown): AppData {
         if (n > 0) row[m] = n
       }
       if (Object.keys(row).length) d.labTime[day] = row
+    }
+  }
+  if (isObj(raw.timeLog)) {
+    for (const [day, v] of Object.entries(raw.timeLog)) {
+      if (!isValidKey(day) || !isObj(v)) continue
+      const auto: Record<string, number> = {}
+      if (isObj(v.auto)) {
+        for (const [k, n] of Object.entries(v.auto)) {
+          const secs = Math.round(Number(n) || 0)
+          if (k && secs > 0) auto[k] = secs
+        }
+      }
+      const adjust = Math.max(-1440, Math.min(1440, Math.round(Number(v.adjust) || 0)))
+      if (Object.keys(auto).length || adjust !== 0) d.timeLog[day] = { auto, adjust }
     }
   }
   if (isObj(raw.assessment)) {

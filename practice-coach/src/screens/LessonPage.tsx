@@ -94,10 +94,8 @@ function ReviewCard({
   const s = lesson.effectiveStatus
   if (s === 'candidate') {
     return (
-      <section className="card review-card">
-        <div className="row-between">
-          <span className="pill amber">To review</span>
-        </div>
+      <details className="card review-card">
+        <summary>No checked video yet · open to check this one</summary>
         <p className="small">
           Check that the tabs are <strong>on screen with the recording</strong> and the chord changes are shown. Then approve or reject.
         </p>
@@ -140,7 +138,7 @@ function ReviewCard({
             <Icon name="check" size={18} /> Approve
           </button>
         </div>
-      </section>
+      </details>
     )
   }
   if (!lesson.decided) return null

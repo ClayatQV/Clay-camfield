@@ -4,6 +4,7 @@ import { WeekStrip } from '../components/WeekStrip'
 import { addDays, diffDays, formatShort, fromKey, weekStart, weekdayShort, type DayKey } from '../lib/dates'
 import { useStats, useToday } from '../lib/hooks'
 import { href } from '../lib/router'
+import { dayLines } from '../lib/time'
 import { deleteSession } from '../store/actions'
 import { useData, type Session } from '../store/store'
 
@@ -17,10 +18,18 @@ export function Progress() {
   const data = useData()
   const today = useToday()
   const stats = useStats(data, today)
-  const total = data.sessions.reduce((s, x) => s + x.minutes, 0)
+  // Every day with a logged session or counted time, newest first.
+  const days = useMemo(
+    () =>
+      [...new Set<DayKey>([...stats.byDay.keys(), ...(Object.keys(data.timeLog) as DayKey[])])]
+        .filter((d) => d <= today && (stats.byDay.has(d) || stats.minutes(d) > 0))
+        .sort()
+        .reverse(),
+    [stats, data.timeLog, today],
+  )
+  const total = days.reduce((s, d) => s + stats.minutes(d), 0)
   const wk = weekStart(today)
-  const thisWeek = data.sessions.filter((s) => s.date >= wk && s.date <= today).reduce((s, x) => s + x.minutes, 0)
-  const days = [...stats.byDay.keys()].sort().reverse()
+  const thisWeek = days.filter((d) => d >= wk).reduce((s, d) => s + stats.minutes(d), 0)
   const [shown, setShown] = useState(14)
 
   return (
@@ -51,7 +60,7 @@ export function Progress() {
             frozen
           </span>
         </div>
-        <WeekStrip practiced={(d) => stats.byDay.has(d)} frozen={stats.frozen} today={today} />
+        <WeekStrip practiced={(d) => stats.practiced.has(d)} frozen={stats.frozen} today={today} />
       </section>
 
       <FreezeCard
@@ -64,9 +73,9 @@ export function Progress() {
       <section className="card">
         <div className="row-between">
           <h2>Practice days</h2>
-          <span className="small muted">{stats.byDay.size} total</span>
+          <span className="small muted">{stats.practiced.size} total</span>
         </div>
-        <Heatmap byDay={stats.byDay} frozen={stats.frozen} today={today} />
+        <Heatmap days={days} minutes={stats.minutes} frozen={stats.frozen} today={today} />
         <div className="heat-legend small muted">
           <span>Less</span>
           {[0, 1, 2, 3, 4].map((l) => (
@@ -83,7 +92,7 @@ export function Progress() {
         {days.length === 0 ? (
           <div className="card empty">
             <Icon name="progress" size={32} />
-            <p>No sessions yet. Finish today's session and it shows up here.</p>
+            <p>Nothing yet. Time on a lesson, a song, the Lab or an exercise shows up here on its own.</p>
             <a className="btn primary" href={href('/practice')}>
               Start practicing
             </a>
@@ -91,7 +100,7 @@ export function Progress() {
         ) : (
           <>
             {days.slice(0, shown).map((d) => (
-              <DayRow key={d} date={d} sessions={stats.byDay.get(d)!} frozenBefore={stats.frozen.has(addDays(d, -1))} />
+              <DayRow key={d} date={d} sessions={stats.byDay.get(d) ?? []} minutes={stats.minutes(d)} lines={dayLines(data.timeLog, data.sessions, d, data)} frozenBefore={stats.frozen.has(addDays(d, -1))} />
             ))}
             {days.length > shown && (
               <button className="btn block" onClick={() => setShown((n) => n + 30)}>
@@ -156,10 +165,10 @@ function level(min: number): number {
   return 4
 }
 
-function Heatmap({ byDay, frozen, today }: { byDay: Map<DayKey, Session[]>; frozen: Set<DayKey>; today: DayKey }) {
+function Heatmap({ days, minutes, frozen, today }: { days: DayKey[]; minutes: (d: DayKey) => number; frozen: Set<DayKey>; today: DayKey }) {
   const scroller = useRef<HTMLDivElement>(null)
   const weeks = useMemo(() => {
-    const first = [...byDay.keys()].sort()[0]
+    const first = [...days].sort()[0]
     const end = weekStart(today)
     // At least 26 weeks, more if history goes back further.
     let start = addDays(end, -25 * 7)
@@ -167,7 +176,7 @@ function Heatmap({ byDay, frozen, today }: { byDay: Map<DayKey, Session[]>; froz
     const cols: DayKey[][] = []
     for (let w = start; w <= end; w = addDays(w, 7)) cols.push(Array.from({ length: 7 }, (_, i) => addDays(w, i)))
     return cols
-  }, [byDay, today])
+  }, [days, today])
 
   useEffect(() => {
     const el = scroller.current
@@ -196,7 +205,7 @@ function Heatmap({ byDay, frozen, today }: { byDay: Map<DayKey, Session[]>; froz
                 <span className="heat-month small muted">{showMonth ? MONTHS[m] : ''}</span>
                 {col.map((d) => {
                   const future = diffDays(today, d) > 0
-                  const min = (byDay.get(d) ?? []).reduce((s, x) => s + x.minutes, 0)
+                  const min = minutes(d)
                   const cls = future ? 'future' : frozen.has(d) ? 'frozen' : `l${level(min)}`
                   const label = `${formatShort(d)}: ${future ? '' : frozen.has(d) ? 'streak freeze' : min ? `${min} min` : 'no practice'}`
                   return <i key={d} role="gridcell" className={`hc ${cls}${d === today ? ' today' : ''}`} title={label} aria-label={label} />
@@ -210,15 +219,15 @@ function Heatmap({ byDay, frozen, today }: { byDay: Map<DayKey, Session[]>; froz
   )
 }
 
-function DayRow({ date, sessions, frozenBefore }: { date: DayKey; sessions: Session[]; frozenBefore: boolean }) {
+function DayRow({ date, sessions, minutes, lines, frozenBefore }: { date: DayKey; sessions: Session[]; minutes: number; lines: { key: string; label: string; minutes: number }[]; frozenBefore: boolean }) {
   const [confirm, setConfirm] = useState<string | null>(null)
-  const minutes = sessions.reduce((s, x) => s + x.minutes, 0)
   return (
     <article className="card history">
       <div className="row-between">
         <strong>{formatShort(date)}</strong>
         <span className="pill">{minutes} min</span>
       </div>
+      {lines.length > 0 && <div className="small muted">{lines.map((l) => `${l.label} ${l.minutes}`).join(' · ')}</div>}
       {sessions.map((s) => (
         <div key={s.id} className="stack-sm history-item">
           <div className="small muted">

@@ -19,6 +19,9 @@ describe('video search', () => {
     expect(parseResultsPage('<html>no data</html>')).toEqual([])
   })
   it('ranks transcriptions with tabs above lessons and originals', () => {
+    const talk = scoreHit({ id: '0', title: 'Larry Carlton on the Kid Charlemagne solo | Interview', channel: 'Rick Beato', length: '12:01' })
+    expect(talk.score).toBeLessThan(0)
+    expect(talk.hint).toBe('An interview or talk, not a transcription')
     const tab = scoreHit({ id: '1', title: 'Steely Dan - Kid Charlemagne Solo with TAB', channel: 'Rens Warnar Music', length: '0:57' })
     const trans = scoreHit({ id: '2', title: 'Satin Doll by JOE PASS - Transcription (w/Tabs)', channel: 'DW Scores', length: '3:10' })
     const lesson = scoreHit({ id: '3', title: 'Kid Charlemagne guitar solo lesson', channel: 'X', length: '28:50' })

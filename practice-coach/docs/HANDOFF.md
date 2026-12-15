@@ -1,8 +1,9 @@
 # Handoff: where Practice Coach stands
 
 Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after the listener
-shipped and 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, so a fresh session
-can pick up without the old conversation. Facts here were true at that date; the git log is the
+shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, and 2026-12-15 after
+the quiet-down pass (chime, one Practice tab, counted time), so a fresh session can pick up without
+the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -17,8 +18,15 @@ flags doubtful bars on the sheet), the YouTube bar off the tabs with the app's o
 in-app "Big" mode, no nested scroll boxes anywhere, and the gig sheet's leftovers (drag-reorder,
 chords per lyric line, setlist timing, print the whole set, fan-channel title fix). Clay's brief, in
 force: charts must be very accurate, built from the recording and cross-checked; then the chart UI
-needs a pass with his feedback. Tests: 17 files, 100 tests, all passing. `tsc -b` clean.
-**The live cross-check has not been run yet** (no API key here): that is the first thing to try.
+needs a pass with his feedback. Dec 15, from his product-planning recording and his answers: **the
+chime only at a live crossing and off by default, no "Unfinished session" card (old drafts settle
+themselves), one Practice tab with Today / Library / Plan faces and a six-item nav, the Library
+without status filters, and practice time that counts itself on learning pages with a five-minute
+idle cutoff** (the day's total on the Practice page, editable; it feeds the streak, Progress and the
+coach). The bigger direction he set (plans you pick or type and edit freely, concept pages with
+licks, the Library's taste-based shelf, an assistant) is written up in DECISIONS and open-questions
+and waits on a design he agrees to. Tests: 18 files, 114 tests, all passing. `tsc -b` clean.
+**The live cross-check has still not been run** (no API key here).
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -38,13 +46,18 @@ needs a pass with his feedback. Tests: 17 files, 100 tests, all passing. `tsc -b
   `playlist.ts` (Spotify embed / Apple JSON-LD / YouTube page+RSS / Deezer), `lyrics.ts`
   (LRCLIB lyrics, Deezer song search). Tests beside them (`*.test.ts`), fixtures in `__fixtures__/`.
 - `src/store/store.ts` — one localStorage key `practice-coach`, `normalize()` on load. Slices:
-  settings, sessions, plan (+modules), lessons, ai (passcode, interview, result), songs, ear,
-  coach (memory, reviews, tempoTargets, rechecks), events (activity log), gig (songs, setlists).
+  settings (incl. `chime`), sessions, plan (+modules), lessons, ai (passcode, interview, result),
+  songs, ear, coach (memory, reviews, tempoTargets, rechecks), events (activity log), gig (songs,
+  setlists), timeLog (counted practice seconds per day and page, plus the player's correction).
 - `src/assessment/` — the current fixed-script assessment engine (`engine.ts`, `skills.ts`,
   `genres.ts`, `scoring.ts`, `personas.ts`). The AI interviewer (`src/ai/`) sits on top of it.
 - `src/ai/` — `client.ts` (every API call, one retry), `actions.ts`, `review.ts` (weekly coach:
   `buildReviewRequest`, `runReview`, `acceptProposal`, `vetoProposal`).
-- `src/lib/` — `router.ts`, `sw.ts`, `events.ts` (activity log + `summarizeEvents`),
+- `src/lib/` — `router.ts`, `sw.ts`, `events.ts` (activity log + `summarizeEvents`), `time.ts`
+  (which pages count as practice, the five-minute idle accounting, a day's minutes, labels; pure,
+  tested), `activeTime.ts` (the listener: touches, visibility, `setEngaged` for video/clock/Lab),
+  `settle.ts` (an old running draft logs or drops itself), `useChime.ts` (chime only on a crossing),
+  `hooks.ts` (`useStats`: practiced days = sessions or 10+ counted minutes, minutes per day),
   `nashville.ts` (Nashville-number chart notation: tokens, bars, transposition, lyric chords,
   `spreadBars` for chords over lyric lines), `labTimer.ts` (`useLabTimer`, `useLabHeight`: the Lab
   posts its height and the embed takes it), `streaks.ts`, `lab.ts`.
@@ -60,7 +73,8 @@ needs a pass with his feedback. Tests: 17 files, 100 tests, all passing. `tsc -b
 - `src/screens/` — `Home`, `Today` + `practice/` (exercise pages), `Plan`, `Progress`,
   `Assessment`/`AssessmentResults`, `Lessons`, `Settings`, `gig/` (`Gig`, `GigSetlist` with
   drag-reorder and timing, `GigSong` with the cross-check review, `GigPerform`, `GigPrintSet`).
-- `src/components/` — `ChordSheet` (the chart; `BarsRow` flags doubtful bars), `LyricSheet`,
+- `src/components/` — `Shell` (six-tab nav, `pageTitle`), `PracticeTabs` (Today / Library / Plan),
+  `ChordSheet` (the chart; `BarsRow` flags doubtful bars), `LyricSheet`,
   `CrossCheckNotes` (summary, sources, doubts), `VideoFinder`, `VideoWorkbench` (player, marks,
   loop, Big mode), `VideoTransport` (the app's own scrub bar, play, ±5 s, speed; `useBigMode`),
   `PlaylistImport`, `VampPlayer`, `CoachReview`, `RecheckCard`, `InlineLab`.
@@ -69,10 +83,12 @@ needs a pass with his feedback. Tests: 17 files, 100 tests, all passing. `tsc -b
 - `src/content/gigSeed.ts` — the "2 Shades of Soul" example set (33 titles, artists, keys, cuts; no charts, no lyrics).
 
 ## What each tab does today
-- **Home / Today / Practice:** plan-driven sessions of any length, one exercise page per part
-  (timer, tempo, Lab embed, vamp player, in-app song video), finish card logs minutes per part.
-- **Plan:** modules with a genre emphasis, listening, a song per module with "New song" reroll
-  and in-app video pick; migration for older plans.
+- **Home:** greeting, the block, streak, song of the day, listening.
+- **Practice** (one tab, three faces): **Today** shows the day's counted time (editable), the
+  plan-driven session of any length with one exercise page per part (timer, tempo, Lab embed, vamp
+  player, in-app song video) and the finish card; **Library** lists lessons with a checked video
+  plus the songs waiting on one; **Plan** shows the blocks/modules with a genre emphasis, listening,
+  a song per module with "New song" reroll and in-app video pick, and the assessment card.
 - **Coach:** weekly review from the activity log and session log; proposals (tempo, extend,
   advance, swap warm-up, emphasis, session length, note) with accept/veto; end-of-module
   rechecks (2 questions with proof).
@@ -97,17 +113,26 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-1. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
+1. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
+   apply it screen by screen when it arrives; only the Lessons header was changed so far.
+2. **Agree the plan and concept-page design before building** (see open-questions, Dec 15): plans
+   you pick (five concept plans or a typed goal), fully editable, a week-long case study or a year;
+   concept pages = short theory blurb → scale/arpeggio in the Lab → licks as tab pictures with sound,
+   a backing track and a transcription. Needs a tab renderer and a plan model; sketch first. The
+   assistant lands with the plan editor.
+3. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
    Edit → "Cross-check against published charts" → two to three minutes → review → "Use this chart".
    Check it read pages, kept the recording's bar count, and that the doubts are the right bars. If it
    says the web tools were unavailable, web search needs enabling on the Anthropic account. Tune the
    prompt (`crosscheckSystem`) from what the first few real songs show.
-2. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
-3. A live try of tab-audio capture and of Big mode / setlist drag on Clay's own devices (headless
-   can't open the share dialog or a finger).
+4. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
+5. A live try of tab-audio capture, Big mode, setlist drag and the counted time on Clay's own
+   devices (headless can't open the share dialog, a finger, or a phone lock).
 
 ## Open with Clay (ask, do not guess)
 Full list in `docs/open-questions.md`. The ones most likely to come up next:
+- Ten counted minutes as the bar for a practice day (the streak); the five starting plans; whether
+  licks come from the coach (played back by the app) or from transcription videos.
 - What "clean up the feature case on the gig sheet" meant beyond the leftovers now built.
 - Whether the cross-check should run by itself after a listen, and whether "Draft charts for N
   songs" should cross-check too (a dollar-ish and a couple of minutes a song).
@@ -128,6 +153,10 @@ blocks in fixed order). Not started; the AI interviewer covers the gap for now.
   hash route is not a reload: after editing localStorage in a smoke, call `p.reload()`.
 - `normalize()` in the store drops any song field it does not know: when a new field is added to
   `GigSong`, add it there too (the listener's `heard` was silently lost on reload until Dec 14).
+- A new learning page only counts as practice once its path is in `practiceKey` (`lib/time.ts`);
+  a new long-running thing (a player, a metronome) keeps the counter awake with `setEngaged`.
+- Smokes that seed a draft or sessions should guard the seed (`if (!d.sessions?.length)`), because
+  the init script runs on every load and the app settles old drafts on boot.
 - Node's `fetch` ignores the sandbox proxy; the live scripts shell out to `curl`.
 - When Vercel "silently" stops serving a new route, count the functions: the Hobby limit is 12.
 - Clay's handwritten "Charts v3" PDF was a reference for his workflow, not for the look, and on Dec 3

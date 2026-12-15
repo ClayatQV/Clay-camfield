@@ -26,3 +26,15 @@ describe('normalize keeps the listener and cross-check records', () => {
     expect(d.gig.songs.s1.crosscheck).toBeNull()
   })
 })
+
+describe('normalize keeps the chime setting and the counted-time log', () => {
+  it('reads the chime switch, off unless true', () => {
+    expect(normalize({ settings: { chime: true } }).settings.chime).toBe(true)
+    expect(normalize({ settings: {} }).settings.chime).toBe(false)
+    expect(normalize({ settings: { chime: 'yes' } }).settings.chime).toBe(false)
+  })
+  it('keeps whole seconds per key and a bounded correction, drops bad days', () => {
+    const d = normalize({ timeLog: { '2026-12-15': { auto: { lab: 61.4, 'lesson:x': 0, bad: -3 }, adjust: '5' }, nope: { auto: { lab: 9 } }, '2026-12-14': { auto: {}, adjust: 0 } } })
+    expect(d.timeLog).toEqual({ '2026-12-15': { auto: { lab: 61 }, adjust: 5 } })
+  })
+})

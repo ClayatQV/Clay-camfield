@@ -69,6 +69,9 @@ export function scoreHit(h: Omit<VideoHit, 'score' | 'hint'>): { score: number; 
   if (/\bsolo\b/.test(t)) score += 1
   if (/\b(lesson|tutorial|how to|breakdown|explained)\b/.test(t)) score -= tabs ? 0 : 2
   if (/\b(backing track|karaoke|reaction|cover|live stream|playthrough|jam track|instrumental version|lyrics)\b/.test(t)) score -= 3
+  // Talk about the music is not the music (Dec 15: an interview had landed in a lesson slot).
+  const talk = /\b(interview|podcast|documentary|q&a|conversation with|talks about|in conversation|masterclass q)\b/.test(t)
+  if (talk) score -= 4
   if (/\b(official (video|audio|music video)|remaster)\b/.test(t)) score -= 2
   const mins = lengthMinutes(h.length)
   if (mins !== null && mins > 25) score -= 1
@@ -76,6 +79,7 @@ export function scoreHit(h: Omit<VideoHit, 'score' | 'hint'>): { score: number; 
   if (tabs && trans) hint = 'Transcription with tabs in the title'
   else if (tabs) hint = 'Tabs in the title'
   else if (trans || notation) hint = 'Transcription or notation in the title'
+  else if (talk) hint = 'An interview or talk, not a transcription'
   else if (/\b(lesson|tutorial|how to)\b/.test(t)) hint = 'A lesson, not a transcription'
   else if (/\b(official|audio|remaster)\b/.test(t)) hint = 'Probably the original recording'
   return { score, hint }

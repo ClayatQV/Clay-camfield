@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AppData, Session } from '../store/store'
 import { todayKey, type DayKey } from './dates'
 import { computeStreaks } from './streaks'
+import { dayMinutes, practicedDays } from './time'
 
 /** Re-renders every `ms` while `active`. Returns Date.now(). */
 export function useNow(active: boolean, ms = 1000): number {
@@ -40,9 +41,12 @@ export function sessionsByDay(sessions: Session[]): Map<DayKey, Session[]> {
   return m
 }
 
+/** Sessions by day, the days that count as practiced (a session or 10+ counted minutes), minutes per day, streaks. */
 export function useStats(data: AppData, today: DayKey) {
   return useMemo(() => {
     const byDay = sessionsByDay(data.sessions)
-    return { byDay, ...computeStreaks(byDay.keys(), today) }
-  }, [data.sessions, today])
+    const practiced = practicedDays(data.timeLog, data.sessions)
+    const minutes = (d: DayKey) => dayMinutes(data.timeLog, data.sessions, d)
+    return { byDay, practiced, minutes, ...computeStreaks(practiced, today) }
+  }, [data.sessions, data.timeLog, today])
 }

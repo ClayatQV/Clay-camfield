@@ -2928,3 +2928,40 @@ body.no-scroll {
     background: none;
   }
 }
+
+/* ---------------- Dec 15: one Practice tab, counted time ---------------- */
+/* The faces of Practice are links styled like the segmented control. */
+.seg a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.seg a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.time-card .time-total {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.review-card summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.lesson-waiting-list h2 {
+  font-size: 1rem;
+}
+.lesson-waiting {
+  display: grid;
+  gap: 2px;
+  text-decoration: none;
+  color: inherit;
+}

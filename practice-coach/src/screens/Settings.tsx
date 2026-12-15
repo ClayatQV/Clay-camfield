@@ -7,6 +7,7 @@ import { verifyPasscode } from '../ai/client'
 import { useAiStatus } from '../ai/hooks'
 import { formatLong, isValidKey, todayKey } from '../lib/dates'
 import { planPosition, startDateFor } from '../lib/plan'
+import { href } from '../lib/router'
 import {
   buildBackup,
   exportFileName,
@@ -177,6 +178,18 @@ export function Settings() {
           </div>
         </div>
         <div className="field">
+          <span className="label">Chime when a part reaches its minutes</span>
+          <div className="seg full" role="group" aria-label="Chime">
+            <button aria-pressed={!s.chime} onClick={() => updateSettings({ chime: false })}>
+              Off
+            </button>
+            <button aria-pressed={s.chime} onClick={() => updateSettings({ chime: true })}>
+              On
+            </button>
+          </div>
+          <p className="small muted">Sounds only at the moment the clock crosses the target while you're on the page. Nothing plays when you open a tab.</p>
+        </div>
+        <div className="field">
           <label htmlFor="ladder">Speed ladder: passes per speed</label>
           <input
             id="ladder"
@@ -222,6 +235,14 @@ export function Settings() {
         <button className="btn" onClick={() => testClick()}>
           Test click
         </button>
+      </section>
+
+      <section className="card">
+        <h2>Assessment</h2>
+        <p className="small muted">The questions your plan was built from. Retake it any time; the Plan face of Practice also links here.</p>
+        <a className="btn" href={href('/assessment')}>
+          Open the assessment
+        </a>
       </section>
 
       <AiCoachSettings />

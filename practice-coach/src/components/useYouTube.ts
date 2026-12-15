@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadYouTubeApi } from '../lib/youtube'
 import { logEvent } from '../lib/events'
+import { setEngaged } from '../lib/activeTime'
 
 export type YtStatus = 'loading' | 'ready' | 'error'
 
@@ -18,6 +19,12 @@ export function useYouTube(videoId: string) {
   const [ended, setEnded] = useState(0)
   const [duration, setDuration] = useState(0)
   const videoRef = useRef(videoId)
+
+  // A playing video keeps the practice-time counter awake (lib/activeTime.ts).
+  useEffect(() => {
+    setEngaged('video', playing)
+    return () => setEngaged('video', false)
+  }, [playing])
 
   useEffect(() => {
     let cancelled = false

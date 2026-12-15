@@ -4,7 +4,8 @@ import { PART_IDS } from '../../content/types'
 import { Icon } from '../../components/Icon'
 import { SongViewer } from '../../components/SongViewer'
 import { formatClock } from '../../lib/dates'
-import { chime, keepAwake, primeAudio } from '../../lib/feedback'
+import { keepAwake, primeAudio } from '../../lib/feedback'
+import { useTargetChime } from '../../lib/useChime'
 import { labFileUrl } from '../../lib/lab'
 import { useLabHeight, useLabTimer } from '../../lib/labTimer'
 import { href, navigate } from '../../lib/router'
@@ -46,15 +47,10 @@ export function ExercisePage({ partId, query }: { partId: string; query: URLSear
     return () => keepAwake(false)
   }, [running])
 
-  const chimed = useRef(false)
   const seconds = part ? elapsedOf(active, part.id, now) : 0
   const target = part ? part.minutes[lengthMode] * 60 : 0
-  useEffect(() => {
-    if (part && running === part.id && seconds >= target && !chimed.current) {
-      chimed.current = true
-      chime()
-    }
-  }, [seconds, target, running, part])
+  // Only at the moment the clock crosses the target, only if the chime is on in Settings.
+  useTargetChime(seconds, target, !!part && running === part.id, data.settings.chime)
 
   if (!part) {
     return (

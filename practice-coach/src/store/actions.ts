@@ -131,3 +131,22 @@ export function addLabTime(date: DayKey, mode: LabMode, seconds: number) {
     return { ...x, labTime: { ...x.labTime, [date]: day } }
   })
 }
+
+/** Add seconds the app counted on a learning page (see lib/activeTime.ts). */
+export function addAutoTime(date: DayKey, key: string, seconds: number) {
+  if (seconds < 1) return
+  update((x) => {
+    const row = x.timeLog[date] ?? { auto: {}, adjust: 0 }
+    return { ...x, timeLog: { ...x.timeLog, [date]: { ...row, auto: { ...row.auto, [key]: Math.round((row.auto[key] ?? 0) + seconds) } } } }
+  })
+}
+
+/** The player's correction for a day, in minutes (positive or negative). */
+export function setTimeAdjust(date: DayKey, minutes: number) {
+  const adjust = Math.max(-1440, Math.min(1440, Math.round(minutes)))
+  update((x) => {
+    const row = x.timeLog[date] ?? { auto: {}, adjust: 0 }
+    return { ...x, timeLog: { ...x.timeLog, [date]: { ...row, adjust } } }
+  })
+  logEvent('time-adjust', { date, minutes: adjust })
+}

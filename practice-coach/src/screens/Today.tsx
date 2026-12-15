@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { PartId, SessionPart } from '../content/types'
 import { PART_IDS } from '../content/types'
 import { AssessmentCard } from '../components/AssessmentCard'
 import { Icon } from '../components/Icon'
+import { PracticeTabs } from '../components/PracticeTabs'
 import { ShareCard } from '../components/ShareCard'
 import { WeekStrip } from '../components/WeekStrip'
-import { formatClock, formatLong, formatShort } from '../lib/dates'
-import { chime } from '../lib/feedback'
+import { formatClock, formatLong, formatShort, type DayKey } from '../lib/dates'
+import { dayLines, dayMinutes } from '../lib/time'
+import { useTargetChime } from '../lib/useChime'
 import { href, navigate } from '../lib/router'
 import { lastDetail } from '../lib/sessionScale'
-import { discardDraft, draftHasContent, elapsedOf, finishSession, pauseAll, setNote, toggleDone, totalElapsed } from '../store/actions'
-import { updateSettings, type Draft, type LengthMode } from '../store/store'
+import { draftHasContent, elapsedOf, finishSession, pauseAll, setNote, setTimeAdjust, toggleDone, totalElapsed } from '../store/actions'
+import { updateSettings, type AppData, type Draft, type LengthMode } from '../store/store'
 import { usePractice } from './practice/usePractice'
 
 /** Today's routine: the four parts as a list. Each opens its own exercise page. */
 export function Today({ query }: { query: URLSearchParams }) {
-  const { data, today, plan, pos, block, parts, lengthMode, stale, live, active, running, now, stats, doneCount, targetTotal } = usePractice()
+  const { data, today, plan, pos, block, parts, lengthMode, live, active, running, now, stats, doneCount, targetTotal } = usePractice()
   const detailed = block.detailed
   const [finishing, setFinishing] = useState(query.get('finish') === '1')
   const [editingLength, setEditingLength] = useState(false)
@@ -26,18 +28,9 @@ export function Today({ query }: { query: URLSearchParams }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Chime once when the running part crosses its target (also while on this page).
-  const chimed = useRef<Set<string>>(new Set())
-  useEffect(() => {
-    if (!running || !active) return
-    const part = parts.find((p) => p.id === running)
-    if (!part) return
-    const key = `${active.date}:${running}:${lengthMode}`
-    if (elapsedOf(active, running, now) >= part.minutes[lengthMode] * 60 && !chimed.current.has(key)) {
-      chimed.current.add(key)
-      chime()
-    }
-  }, [now, running, active, parts, lengthMode])
+  // Chime only at the moment the running part crosses its target while you're here (a setting, off by default).
+  const runningPart = running ? parts.find((p) => p.id === running) : undefined
+  useTargetChime(runningPart ? elapsedOf(active, runningPart.id, now) : 0, runningPart ? runningPart.minutes[lengthMode] * 60 : 0, !!runningPart, data.settings.chime)
 
   const total = totalElapsed(active, now)
   const guided = data.settings.guided
@@ -46,6 +39,7 @@ export function Today({ query }: { query: URLSearchParams }) {
 
   return (
     <div className="screen">
+      <PracticeTabs current="today" />
       <header className="row-between" style={{ alignItems: 'flex-start' }}>
         <div className="screen-head">
           <span className="eyebrow">{formatLong(today)}</span>
@@ -62,7 +56,9 @@ export function Today({ query }: { query: URLSearchParams }) {
         </a>
       </header>
 
-      <WeekStrip practiced={(d) => stats.byDay.has(d)} frozen={stats.frozen} today={today} />
+      <WeekStrip practiced={(d) => stats.practiced.has(d)} frozen={stats.frozen} today={today} />
+
+      <TimeCard today={today} data={data} />
 
       <AssessmentCard dismissible />
 
@@ -87,27 +83,10 @@ export function Today({ query }: { query: URLSearchParams }) {
 
       {todaysSessions.length > 0 && !live && <ShareCard sessions={todaysSessions} streak={stats.current} today={today} />}
 
-      {stale && (
-        <div className="card" style={{ borderColor: 'var(--amber)' }}>
-          <strong>Unfinished session from {formatShort(stale.date)}</strong>
-          <p className="small muted">
-            {Math.round(totalElapsed(stale, now) / 60)} min on the clock, {PART_IDS.filter((p) => stale.done[p]).length} of 4 parts checked.
-          </p>
-          <div className="row">
-            <button className="btn grow" onClick={() => discardDraft()}>
-              Discard
-            </button>
-            <button className="btn primary grow" onClick={() => setFinishing(true)}>
-              Log it for {formatShort(stale.date).split(',')[0]}
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="row-between practice-bar">
         <div className="row" style={{ alignItems: 'center', gap: 8 }}>
           <strong>Session · {targetTotal} min</strong>
-          <button className="btn sm" onClick={() => setEditingLength((e) => !e)} disabled={!!stale} aria-expanded={editingLength}>
+          <button className="btn sm" onClick={() => setEditingLength((e) => !e)} aria-expanded={editingLength}>
             Edit
           </button>
         </div>
@@ -124,7 +103,7 @@ export function Today({ query }: { query: URLSearchParams }) {
       )}
 
       {guided ? (
-        <div className="stack guided" style={stale ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+        <div className="stack guided">
           <ol className="stepper" aria-label="Session parts">
             {parts.map((p, k) => (
               <li key={p.id}>
@@ -139,14 +118,14 @@ export function Today({ query }: { query: URLSearchParams }) {
           <PartCard index={step + 1} part={parts[step]} lengthMode={lengthMode} draft={active} now={now} sessions={data.sessions} onToggleDone={() => toggleDone(today, parts[step].id)} />
         </div>
       ) : (
-        <div className="stack parts-grid" style={stale ? { opacity: 0.5, pointerEvents: 'none' } : undefined} aria-disabled={!!stale}>
+        <div className="stack parts-grid">
           {parts.map((p, i) => (
             <PartCard key={p.id} index={i + 1} part={p} lengthMode={lengthMode} draft={active} now={now} sessions={data.sessions} onToggleDone={() => toggleDone(today, p.id)} />
           ))}
         </div>
       )}
 
-      {!finishing && !stale && (
+      {!finishing && (
         <button
           className="btn primary big block"
           onClick={() => {
@@ -158,7 +137,7 @@ export function Today({ query }: { query: URLSearchParams }) {
           <Icon name="check" /> Finish session{doneCount ? ` · ${doneCount}/4` : ''}
         </button>
       )}
-      {!finishing && !stale && !draftHasContent(live) && todaysSessions.length === 0 && (
+      {!finishing && !draftHasContent(live) && todaysSessions.length === 0 && (
         <p className="small muted" style={{ textAlign: 'center', marginTop: -6 }}>
           Start an exercise to begin.
         </p>
@@ -195,6 +174,74 @@ export function Today({ query }: { query: URLSearchParams }) {
 
       {todaysSessions.length > 0 && live && <ShareCard sessions={todaysSessions} streak={stats.current} today={today} compact />}
     </div>
+  )
+}
+
+/**
+ * What the app counted today (lib/time.ts): time on a lesson, a song, the Lab or
+ * an exercise, idle after five quiet minutes. The player can set the day's total.
+ */
+function TimeCard({ today, data }: { today: DayKey; data: AppData }) {
+  const total = dayMinutes(data.timeLog, data.sessions, today)
+  const lines = dayLines(data.timeLog, data.sessions, today, data)
+  const adjust = data.timeLog[today]?.adjust ?? 0
+  const started = Object.values(data.timeLog[today]?.auto ?? {}).some((s) => s > 0)
+  const [editing, setEditing] = useState(false)
+  const [val, setVal] = useState('')
+  return (
+    <section className="card time-card" aria-label="Today's practice time">
+      <div className="row-between">
+        <div className="stack-sm" style={{ gap: 2 }}>
+          <span className="eyebrow">Today's practice</span>
+          <strong className="time-total mono">{total === 0 && started ? 'Under a minute' : `${total} min`}</strong>
+        </div>
+        <button
+          className="btn sm"
+          onClick={() => {
+            setVal(String(total))
+            setEditing((e) => !e)
+          }}
+          aria-expanded={editing}
+        >
+          Adjust
+        </button>
+      </div>
+      {lines.length > 0 ? (
+        <p className="small muted time-lines">{lines.map((l) => `${l.label} ${l.minutes}`).join(' · ')}</p>
+      ) : (
+        <p className="small muted">Counts itself while you're on a lesson, a song, the Lab or an exercise. After five quiet minutes it waits until you touch the page again.</p>
+      )}
+      {editing && (
+        <form
+          className="row"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const n = Math.round(Number(val))
+            if (n >= 0 && n <= 1440) {
+              setTimeAdjust(today, n - (total - adjust))
+              setEditing(false)
+            }
+          }}
+        >
+          <input className="input mono" style={{ width: 110, textAlign: 'center' }} type="number" inputMode="numeric" min={0} max={1440} value={val} onChange={(e) => setVal(e.target.value)} aria-label="Minutes today" />
+          <button className="btn primary" type="submit">
+            Set
+          </button>
+          {adjust !== 0 && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setTimeAdjust(today, 0)
+                setEditing(false)
+              }}
+            >
+              Undo correction
+            </button>
+          )}
+        </form>
+      )}
+    </section>
   )
 }
 
