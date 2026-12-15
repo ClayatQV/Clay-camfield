@@ -43,6 +43,9 @@ then `practice-coach/DECISIONS.md` (why things are the way they are) and
   repertoire, players as proposed). A fixed menu of starter plans is not the design.
 - **A right turn on a dime** (Dec 15): from anywhere he can switch to practising anything else with
   no friction; it counts, nothing is ever "incomplete", and the plan follows him, not the reverse.
+- **The unit of a plan is a "module"** (Dec 15: "just say module"), not a week: no dates, done when he
+  says, about a week long, with a progress bar across modules. Only the words the player reads changed;
+  the code's field is still `weeks`.
 - **Secrets never go in chat or in files.** The passcode and API key live in Vercel. Test scripts
   read `PASS` from the environment.
 - Clay's notes often arrive as **Plaud voice recordings**; when he says "look at my Plaud" use the

@@ -89,3 +89,37 @@ titles.
 6. The second-engine idea (OpenAI for research): the recommendation is a research-and-check pass
    with web sources on the same key. Fine, or do you want a second vendor for an independent
    opinion anyway?
+
+## Clay's answers (Dec 15, evening: the picker in the handoff chat, then the "app testing" recording)
+
+1. **Reading order on a concept page.** Picker: short lecture first. On the recording he spelled the
+   whole page out, with diminished as the example:
+   1. An introduction you can skip: what it is, how it is built. "Any visuals are better. The less
+      text and the more visuals of explaining, the better." Most people will skip it; keep it short.
+   2. The theory that matters: stacked minor thirds, symmetrical so it moves in minor thirds, what it
+      resolves to, the 7♭9 relationship.
+   3. The exercise of learning it: the scale or the arpeggio, shapes under the fingers (the Lab).
+   4. A page of **licks**: "maybe ten different uses of how a diminished lick can function", as the
+      app's own generated tabs with a listen (a YouTube clip is fine when one exists; it is not
+      required). Not a transcript of a video.
+   5. Then a song or a transcription: the case studies.
+   So: intro → theory → shapes → licks → songs. The phase-2 page gets a licks section the sketch did
+   not have, and the tab renderer (phase 3 in the plan-editor doc) moves up because licks need it.
+2. **Case studies per concept: several, he picks.** A case study is song, artist, the bar where the
+   idea happens, and what the player does there.
+3. **Genres that lead: his assessment genres, "for sure."**
+4. **The unit of a plan is a "module"** ("just say module… I like module"). Modules have no dates; a
+   progress bar shows how far through them he is; a module usually takes about a week. Built the
+   same evening: every word the player reads says module, the Plan face has the bar, the code's
+   field is still `weeks`.
+5. **How much the assessment shapes a plan:** not on this recording. He said a Plaud on it is coming.
+6. **Research engine:** not on this recording either; same.
+
+Two more things from the recording that belong here:
+- **"What are you using to reason when making decisions about what content comes up?"** Answered in
+  the chat: today the coach writes in one pass from the assessment with no lookup and no check;
+  phase 2 gives it research with sources, a check pass, and a stored page to read from. One rule
+  went into the draft prompt the same night: item titles name the specific thing (the key, the
+  chord, the shape).
+- **Teaching references he rates:** Open Studio (Peter Martin and Adam Maness) for how they break a
+  thing down and teach it; the Bible app's reading plans for how following a plan should feel.

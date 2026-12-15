@@ -235,3 +235,36 @@ From Clay's three Dec 15 rules ("every point of the plans customizable", "any co
 - **No in-render redirects.** The Plan face renders the Start screen itself when no plan runs, and the draft screen renders a card when there is no draft, because a `navigate()` during render raced the hash change after "Start this plan" and landed on the wrong screen.
 - **Verified** with 19 test files / 123 tests (the concept seeds and starts against the vocabulary, refs and pages, counted time per item, routine scaling, the migration of Clay's plan, one active plan, the right turn logging a session, draft → plan), `tsc -b`, the build, and a Playwright smoke (`scripts/smoke/plans-smoke.cjs`): first load migrates, Start a plan, a suggested start to a draft, the week editor (rename, add from the sheet, tap-to-edit the week title), start, the Plan face, Today with the anything box and the week, a routine part running in the Lab, a concept page adding itself, a typed goal drafting through a stubbed route, Home, Settings, Progress, a phone width with no overflow. The live `plan-draft` route has not been called with a real key from here.
 
+## Dec 15 (late): the first live draft, "module", and reading the coach's answer ourselves
+
+**The first live plan draft failed, twice.** Clay typed a goal, pressed Draft it, waited 30–60 s and
+got "Unexpected AI error (AnthropicError: failed to parse structured output: SyntaxError:
+Unterminated string in JSON at position 1404)". The answer had hit `max_tokens` (9000; thinking
+counts inside it, and a four-module draft is 6–10k tokens of JSON on its own). The SDK's `parse()`
+throws on the half-written JSON before the code can look at `stop_reason`, so the `max_tokens`
+branch in `ask()` was dead code, the error read like a parse bug, and the client's automatic retry
+ran the same doomed call again.
+
+What changed in `api/_lib/claude.ts`:
+- `ask()` streams (`messages.stream().finalMessage()`); the SDK's request timeout then covers only
+  the connection, not a long answer. The function already allows 300 s.
+- The output format goes to the API as a plain JSON schema, without the SDK's parser, and
+  `readStructured()` reads the finished message: stop reason first (`max_tokens` → "ran out of room,
+  ask for fewer modules", not retryable; `refusal` → 422), then JSON, then the zod schema. Pure and
+  unit-tested (`api/_lib/claude.test.ts`); `askWeb` uses the same reader.
+- The draft's budget is 32k tokens; the waiting copy says "about a minute, sometimes two".
+Not verified live: there is no key in the build environment. Clay will try the same sentence again.
+
+**"Module", not "week".** Clay, twice (picker and recording): "just say module… I like module", with
+"a progress bar of how far you've made it in those". Every word the player reads now says module;
+the Plan face shows modules done over modules in the plan. The code keeps `weeks`, `Week`,
+`addWeek`… and the coach's JSON array is still `weeks` (the prompt says so in one line): renaming
+the model would touch the store, the migration and every test for no behaviour. Migrated block
+titles read "Title · 2 of 3" instead of "Title · week 2".
+
+**"Change what it opens" in the item menu.** Clay found Move up / Move down / Remove and concluded he
+could not change an item's concept. He could (open the item, Change next to "Opens:"), so the
+problem was discoverability; the menu entry opens the same picker.
+
+**Titles name the specific thing.** Clay: "It just says diminished sound… E diminished seven". The
+draft prompt now asks for the key, chord or shape in a title. The suggested starts already do.

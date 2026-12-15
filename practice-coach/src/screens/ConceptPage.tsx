@@ -61,7 +61,7 @@ export function ConceptPage({ slug }: { slug: string }) {
         <div className="row">
           {already ? (
             <span className="pill">
-              <Icon name="check" size={14} /> In this week
+              <Icon name="check" size={14} /> In this module
             </span>
           ) : (
             <button
@@ -71,11 +71,11 @@ export function ConceptPage({ slug }: { slug: string }) {
                 toast(`Added to ${week.title}`)
               }}
             >
-              <Icon name="plus" size={14} /> Add to this week
+              <Icon name="plus" size={14} /> Add to this module
             </button>
           )}
           <a className="btn sm ghost" href={href(`/plan/start?concept=${encodeURIComponent(slug)}`)}>
-            Plan a week on this
+            Plan a module on this
           </a>
         </div>
       )}

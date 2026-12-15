@@ -22,8 +22,8 @@ export function buildReviewRequest(data: AppData, today: DayKey) {
 
   const planText = plan && week
     ? [
-        `Plan: "${plan.title}"${plan.goal ? ` — goal: ${plan.goal}` : ''}. Week ${plan.current + 1} of ${plan.weeks.length}: "${week.title}"${week.why ? ` (${week.why})` : ''}${plan.currentSince ? `, on it since ${plan.currentSince}` : ''}. Weeks have no dates; the player says when one is done.`,
-        'Items this week (kind · title · ticked? · minutes counted on it this week):',
+        `Plan: "${plan.title}"${plan.goal ? ` — goal: ${plan.goal}` : ''}. Module ${plan.current + 1} of ${plan.weeks.length}: "${week.title}"${week.why ? ` (${week.why})` : ''}${plan.currentSince ? `, on it since ${plan.currentSince}` : ''}. Modules have no dates; the player says when one is done.`,
+        'Items in this module (kind · title · ticked? · minutes counted on it since the module began):',
         ...week.items.map((it) => {
           const line = `- ${it.kind} · "${it.title}" · ${it.done ? 'ticked' : 'open'} · ${itemMinutes(data.timeLog, it, days)} min${it.sub ? ` · ${it.sub}` : ''}`
           return it.kind === 'routine' ? `${line}\n  parts (${routineMinutes(it)} min): ${(it.parts ?? []).map((p) => `"${p.title}" ${p.minutes} min`).join('; ')}` : line
@@ -141,7 +141,7 @@ export async function acceptProposal(reviewId: string, p: Proposal, today: DayKe
           done = `Swapped in: ${c.warmup.label}`
         } else {
           addItem(plan.id, week.id, makeItem('lab', c.warmup.label, ref, { sub: c.warmup.instruction, minutes: 5 }))
-          done = `Added to this week: ${c.warmup.label}`
+          done = `Added to this module: ${c.warmup.label}`
         }
       }
       break

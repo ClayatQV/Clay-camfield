@@ -188,13 +188,14 @@ export async function module(req: ModuleRequest): Promise<AiModule> {
  * sizes are capped; the player edits the rest.
  */
 export async function planDraft(req: PlanDraftRequest): Promise<PlanDraft> {
-  const out = await ask({ system: planDraftSystem(), user: planDraftUser(req), schema: PlanDraftSchema, effort: 'medium', maxTokens: 9000, fast: true })
+  // Thinking counts against max_tokens and a four-module draft is 6–10k tokens of JSON by itself: 9000 cut the first live draft off mid-string.
+  const out = await ask({ system: planDraftSystem(), user: planDraftUser(req), schema: PlanDraftSchema, effort: 'medium', maxTokens: 32_000, fast: true })
   const lessonIds = new Set(req.library.map((l) => l.id))
   const gigIds = new Set(req.gigSongs.map((g) => g.id))
   const vamp = (v: string | null | undefined) => (v && v.trim() ? v.trim().slice(0, 120) : null)
   const bpm = (b: number | null | undefined) => (b && b >= 40 && b <= 200 ? Math.round(b) : null)
   const weeks = (req.fill ? out.weeks.slice(0, 1) : out.weeks.slice(0, req.weeks ?? 8)).map((w) => ({
-    title: w.title.trim().slice(0, 120) || 'Week',
+    title: w.title.trim().slice(0, 120) || 'Module',
     why: w.why.trim().slice(0, 400),
     items: w.items.slice(0, 12).map((it) => ({
       ...it,

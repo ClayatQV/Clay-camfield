@@ -136,7 +136,7 @@ const out = {}
   await p.goto(`${B}/concept/whole-tone`); await p.waitForTimeout(500)
   out.conceptH1 = await p.locator('h1').first().innerText()
   out.conceptLabChips = await p.locator('.chips .chip').count()
-  await p.getByRole('button', { name: 'Add to this week' }).click(); await p.waitForTimeout(300)
+  await p.getByRole('button', { name: 'Add to this module' }).click(); await p.waitForTimeout(300)
   const d4 = await store()
   const act = d4.plans.find((x) => x.id === d4.activePlanId)
   out.conceptAdded = act.weeks[act.current].items.map((i) => i.kind + ':' + i.title).slice(-1)

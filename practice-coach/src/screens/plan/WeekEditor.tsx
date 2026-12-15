@@ -36,7 +36,7 @@ export function WeekEditor({ weekId, query }: { weekId: string; query: URLSearch
           <Icon name="back" size={16} /> Plan
         </a>
         <div className="card empty">
-          <p>That week is not here any more.</p>
+          <p>That module is not here any more.</p>
         </div>
       </div>
     )
@@ -72,14 +72,14 @@ export function WeekEditor({ weekId, query }: { weekId: string; query: URLSearch
           Week {index + 1} of {plan.weeks.length}
           {index === plan.current && plan.status === 'active' ? ' · now' : week.done ? ' · done' : ''} · {minutes} min planned
         </span>
-        <EditableText as="h1" value={week.title} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, title: v || w.title }))} label="Week title" placeholder="Name the week" />
-        <EditableText as="p" className="muted" value={week.why} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, why: v }))} label="Why this week" placeholder="Why this week? (tap to write)" multiline />
+        <EditableText as="h1" value={week.title} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, title: v || w.title }))} label="Module title" placeholder="Name the module" />
+        <EditableText as="p" className="muted" value={week.why} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, why: v }))} label="Why this module" placeholder="Why this module? (tap to write)" multiline />
       </div>
 
       <section className="stack-sm" aria-label="Items">
         {week.items.length === 0 && (
           <div className="card empty">
-            <p>Nothing in this week yet. Add from the library, your gig songs, the Lab, any concept, or ask the coach.</p>
+            <p>Nothing in this module yet. Add from the library, your gig songs, the Lab, any concept, or ask the coach.</p>
           </div>
         )}
         {week.items.map((it, k) => (
@@ -103,38 +103,38 @@ export function WeekEditor({ weekId, query }: { weekId: string; query: URLSearch
         />
       )}
 
-      <section className="card flat stack-sm" aria-label="This week">
+      <section className="card flat stack-sm" aria-label="This module">
         <div className="row">
           <button
             className="btn grow"
             onClick={() => {
               const w = extendWeek(plan.id, week.id)
               if (w) {
-                toast('Added a week after this one')
+                toast('Added a module after this one')
                 navigate(`/plan/week/${w.id}${isDraft ? `?p=${plan.id}` : ''}`)
               }
             }}
           >
-            Extend by a week
+            Add a module after this
           </button>
           {!isDraft && plan.status === 'active' && index === plan.current && !week.done && (
             <button
               className="btn grow done-btn"
               onClick={() => {
                 finishWeek(plan.id, week.id, today)
-                toast('Week done')
+                toast('Module done')
                 navigate('/plan')
               }}
             >
-              <Icon name="check" size={16} /> Done with this week
+              <Icon name="check" size={16} /> Done with this module
             </button>
           )}
         </div>
         <button className="btn block" onClick={fill} disabled={filling}>
-          {filling ? 'The coach is writing… 20–40 s' : 'Ask the coach to fill it'}
+          {filling ? 'The coach is writing… about a minute' : 'Ask the coach to fill it'}
         </button>
         {err && <p className="small" style={{ color: 'var(--danger, #b4473a)' }}>{err}</p>}
-        <p className="small muted">The coach writes from the week’s title and why, your profile and your library. Everything it adds is yours to change.</p>
+        <p className="small muted">The coach writes from the module’s title and why, your profile and your library. Everything it adds is yours to change.</p>
       </section>
     </div>
   )
@@ -177,9 +177,14 @@ function ItemEditor({ plan, week, item, index, count, data, open, onToggle }: { 
           <button className="chip" disabled={index === count - 1} onClick={() => moveItem(plan.id, week.id, item.id, 1)}>
             Move down
           </button>
-          <button className="chip" onClick={() => { deferItem(plan.id, week.id, item.id); toast('Moved to next week'); setMenu(false) }}>
-            Not this week
+          <button className="chip" onClick={() => { deferItem(plan.id, week.id, item.id); toast('Moved to the next module'); setMenu(false) }}>
+            Not this module
           </button>
+          {!isRoutine && (
+            <button className="chip" onClick={() => { setRefPick({ partId: null }); setMenu(false) }}>
+              Change what it opens
+            </button>
+          )}
           <button className="chip" onClick={() => { removeItem(plan.id, week.id, item.id); setMenu(false) }}>
             Remove
           </button>

@@ -30,7 +30,7 @@ export const STARTS: Start[] = [
     title: 'Diminished: the sound',
     goal: 'Hear the ♭9 and put it in a line: the diminished arpeggio from the 3rd of a dominant, resolved to I.',
     weeks: 1,
-    blurb: 'One week, one sound. The scale, the arpeggio, a vamp to loop, a tune that uses it.',
+    blurb: 'One module, one sound. The scale, the arpeggio, a vamp to loop, a tune that uses it.',
     build: (today) =>
       makePlan(
         {
@@ -62,7 +62,7 @@ export const STARTS: Start[] = [
     title: 'ii–V language',
     goal: 'Lines over the ii–V–I in every key, from guide tones to bebop vocabulary, used on a tune.',
     weeks: 3,
-    blurb: 'Three weeks: guide tones and arpeggios, then enclosures and the bebop scale, then a tune.',
+    blurb: 'Three modules: guide tones and arpeggios, then enclosures and the bebop scale, then a tune.',
     build: (today) =>
       makePlan(
         {
@@ -111,7 +111,7 @@ export const STARTS: Start[] = [
     title: 'Chord melody',
     goal: 'Arrange a ballad for one guitar: melody on top, harmony under it, a bass that moves.',
     weeks: 4,
-    blurb: 'Four weeks: drop 2 shapes, the melody on top, the bass, then your own arrangement.',
+    blurb: 'Four modules: drop 2 shapes, the melody on top, the bass, then your own arrangement.',
     build: (today) =>
       makePlan(
         {
@@ -168,7 +168,7 @@ export const STARTS: Start[] = [
     title: 'Benson phrasing',
     goal: 'The attack and the phrasing behind George Benson’s lines: picking, the blues inside the bebop, the way a phrase breathes.',
     weeks: 2,
-    blurb: 'Two weeks: the picking, then the phrases, from the Affirmation transcription.',
+    blurb: 'Two modules: the picking, then the phrases, from the Affirmation transcription.',
     build: (today) =>
       makePlan(
         {
@@ -207,7 +207,7 @@ export const STARTS: Start[] = [
     title: 'Wes arpeggios and octaves',
     goal: 'Arpeggios that sing and octaves with the thumb: two things Wes did that nobody else did the same way.',
     weeks: 2,
-    blurb: 'Two weeks: the arpeggio lines, then the octaves, from the Wes transcription.',
+    blurb: 'Two modules: the arpeggio lines, then the octaves, from the Wes transcription.',
     build: (today) =>
       makePlan(
         {

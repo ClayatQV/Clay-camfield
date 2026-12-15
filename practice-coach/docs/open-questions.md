@@ -87,3 +87,58 @@ Things from the review that need a decision or a design conversation before buil
 - **Session length:** "it just scales with whatever time limit you choose… a 10-minute routine… a 12-hour routine." Built (routines scale to any length, parts keep their shares). The old 30/60 setting is gone from the screens.
 - **The migrated plan.** His old nine-block plan is now a paused plan called "Six months, nine blocks" with 26 weeks, resting at the week he was on; the module weeks keep their old titles (including "Horn lines on guitar") until he renames them, one tap each. He can also just leave it paused and start from the map.
 
+## Dec 15, from the "app testing" recording (evening, after phase 1 went live)
+
+Clay tried phase 1 on his phone and recorded as he went. What he hit, what was done the same night,
+and what is left for him to edit.
+
+### Fixed the same night
+- **The typed draft failed twice**: "Unexpected AI error… failed to parse structured output…
+  unterminated string in JSON at position 1404", after 30–60 s, on "I want to seamlessly incorporate
+  diminished sounds into my playing" with the module count on auto. Cause: the coach's answer hit its
+  token budget (9000, with thinking counted inside it) and the SDK's parser threw on the half-written
+  JSON before the stop reason was read, so the app showed a parse error and retried blindly. Now the
+  budget is 32k, the call streams, the app reads the answer itself, and a cut-off answer says "ran
+  out of room… ask for fewer modules" with no blind retry. Verified by unit tests only: there is no
+  key in the build environment. **Clay: please try the same sentence again.**
+- **"Suggestions are not starting up."** From the recording this looks like the same failure ("Try
+  again with the note" on a suggested start's draft also calls the coach). If it was something else,
+  say what you tapped.
+- **"I can't change the concept" on an item.** You could (open the item, then Change next to
+  "Opens:"), but not from the ⋮ menu. The menu now has "Change what it opens".
+- **Week → module** everywhere the player reads, and a progress bar across modules on the Plan face.
+- **Vague titles.** The draft prompt now requires the specific thing in a title ("E°7 arpeggio from
+  the 3rd of C7", not "diminished arpeggios"). The suggested starts already name the key and shape.
+
+### Answered in chat
+- **Does time count on Today before I open a lesson?** No. Time counts only on a lesson, song,
+  concept, Lab or exercise page; Today and the Plan face count nothing. The minutes you saw change
+  were the ones you edited on the item and the time from the exercise page.
+
+### Checklist for Clay (edit, strike, reorder; none of this is built yet)
+1. **Lab in all 12 keys.** "It's not a chord, it's a chord shape. You should be able to play
+   everything in all 12 keys." A key picker on the exercise and Lab pages that rewrites the preset's
+   root, with the key shown in the item's line. Small to medium.
+2. **The loop's chords sound bad.** "Those need to be at least sustained notes." The vamp synth
+   should hold the chord tones for the bar, and probably use a softer voice. Medium; audio work.
+3. **The concept page in the order you gave**: skippable visual intro → theory → shapes (Lab) →
+   about ten licks as the app's own tabs with a listen → songs and transcriptions. This is phase 2
+   plus the tab renderer, and it needs the research-and-check pass in `docs/plans/under-the-hood.md`.
+   Large.
+4. **Library: search, "jump back into learning", recommend a song in a genre, and a Repertoire
+   section** that logs what you have learned. Medium.
+5. **Do the suggested starts really teach the idea?** You asked of the diminished start: "are these
+   actually incorporating the diminished sound, or are these just things?" The Lab items are the
+   sound itself (°7 from the 3rd, the half-whole scale, 7♭9 through the cycle). The song lines
+   ("every dominant in the bridge takes the ♭9") were written from memory when the starts were
+   built and have not been checked against the recordings. That check is the phase-2 research pass;
+   until then, treat those lines as claims.
+6. **The Practice tab walk-through.** "I might have to walk you through exactly what I want a
+   practice tab to look like." Record it; nothing on Today or the routine page changes until then.
+7. **Interview questions 5 and 6** (how much the assessment shapes a plan; the research engine):
+   you said a Plaud on each is coming.
+
+### Also from the recording
+- The Bible app's reading plans as a reference for how following a plan should feel, and Open
+  Studio (Peter Martin, Adam Maness) for how to teach a thing: both worth a look together before the
+  concept page is designed.

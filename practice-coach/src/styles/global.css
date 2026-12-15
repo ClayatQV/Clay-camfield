@@ -3106,3 +3106,8 @@ p.editable {
 select.input {
   appearance: auto;
 }
+
+/* Plan face: progress across modules (Dec 15). */
+.modbar { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.modbar .track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.modbar .track i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }

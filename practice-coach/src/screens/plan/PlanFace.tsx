@@ -14,8 +14,9 @@ import { ItemRows } from './ItemRows'
 import { StartPlan } from './StartPlan'
 
 /**
- * The Plan face: the plan that is running, this week's items with their
- * counted minutes, every week in order, and the paused plans. Every line is
+ * The Plan face: the plan that is running, this module's items with their
+ * counted minutes, every module in order with a progress bar across them, and
+ * the paused plans. Every line is
  * tap-to-edit (Clay, Dec 15). No plan running → the Start screen.
  */
 export function PlanFace() {
@@ -44,14 +45,15 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
         <span className="eyebrow">Plan · {plan.source === 'migrated' ? 'from before' : plan.source === 'starter' ? 'a suggested start' : plan.source === 'assessment' ? 'from your assessment' : plan.source === 'typed' ? 'from what you typed' : 'yours'}</span>
         <EditableText as="h1" value={plan.title} onSave={(v) => setPlanTitle(plan.id, v)} label="Plan title" placeholder="Name the plan" />
         <EditableText as="p" className="muted" value={plan.goal ?? ''} onSave={(v) => setPlanGoal(plan.id, v)} label="Goal" placeholder="What can you do when it is done?" multiline />
+        <ModuleBar plan={plan} />
       </div>
 
       {week && (
-        <section className="card this-week" aria-label="This week">
+        <section className="card this-week" aria-label="This module">
           <div className="row-between">
             <div className="grow" style={{ minWidth: 0 }}>
               <span className="eyebrow">
-                This week · {plan.current + 1} of {plan.weeks.length}
+                Module {plan.current + 1} of {plan.weeks.length}
                 {plan.currentSince ? ` · since ${formatShort(plan.currentSince)}` : ''}
               </span>
               <h2 style={{ margin: '2px 0' }}>{week.title}</h2>
@@ -63,28 +65,28 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
           </div>
           <ItemRows plan={plan} week={week} data={data} days={days} today={today} />
           <div className="row-between small muted">
-            <span>{weekMinutes ? `${weekMinutes} min on this week so far` : 'Nothing counted on this week yet'}</span>
+            <span>{weekMinutes ? `${weekMinutes} min on this module so far` : 'Nothing counted on this module yet'}</span>
             <span>
               {week.items.filter((i) => i.done).length}/{week.items.length} ticked
             </span>
           </div>
           <div className="row">
             <button className="btn grow" onClick={() => navigate(`/plan/week/${week.id}`)}>
-              <Icon name="plus" size={16} /> Add to this week
+              <Icon name="plus" size={16} /> Add to this module
             </button>
             <button
               className="btn grow done-btn"
               onClick={() => {
                 finishWeek(plan.id, week.id, today)
-                toast(plan.weeks.findIndex((w, k) => k > plan.current && !w.done) >= 0 ? 'Week done · on to the next' : 'Week done')
+                toast(plan.weeks.findIndex((w, k) => k > plan.current && !w.done) >= 0 ? 'Module done · on to the next' : 'Module done')
               }}
             >
-              <Icon name="check" size={16} /> Done with this week
+              <Icon name="check" size={16} /> Done with this module
             </button>
           </div>
           {nudge && !showNudge && (
             <p className="small muted">
-              {since} days on this week.{' '}
+              {since} days on this module.{' '}
               <button className="linklike" onClick={() => setShowNudge(true)}>
                 Still on it?
               </button>
@@ -92,7 +94,7 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
           )}
           {showNudge && (
             <div className="card flat stack-sm">
-              <p className="small">No dates on weeks: you say when one is done. Keep going, move on, or stop the reminder.</p>
+              <p className="small">No dates on modules: you say when one is done. Keep going, move on, or stop the reminder.</p>
               <div className="row">
                 <button className="btn sm" onClick={() => { setCurrentWeek(plan.id, plan.current, today); setShowNudge(false) }}>
                   Keep going
@@ -111,11 +113,11 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
 
       {allDone && (
         <section className="card">
-          <span className="eyebrow">Every week is ticked</span>
-          <p className="small">Extend a week, add one, or finish the plan and start another.</p>
+          <span className="eyebrow">Every module is ticked</span>
+          <p className="small">Extend a module, add one, or finish the plan and start another.</p>
           <div className="row">
-            <button className="btn" onClick={() => { const w = addWeek(plan.id, 'Next week', ''); setCurrentWeek(plan.id, plan.weeks.length, today); navigate(`/plan/week/${w.id}`) }}>
-              Add a week
+            <button className="btn" onClick={() => { const w = addWeek(plan.id, 'Next module', ''); setCurrentWeek(plan.id, plan.weeks.length, today); navigate(`/plan/week/${w.id}`) }}>
+              Add a module
             </button>
             <button className="btn primary" onClick={() => { finishPlan(plan.id); toast('Plan finished'); navigate('/plan/start') }}>
               Finish the plan
@@ -126,20 +128,20 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
 
       <CoachReview />
 
-      <section className="stack-sm" aria-label="Weeks">
-        <span className="eyebrow">Weeks</span>
+      <section className="stack-sm" aria-label="Modules">
+        <span className="eyebrow">Modules</span>
         {plan.weeks.map((w, k) => (
           <WeekRow key={w.id} plan={plan} week={w} index={k} today={today} />
         ))}
         <button className="btn block" onClick={() => { const w = addWeek(plan.id); navigate(`/plan/week/${w.id}`) }}>
-          <Icon name="plus" size={16} /> Add a week
+          <Icon name="plus" size={16} /> Add a module
         </button>
       </section>
 
       <section className="card flat stack-sm" aria-label="This plan">
         <span className="eyebrow">This plan</span>
         <div className="row-between">
-          <span className="small">Remind me after days on one week</span>
+          <span className="small">Remind me after days on one module</span>
           <div className="seg" role="group" aria-label="Nudge">
             {[7, 10, 14].map((n) => (
               <button key={n} aria-pressed={plan.nudgeDays === n} onClick={() => setPlanNudge(plan.id, n)}>
@@ -172,7 +174,7 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
             <div key={p.id} className="link-row">
               <span className="grow" style={{ minWidth: 0 }}>
                 <strong>{p.title}</strong>
-                <span className="small muted"> · week {p.current + 1} of {p.weeks.length}</span>
+                <span className="small muted"> · module {p.current + 1} of {p.weeks.length}</span>
               </span>
               <button className="btn sm" onClick={() => { activatePlan(p.id, today); toast(`Back on “${p.title}”`) }}>
                 Resume
@@ -199,7 +201,7 @@ function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: 
       <div className="row-between" style={{ alignItems: 'flex-start' }}>
         <a className="grow" href={href(`/plan/week/${week.id}`)} style={{ textDecoration: 'none', minWidth: 0 }}>
           <span className="small muted">
-            Week {index + 1}
+            Module {index + 1}
             {current ? ' · now' : week.done ? ' · done' : ''}
           </span>
           <div>
@@ -210,7 +212,7 @@ function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: 
             {minutes ? ` · ${minutes} min` : ''}
           </span>
         </a>
-        <button className="btn icon sm" aria-label="Week options" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button className="btn icon sm" aria-label="Module options" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <Icon name="menu" size={16} />
         </button>
       </div>
@@ -218,7 +220,7 @@ function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: 
         <div className="chips wrap" role="menu">
           {!current && (
             <button className="chip" onClick={() => { setCurrentWeek(plan.id, index, today); setOpen(false) }}>
-              Make this the current week
+              Make this the current module
             </button>
           )}
           {week.done ? (
@@ -241,6 +243,24 @@ function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: 
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+
+/** How far through the plan: modules done over modules in it (Clay, Dec 15: "a progress bar of how far you've made it"). */
+function ModuleBar({ plan }: { plan: Plan }) {
+  const total = plan.weeks.length
+  const done = plan.weeks.filter((w) => w.done).length
+  if (!total) return null
+  return (
+    <div className="modbar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label={`${done} of ${total} modules done`}>
+      <div className="track">
+        <i style={{ width: `${Math.round((done / total) * 100)}%` }} />
+      </div>
+      <span className="small muted">
+        {done} of {total} {total === 1 ? 'module' : 'modules'} done
+      </span>
     </div>
   )
 }

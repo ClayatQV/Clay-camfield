@@ -132,7 +132,7 @@ export function AssessmentResults({ id }: { id?: string }) {
       {r.listening.length > 0 && (
         <section className="card">
           <h2>Listening list</h2>
-          <p className="small muted">The essentials you don't know yet, roots first. Put one on this week.</p>
+          <p className="small muted">The essentials you don't know yet, roots first. Put one on this module.</p>
           {r.listening.map((l) => (
             <div key={l.genre + l.artist} className="listen-row">
               <div className="grow">

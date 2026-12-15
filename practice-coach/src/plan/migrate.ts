@@ -71,7 +71,7 @@ export function planFromActive(old: ActivePlan, settings: { sessionMinutes: numb
       const items = itemsFromParts(parts, 'Daily routine')
       for (const l of b.listen ?? []) items.push(makeItem('listen', `${l.artist} — ${l.album}`, null, { sub: [l.genre, l.why].filter(Boolean).join(' · ') }))
       if (w === len) for (const t of b.doneWhen ?? []) items.push(makeItem('note', t, null, { sub: 'Done when' }))
-      weeks.push(makeWeek(len > 1 ? `${b.title} · week ${w}` : b.title, b.why ?? b.summary, items))
+      weeks.push(makeWeek(len > 1 ? `${b.title} · ${w} of ${len}` : b.title, b.why ?? b.summary, items))
     }
   }
   const pos = planPosition(settings, today, old)

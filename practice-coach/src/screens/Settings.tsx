@@ -76,7 +76,7 @@ export function Settings() {
         <h2>Plan</h2>
         {plan ? (
           <p className="small">
-            Running: <strong>{plan.title}</strong> · week {plan.current + 1} of {plan.weeks.length}
+            Running: <strong>{plan.title}</strong> · module {plan.current + 1} of {plan.weeks.length}
             {plan.currentSince ? `, on it since ${formatLong(plan.currentSince)}` : ''}. <a href={href('/plan')}>Open the plan</a>
           </p>
         ) : (
@@ -84,14 +84,14 @@ export function Settings() {
             No plan running. <a href={href('/plan/start')}>Start one</a>; paused plans wait there.
           </p>
         )}
-        <p className="small muted">Weeks have no dates: a week is done when you say so. The Plan page reminds you after {plan?.nudgeDays ?? 10} days on one week (change it there).</p>
+        <p className="small muted">Modules have no dates: a module is done when you say so. The Plan page reminds you after {plan?.nudgeDays ?? 10} days on one module (change it there).</p>
       </section>
 
       <section className="card">
         <h2>Session</h2>
         <div className="field">
           <span className="label">Session length</span>
-          <p className="small muted">Each routine has its own length: on the routine page tap Edit next to the minutes, or Scale in the week editor. The parts keep their shares at any length, 10 minutes or 3 hours.</p>
+          <p className="small muted">Each routine has its own length: on the routine page tap Edit next to the minutes, or Scale in the module editor. The parts keep their shares at any length, 10 minutes or 3 hours.</p>
         </div>
         <div className="field">
           <span className="label">Practice page</span>

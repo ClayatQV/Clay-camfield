@@ -84,7 +84,7 @@ export function updateWeek(planId: string, weekId: string, fn: (w: Week) => Week
   updatePlan(planId, (p) => ({ ...p, weeks: p.weeks.map((w) => (w.id === weekId ? fn(w) : w)) }))
 }
 
-export function addWeek(planId: string, title = 'New week', why = ''): Week {
+export function addWeek(planId: string, title = 'New module', why = ''): Week {
   const w = makeWeek(title, why)
   updatePlan(planId, (p) => ({ ...p, weeks: [...p.weeks, w] }))
   return w
@@ -193,7 +193,7 @@ export function deferItem(planId: string, weekId: string, itemId: string) {
     const item = p.weeks[wi]?.items.find((i) => i.id === itemId)
     if (!item) return p
     let weeks = p.weeks.map((w) => (w.id === weekId ? { ...w, items: w.items.filter((i) => i.id !== itemId) } : w))
-    if (wi + 1 >= weeks.length) weeks = [...weeks, makeWeek('Next week', '')]
+    if (wi + 1 >= weeks.length) weeks = [...weeks, makeWeek('Next module', '')]
     weeks = weeks.map((w, k) => (k === wi + 1 ? { ...w, items: [...w.items, { ...item, done: false }] } : w))
     return { ...p, weeks }
   })

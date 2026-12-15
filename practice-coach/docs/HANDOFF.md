@@ -3,7 +3,8 @@
 Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after the listener
 shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, 2026-12-15 after
 the quiet-down pass (chime, one Practice tab, counted time), and again 2026-12-15 (late) after
-phase 1 of the plan editor shipped, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
+phase 1 of the plan editor shipped, and 2026-12-15 (night) after Clay's first live try of it (the
+draft failure fixed, the unit renamed "module"), so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -23,17 +24,23 @@ chime only at a live crossing and off by default, no "Unfinished session" card (
 themselves), one Practice tab with Today / Library / Plan faces and a six-item nav, the Library
 without status filters, and practice time that counts itself on learning pages with a five-minute
 idle cutoff** (the day's total on the Practice page, editable; it feeds the streak, Progress and the
-coach). Dec 15, late: **phase 1 of the plan editor** (DECISIONS "plans you own"): a plan is weeks of
-items you own, every line tap-to-edit; Start a plan from a typed goal (the coach drafts it through
+coach). Dec 15, late: **phase 1 of the plan editor** (DECISIONS "plans you own"): a plan is modules (the
+code still says weeks) of items you own, every line tap-to-edit; Start a plan from a typed goal (the coach drafts it through
 the new `plan-draft` route), the concept map (ten groups, ~105 seeds, anything typed gets a page), five
-hand-written suggested starts, or the assessment; weeks have no dates; one plan runs, the rest wait;
+hand-written suggested starts, or the assessment; modules have no dates; one plan runs, the rest wait;
 sessions run on a routine item's own parts at any length; Today has a "practice anything" box and
-the week's items with counted minutes; the old block plan migrated to a paused plan. The same day
+the module's items with counted minutes; the old block plan migrated to a paused plan. The same day
 Clay asked whether the content needs rewiring under the hood; the answer and the phase-2 proposal
 (a stored, researched, checked concept library with case-study songs) are in
-`docs/plans/under-the-hood.md`, with interview questions for him. Tests: 19 files, 123 tests, all
-passing. `tsc -b` clean. **The live cross-check and the live `plan-draft` route have not been run
-with a real key from here.**
+`docs/plans/under-the-hood.md`, with interview questions for him. Dec 15, night: Clay tried phase 1 on his phone and recorded it
+(`docs/open-questions.md`, "app testing"): the first live draft failed on a cut-off answer
+(DECISIONS "the first live draft"), fixed by streaming, a 32k budget and reading the answer
+ourselves (`readStructured()`); every word the player reads now says **module** (progress bar on
+the Plan face); the item menu has "Change what it opens"; his checklist (Lab in 12 keys, sustained
+loop chords, the concept page order he dictated, library search and a Repertoire section, the
+Practice tab walkthrough) is in open-questions. Tests: 20 files, 129 tests, all passing. `tsc -b`
+clean. **The live cross-check and the live `plan-draft` route have still not been run with a real
+key from here; Clay is retrying the draft.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -44,7 +51,7 @@ with a real key from here.**
 - `api/[name].ts` — the one Vercel function. `ROUTES` maps the last path segment to a handler:
   `health auth interview results modules module songs ear video-search review recheck chart
   crosscheck playlist lyrics songsearch plan-draft`. `maxDuration = 300`. `vite.config.ts` mounts the same file in dev.
-- `api/_lib/` — `claude.ts` (Anthropic SDK, `claude-opus-5-5`, structured output via Zod: `ask()`
+- `api/_lib/` — `claude.ts` (Anthropic SDK, `claude-opus-5-5`, structured output via Zod, read by `readStructured()` with the stop reason first: `ask()`
   for plain calls, `askWeb()` for the cross-check with server-side web search + fetch, streaming,
   pause_turn resume, a 270 s budget), `handlers.ts` (all AI routes; `crosscheck()` falls back to a
   from-memory check if the web tools are refused), `prompts.ts` (METHOD, module rules, the shared
@@ -139,33 +146,44 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-1. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
+1. **Hear from Clay on the retried draft.** His first live draft failed before the fix (DECISIONS,
+   Dec 15 late); the fix is unit-tested, not run live. If it fails again, the error now names the
+   cause; look at Vercel's function log for `ask() failed:`.
+2. **Clay's app-testing checklist** (`docs/open-questions.md`, "app testing", for him to edit
+   first): Lab in all 12 keys (a key picker that rewrites the preset's `root`), sustained chord
+   tones in the vamp loop, library search + a Repertoire section + recommend a song in a genre, the
+   suggested starts saying in each item's line where the idea is, and his Practice tab walkthrough
+   when he records it.
+3. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
    apply it screen by screen when it arrives; only the Lessons header was changed so far.
-2. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): ask Clay the
-   six interview questions there first, then build the stored concept page (research pass with web
-   sources, check pass, case-study songs with where-it-happens and a transcription search), make
+4. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): four of the six
+   interview questions are answered there ("Clay's answers"), with the page order he dictated
+   (intro → theory → shapes → about ten licks as tabs → songs); 5 and 6 are on a Plaud he said is
+   coming. Then build the stored concept page (research pass with web sources, check pass,
+   case-study songs with where-it-happens and a transcription search, a licks section), make
    `plan-draft` read stored pages before writing, and give the module/songs/results prompts the same
    prose rules as `plan-draft`. Then the rest of `docs/plans/plan-editor.md` phase 2: rechecks on
-   "Done with this week", a suggested routine of the day, the review proposing items.
-   A small one he may ask for: rename "week" to "step" (one word in the model, several in copy).
-3. **Try phase 1 live with a real key**: Start a plan → type "diminished sounds" → Draft it (20–40 s)
-   → check the draft's songs are case studies with a bar or timestamp, the Lab presets open, the
-   routine scales; "Ask the coach to fill it" on an empty week. Tune `planDraftSystem` from the
-   first few real drafts.
-4. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
+   "Done with this module", a suggested routine of the day, the review proposing items. The unit is
+   "module" in every player-facing word now; the model's field stays `weeks`.
+5. **Try phase 1 live with a real key**: Start a plan → type "diminished sounds" → Draft it (about a
+   minute) → check the draft's songs are case studies with a bar or timestamp, the Lab presets open,
+   the routine scales; "Ask the coach to fill it" on an empty module. Tune `planDraftSystem` from
+   the first few real drafts.
+6. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
    Edit → "Cross-check against published charts" → two to three minutes → review → "Use this chart".
    Check it read pages, kept the recording's bar count, and that the doubts are the right bars. If it
    says the web tools were unavailable, web search needs enabling on the Anthropic account. Tune the
    prompt (`crosscheckSystem`) from what the first few real songs show.
-5. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
-6. A live try of tab-audio capture, Big mode, setlist drag, the counted time and the new plan
+7. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
+8. A live try of tab-audio capture, Big mode, setlist drag, the counted time and the new plan
    screens on Clay's own devices (headless can't open the share dialog, a finger, or a phone lock).
 
 ## Open with Clay (ask, do not guess)
 Full list in `docs/open-questions.md`. The ones most likely to come up next:
-- The under-the-hood interview (`docs/plans/under-the-hood.md`): reading order on a concept page,
-  how many case studies, which genres lead, "week" or "step", how much the assessment shapes a plan,
-  one key with web research or a second vendor.
+- The under-the-hood interview (`docs/plans/under-the-hood.md`): 5 and 6 are still open (how much
+  the assessment shapes a plan; one key with web research or a second vendor); he said a Plaud on
+  each is coming. Also: what he tapped when "suggestions are not starting up", and the Practice tab
+  walkthrough he offered.
 - Ten counted minutes as the bar for a practice day (the streak); whether licks come from the coach
   (played back by the app) or from transcription videos.
 - What "clean up the feature case on the gig sheet" meant beyond the leftovers now built.
@@ -209,3 +227,7 @@ blocks in fixed order). Not started; the AI interviewer covers the gap for now.
 - When Vercel "silently" stops serving a new route, count the functions: the Hobby limit is 12.
 - Clay's handwritten "Charts v3" PDF was a reference for his workflow, not for the look, and on Dec 3
   he had its charts removed from the example set. His `5"` mark means a 5 11 chord (`511`).
+- With structured outputs, never let the SDK parse the answer (`parse()` / `parsed_output`): it
+  throws on a cut-off answer before the stop reason can be read, and the player sees a parse error
+  for a budget problem. `readStructured()` in `claude.ts` is the one reader; thinking counts against
+  `max_tokens`, so budgets are generous.

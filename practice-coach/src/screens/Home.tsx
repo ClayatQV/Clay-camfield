@@ -74,7 +74,7 @@ export function Home() {
           {plan && week ? (
             <section className="card jump">
               <span className="eyebrow">
-                {plan.title} · week {plan.current + 1} of {plan.weeks.length}
+                {plan.title} · module {plan.current + 1} of {plan.weeks.length}
               </span>
               <h2>{week.title}</h2>
               {items.length > 0 ? (
@@ -90,7 +90,7 @@ export function Home() {
                   {items.length > 7 && <li className="small muted">and {items.length - 7} more</li>}
                 </ul>
               ) : (
-                <p className="small muted">Nothing in this week yet.</p>
+                <p className="small muted">Nothing in this module yet.</p>
               )}
               <a className="btn primary big block" href={href('/practice')}>
                 <Icon name="play" /> {minutesToday ? `Today · ${minutesToday} min so far` : 'Open today'}
@@ -100,7 +100,7 @@ export function Home() {
             <section className="card jump">
               <span className="eyebrow">No plan running</span>
               <h2>Practice anything, or start a plan</h2>
-              <p className="small muted">Open a song, a lesson, a concept or the Lab and the time counts. A plan is weeks of things to open; every line of it is yours to change.</p>
+              <p className="small muted">Open a song, a lesson, a concept or the Lab and the time counts. A plan is modules of things to open; every line of it is yours to change.</p>
               <div className="row">
                 <a className="btn primary grow" href={href('/plan/start')}>
                   Start a plan
@@ -114,7 +114,7 @@ export function Home() {
 
           {labItems.length > 0 && (
             <section className="card">
-              <h2>This week’s drills</h2>
+              <h2>This module’s drills</h2>
               <div className="chips wrap">
                 {labItems.map((l) => (
                   <a key={l.id} className="chip" href={href(itemHref(l)!)}>

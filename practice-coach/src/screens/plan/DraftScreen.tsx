@@ -77,15 +77,15 @@ export function DraftScreen() {
         </button>
       </div>
       <p className="small muted" style={{ marginTop: -6 }}>
-        {plan.weeks.length} {plan.weeks.length === 1 ? 'week' : 'weeks'} · {total} items · tap a week to change anything in it.
+        {plan.weeks.length} {plan.weeks.length === 1 ? 'module' : 'modules'} · {total} items · tap a module to change anything in it.
       </p>
 
-      <section className="stack-sm" aria-label="Weeks">
+      <section className="stack-sm" aria-label="Modules">
         {plan.weeks.map((w, k) => (
           <div key={w.id} className="card week-card">
             <div className="row-between" style={{ alignItems: 'flex-start' }}>
               <a className="grow" href={href(`/plan/week/${w.id}?p=${plan.id}`)} style={{ textDecoration: 'none', minWidth: 0 }}>
-                <span className="small muted">Week {k + 1}</span>
+                <span className="small muted">Module {k + 1}</span>
                 <h2 style={{ margin: '2px 0' }}>{w.title}</h2>
                 {w.why && <p className="small muted">{w.why}</p>}
               </a>
@@ -106,19 +106,19 @@ export function DraftScreen() {
             </ul>
             {plan.weeks.length > 1 && (
               <button className="linklike small" onClick={() => removeWeek(plan.id, w.id)}>
-                Remove this week
+                Remove this module
               </button>
             )}
           </div>
         ))}
         <button className="btn block" onClick={() => { const w = addWeek(plan.id); navigate(`/plan/week/${w.id}?p=${plan.id}`) }}>
-          <Icon name="plus" size={16} /> Add a week
+          <Icon name="plus" size={16} /> Add a module
         </button>
       </section>
 
       <section className="card flat stack-sm" aria-label="Try again">
         <span className="eyebrow">Not quite it?</span>
-        <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A note for the coach: “less Lab, more songs”, “slower”, “all in one week”…" aria-label="Note for the coach" />
+        <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A note for the coach: “less Lab, more songs”, “slower”, “all in one module”…" aria-label="Note for the coach" />
         <div className="row">
           <button className="btn grow" onClick={again} disabled={busy}>
             {busy ? 'Writing…' : 'Try again with the note'}

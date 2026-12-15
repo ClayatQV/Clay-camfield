@@ -38,7 +38,7 @@ export function Today({ query }: { query: URLSearchParams }) {
           <h1>Today</h1>
           {plan && week ? (
             <a className="muted small" href={href('/plan')} style={{ textDecoration: 'none' }}>
-              {plan.title} · week {plan.current + 1} of {plan.weeks.length} ›
+              {plan.title} · module {plan.current + 1} of {plan.weeks.length} ›
             </a>
           ) : (
             <a className="muted small" href={href('/plan')} style={{ textDecoration: 'none' }}>
@@ -70,7 +70,7 @@ export function Today({ query }: { query: URLSearchParams }) {
         <ThisWeek plan={plan} week={week} data={data} today={today} />
       ) : (
         <section className="card">
-          <span className="eyebrow">This week</span>
+          <span className="eyebrow">This module</span>
           <h2>Nothing planned, which is fine</h2>
           <p className="small muted">Open anything above and it counts. When you want a thread to follow, start a plan: type a goal, pick a concept, or pick up a paused one.</p>
           <div className="row">
@@ -134,13 +134,13 @@ function PracticeAnything({ data }: { data: AppData }) {
   )
 }
 
-/** The current week's items, each with today's minutes and a tick; the routine shows its parts done. */
+/** The current module's items, each with today's minutes and a tick; the routine shows its parts done. */
 function ThisWeek({ plan, week, data, today }: { plan: Plan; week: Week; data: AppData; today: DayKey }) {
   return (
-    <section className="card this-week" aria-label="This week">
+    <section className="card this-week" aria-label="This module">
       <div className="row-between">
         <div className="stack-sm" style={{ gap: 2 }}>
-          <span className="eyebrow">This week</span>
+          <span className="eyebrow">This module</span>
           <h2 style={{ margin: 0 }}>{week.title}</h2>
           {week.why && <p className="small muted" style={{ margin: 0 }}>{week.why}</p>}
         </div>
@@ -150,7 +150,7 @@ function ThisWeek({ plan, week, data, today }: { plan: Plan; week: Week; data: A
       </div>
       {week.items.length === 0 ? (
         <p className="small muted">
-          Nothing in this week yet. <a href={href(`/plan/week/${week.id}`)}>Add something</a>, or ask the coach to fill it.
+          Nothing in this module yet. <a href={href(`/plan/week/${week.id}`)}>Add something</a>, or ask the coach to fill it.
         </p>
       ) : (
         <ItemRows plan={plan} week={week} data={data} days={[today]} today={today} />
@@ -184,7 +184,7 @@ function AlsoToday({ plan, week, data, today }: { plan: Plan | null; week: Week 
                     toast(`Added to ${week!.title}`)
                   }}
                 >
-                  <Icon name="plus" size={14} /> This week
+                  <Icon name="plus" size={14} /> This module
                 </button>
               )}
             </li>

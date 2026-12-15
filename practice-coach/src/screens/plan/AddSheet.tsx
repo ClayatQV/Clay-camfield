@@ -62,9 +62,9 @@ export function AddSheet({ data, mode = 'item', onPick, onClose, initialTab }: {
   }
 
   return (
-    <div className="sheet" role="dialog" aria-label={refOnly ? 'Choose what it opens' : 'Add to this week'}>
+    <div className="sheet" role="dialog" aria-label={refOnly ? 'Choose what it opens' : 'Add to this module'}>
       <div className="row-between">
-        <strong>{refOnly ? 'What should it open?' : 'Add to this week'}</strong>
+        <strong>{refOnly ? 'What should it open?' : 'Add to this module'}</strong>
         <button className="btn icon sm" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={16} />
         </button>
@@ -187,7 +187,7 @@ export function AddSheet({ data, mode = 'item', onPick, onClose, initialTab }: {
                 <Icon name="plus" size={16} />
               </button>
             )}
-            {!listening.length && !q.trim() && <p className="small muted">Type an album or a player to listen to this week.</p>}
+            {!listening.length && !q.trim() && <p className="small muted">Type an album or a player to listen to during this module.</p>}
           </>
         )}
 
@@ -198,7 +198,7 @@ export function AddSheet({ data, mode = 'item', onPick, onClose, initialTab }: {
             <button className="link-row as-button" onClick={() => pick(fundamentalsRoutine(data.settings.sessionMinutes ?? 45))}>
               <span className="grow">
                 <strong>Fundamentals routine</strong>
-                <span className="small muted"> · triads, arpeggios, the idea of the week, a song · every part editable</span>
+                <span className="small muted"> · triads, arpeggios, the idea of the module, a song · every part editable</span>
               </span>
               <Icon name="plus" size={16} />
             </button>

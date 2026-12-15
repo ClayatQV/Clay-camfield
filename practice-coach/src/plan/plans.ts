@@ -65,7 +65,7 @@ export type Plan = {
   current: number
   status: PlanStatus
   notes?: string
-  /** days on one week before Today nudges, or null for never */
+  /** days on one module before Today nudges, or null for never */
   nudgeDays: number | null
   /** the day `current` was last set, for the nudge and for "this week" minutes */
   currentSince: DayKey | null
@@ -333,7 +333,7 @@ export function fundamentalsRoutine(minutes = 45): Item {
     [
       makePart('Triads · G–B–E · cycle of 4ths', 10, labRef('mode=chords&root=C&type=maj&voicing=close3&set=GBE&move=c4&zone=mid'), { sub: 'Nearest inversion each time. Say the chord tones out loud.' }),
       makePart('maj7 arpeggios through the cycle', 10, labRef('mode=arpeggios&root=C&type=maj7&pos=5&move=c4&pat=ud'), { sub: 'With the click, two octaves where possible.' }),
-      makePart('The idea of the week', 10, null, { sub: 'Open the week’s concept or lesson and work the one thing.' }),
+      makePart('The idea of the module', 10, null, { sub: 'Open the module’s concept or lesson and work the one thing.' }),
       makePart('A song', 15, null, { sub: 'Take it to real music: melody first, then solo with only what you practised.' }),
     ],
     minutes,

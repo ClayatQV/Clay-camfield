@@ -68,7 +68,7 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
           <span className="eyebrow">A draft is waiting</span>
           <strong>{data.planDraft.title}</strong>
           <span className="small muted">
-            {data.planDraft.weeks.length} {data.planDraft.weeks.length === 1 ? 'week' : 'weeks'} · open it to edit or start it ›
+            {data.planDraft.weeks.length} {data.planDraft.weeks.length === 1 ? 'module' : 'modules'} · open it to edit or start it ›
           </span>
         </a>
       )}
@@ -84,8 +84,8 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
         >
           <textarea className="input" rows={2} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Anything: “diminished sounds”, “Wes octaves”, “comping behind a singer”, “Giant Steps”…" aria-label="What do you want to work on?" />
           <div className="row-between">
-            <div className="seg" role="group" aria-label="Weeks">
-              <button type="button" aria-pressed={weeks === null} onClick={() => setWeeks(null)} title="The coach picks how many weeks">
+            <div className="seg" role="group" aria-label="Modules">
+              <button type="button" aria-pressed={weeks === null} onClick={() => setWeeks(null)} title="The coach picks how many modules">
                 auto
               </button>
               {[1, 2, 3, 4].map((n) => (
@@ -99,7 +99,7 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
             </button>
           </div>
         </form>
-        {busy && <p className="small muted">The coach is writing a first pass: 20–40 s. You change anything after.</p>}
+        {busy && <p className="small muted">The coach is writing a first pass: about a minute, sometimes two. You change anything after.</p>}
         {err && <p className="small" style={{ color: 'var(--danger, #b4473a)' }}>{err}</p>}
         {!ai.loading && !ai.configured && <p className="small muted">The coach is off here (no key or no passcode). The suggested starts and the map work without it.</p>}
       </section>
@@ -136,7 +136,7 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
               <strong>{s.title}</strong>
               <span className="small muted">
                 {' '}
-                · {s.weeks} {s.weeks === 1 ? 'week' : 'weeks'}
+                · {s.weeks} {s.weeks === 1 ? 'module' : 'modules'}
               </span>
               <p className="small muted" style={{ margin: '2px 0 0' }}>
                 {s.blurb}
@@ -179,7 +179,7 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
                 <strong>{p.title}</strong>
                 <span className="small muted">
                   {' '}
-                  · week {p.current + 1} of {p.weeks.length}
+                  · module {p.current + 1} of {p.weeks.length}
                   {p.source === 'migrated' ? ' · from before' : ''}
                 </span>
               </span>
@@ -199,7 +199,7 @@ export function StartPlan({ query }: { query: URLSearchParams }) {
       )}
 
       <p className="small muted">
-        <Icon name="plan" size={14} /> A plan is weeks of things to open; nothing in it is locked. The coach’s draft is a first pass you switch in and out of.
+        <Icon name="plan" size={14} /> A plan is modules of things to open; nothing in it is locked. The coach’s draft is a first pass you switch in and out of.
       </p>
     </div>
   )

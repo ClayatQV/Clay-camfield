@@ -1,6 +1,7 @@
 /**
- * One place that talks to Claude. Structured outputs (zod), prompt caching on
- * the system prompt, server-side refusal fallbacks on by default, and errors
+ * One place that talks to Claude. Structured outputs (zod schema, parsed here
+ * so a cut-off answer is reported as such), streaming, prompt caching on the
+ * system prompt, server-side refusal fallbacks on by default, and errors
  * mapped to something the app can show.
  */
 import Anthropic from '@anthropic-ai/sdk'
@@ -40,39 +41,75 @@ function mapError(e: unknown): AiError {
   return new AiError(500, `Unexpected AI error (${msg.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 200)}).`, true)
 }
 
+/**
+ * The JSON-schema output format for a zod schema, without the SDK's own
+ * parser. The SDK parses the answer the moment it arrives and throws on a
+ * cut-off one before anyone can read the stop reason (Clay hit exactly that on
+ * the first live plan draft: "failed to parse structured output … unterminated
+ * string"). Reading it ourselves in readStructured() turns that into a plain
+ * "ran out of room" the player can act on.
+ */
+function formatFor<S extends z.ZodType>(schema: S): { type: 'json_schema'; schema: Record<string, unknown> } {
+  return { type: 'json_schema', schema: betaZodOutputFormat(schema).schema }
+}
+
+type Finished = { stop_reason: string | null; content: ReadonlyArray<{ type: string; text?: string }> }
+
+/**
+ * Read a structured answer out of a finished message: the stop reason first
+ * (a cut-off answer is a budget problem, not a parse problem, and a blind
+ * retry with the same budget fails the same way), then the JSON, then the
+ * schema. Pure, so it is tested without a key.
+ */
+export function readStructured<S extends z.ZodType>(res: Finished, schema: S): z.infer<S> {
+  if (res.stop_reason === 'refusal') throw new AiError(422, 'The AI declined this request.')
+  if (res.stop_reason === 'max_tokens') throw new AiError(502, 'The AI ran out of room before it finished writing. Ask for less at once (fewer modules, a shorter note) and try again.', false)
+  const text = res.content
+    .filter((b) => b.type === 'text' && typeof b.text === 'string')
+    .map((b) => b.text as string)
+    .join('')
+  if (!text.trim()) throw new AiError(502, 'The AI sent an empty answer. Try again.', true)
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    throw new AiError(502, 'The AI answer could not be read. Try again.', true)
+  }
+  const check = schema.safeParse(raw)
+  if (!check.success) throw new AiError(502, 'The AI answer had the wrong shape. Try again.', true)
+  return check.data
+}
+
 export async function ask<S extends z.ZodType>(opts: {
   system: string
   user: string
   schema: S
   effort: Effort
   maxTokens?: number
-  /** Fast mode: ~2.5× output speed at higher per-token price; for long structured results that must beat a function timeout. */
+  /** Fast mode: ~2.5× output speed at a higher per-token price; for long structured results the player is waiting on. */
   fast?: boolean
 }): Promise<z.infer<S>> {
   if (!process.env.ANTHROPIC_API_KEY) throw new AiError(503, 'The AI coach is not set up on the server yet (no API key).')
   const c = getClient()
-  let res
+  let res: Finished
   try {
-    res = await c.beta.messages.parse({
+    // Streamed: the request timeout then covers only the connection, so a long
+    // answer (a plan draft can take a minute or two) is never cut off by it.
+    const stream = c.beta.messages.stream({
       model: MODEL,
       max_tokens: opts.maxTokens ?? 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system: [{ type: 'text', text: opts.system, cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: opts.user }],
-      output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
+      output_config: { effort: opts.effort, format: formatFor(opts.schema) },
       ...(opts.fast ? { speed: 'fast' as const } : {}),
     })
+    res = await stream.finalMessage()
   } catch (e) {
     throw mapError(e)
   }
-  if (res.stop_reason === 'refusal') throw new AiError(422, 'The AI declined this request.')
-  if (res.stop_reason === 'max_tokens') throw new AiError(502, 'The AI answer was cut off. Try again.', true)
-  const parsed = res.parsed_output
-  if (!parsed) throw new AiError(502, 'The AI answer could not be read. Try again.', true)
-  const check = opts.schema.safeParse(parsed)
-  if (!check.success) throw new AiError(502, 'The AI answer had the wrong shape. Try again.', true)
-  return check.data
+  return readStructured(res, opts.schema)
 }
 
 /**
@@ -124,7 +161,7 @@ export async function askWeb<S extends z.ZodType>(opts: {
           messages,
           tools,
           thinking: { type: 'adaptive' },
-          output_config: { effort: opts.effort, format: betaZodOutputFormat(opts.schema) },
+          output_config: { effort: opts.effort, format: formatFor(opts.schema) },
           ...(container ? { container } : {}),
         },
         { timeout: left, maxRetries: 0 },
@@ -145,13 +182,7 @@ export async function askWeb<S extends z.ZodType>(opts: {
       messages.push({ role: 'assistant', content: res.content })
       continue
     }
-    if (res.stop_reason === 'refusal') throw new AiError(422, 'The AI declined this request.')
-    if (res.stop_reason === 'max_tokens') throw new AiError(502, 'The AI answer was cut off. Try again.', true)
-    const parsed = res.parsed_output
-    if (!parsed) throw new AiError(502, 'The AI answer could not be read. Try again.', true)
-    const check = opts.schema.safeParse(parsed)
-    if (!check.success) throw new AiError(502, 'The AI answer had the wrong shape. Try again.', true)
-    return { data: check.data, searches, fetches }
+    return { data: readStructured(res, opts.schema), searches, fetches }
   }
   throw new AiError(504, 'The check ran out of time before it finished. Try again; a second run is often quicker.', true)
 }
