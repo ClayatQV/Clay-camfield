@@ -38,6 +38,11 @@ then `practice-coach/DECISIONS.md` (why things are the way they are) and
 - **Every point of a plan is customizable** (Dec 15): the coach's draft is a first pass ("if the AI
   makes it and it's 70% there you can switch things in and out and make it perfect for you").
   Nothing in a plan, starter, routine or suggestion is locked; every field is tap-to-edit.
+- **Any concept, theory or technique on guitar** (Dec 15): the plan must be able to go into anything
+  he can name. Major groups: theory, harmony, rhythm, melody, solos (plus technique, fretboard, ear,
+  repertoire, players as proposed). A fixed menu of starter plans is not the design.
+- **A right turn on a dime** (Dec 15): from anywhere he can switch to practising anything else with
+  no friction; it counts, nothing is ever "incomplete", and the plan follows him, not the reverse.
 - **Secrets never go in chat or in files.** The passcode and API key live in Vercel. Test scripts
   read `PASS` from the environment.
 - Clay's notes often arrive as **Plaud voice recordings**; when he says "look at my Plaud" use the

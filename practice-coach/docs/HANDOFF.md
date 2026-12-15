@@ -146,8 +146,11 @@ extend, pause, switch), started from five starter plans, a typed goal the coach 
 assessment; Today lists the week's items with counted time; the coach suggests one routine a day;
 concept pages with licks and the assistant come after. Sketched with wireframes for Clay (artifact
 "Plan editor sketch"). Clay's rule after seeing it: **every point of a plan is customizable**; the
-coach's draft is a first pass he switches things in and out of. The doc has the list of every point
-and how it is edited; the remaining decisions are at the end. Nothing built.
+coach's draft is a first pass he switches things in and out of; **any concept, theory or technique
+on guitar** (a concept map: Theory, Harmony, Rhythm, Melody, Solos, Technique, Fretboard, Ear,
+Repertoire, Players, plus typing anything); and **a right turn on a dime** (a "practice anything" box
+on Today, nothing ever "incomplete"). The doc has the list of every point and how it is edited, the
+map, and the remaining decisions at the end. Nothing built.
 
 `docs/plans/adaptive-assessment.md`: replace the fixed assessment script with a skill map, a
 target built from the player's vision, adaptive question choice on a 6-step mastery scale, and
