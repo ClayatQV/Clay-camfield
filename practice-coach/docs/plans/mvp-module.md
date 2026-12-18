@@ -34,6 +34,10 @@ Then, later, **routines** built from modules.
 
 ## One naming decision to make
 
+**Decided Dec 18: Clay said "Yes, merge them."** A module now carries its concept (`Week.concept`),
+the concept page is the module, the module's items are what sits on top of it for him
+(DECISIONS, "a module is one concept page"). The paragraph below is kept as the reasoning.
+
 Today the app's **module** is a unit of a plan (about a week of items, no dates, progress bar), and
 a **concept** page is a separate, mostly empty screen. In the recording a module *is* a concept
 lesson with the six layers. The first live draft from the deployed coach (below) already writes
@@ -59,7 +63,7 @@ claim written from memory), no backing track beyond the one-line vamp.
 
 ## Checklist (edit, strike, reorder)
 
-1. ~~**The module as a stored concept with six layers.**~~ Built Dec 18 night (DECISIONS, "written in six layers"); the module/concept merge itself is still a question for Clay. Types, store slice, migration of today's
+1. ~~**The module as a stored concept with six layers.**~~ Built Dec 18 night (DECISIONS, "written in six layers"); the module/concept merge built the same night ("a module is one concept page"). Types, store slice, migration of today's
    items into layers, and a `concept` route in the one function that writes layers 0, 1, 2 and 4
    (text, Lab presets, use-case progressions, case studies with the bar). The concept page shows
    them in order, each collapsible and skippable; plan items of kind concept open it; "Not on the

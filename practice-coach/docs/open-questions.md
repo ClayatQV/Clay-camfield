@@ -169,10 +169,9 @@ and what is left for him to edit.
 
 ## Dec 18 (night): after step 1 of the MVP module
 
-- **Module = concept?** The recommendation in `docs/plans/mvp-module.md`: a plan is a list of
-  modules and a module is one concept page in six layers (the draft already writes one concept per
-  module). Not done yet; today a module's concept item opens the page. Say yes and the plan
-  editor's items become the page's layers.
+- ~~**Module = concept?**~~ Clay, Dec 18: "Yes, merge them." Built the same night (DECISIONS,
+  "a module is one concept page"): a module carries its concept, the page is the module, the
+  items are what sits on top of it.
 - **Editing the page's words.** Today a layer is rewritten with a note; its sentences are not
   tap-to-edit yet (the plan editor's rule). Wanted, or is "rewrite with a note" enough for a page
   that is the same for everyone?

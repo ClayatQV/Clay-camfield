@@ -355,3 +355,35 @@ the player's genres steering only which use cases and recordings lead. Step 1 bu
   things; the recommendation to make them one is in `docs/open-questions.md` for Clay.
 - The inline Lab (concept page, ear guide) gained the twelve-key row from Dec 18.
 
+
+## Dec 18 (late): a module is one concept page
+
+Clay, asked the naming question from `docs/plans/mvp-module.md`: **"Yes, merge them."** Before
+this a plan's module was a list of items and a concept page a separate screen; now a module *is* a
+concept, and its items are only what sits on top of the page for this player.
+
+- **`Week.concept`** (a slug) is the module's concept page. The six layers are not copied into the
+  plan: the page is stored once in `concepts` and every module that names it shows the same page
+  (the same for every player, as he dictated). A module's `items` keep their job for what is
+  his alone: one routine for one sitting, a song or lesson to learn fully, a listen pick, a
+  done-when note. The code's field stays `weeks`; the word the player reads stays "module".
+- **Old plans migrate themselves.** A saved module with no `concept` field takes the slug of its
+  first concept item and drops that item during `normalize`; a module saved with `concept: null`
+  stays without one (the player cleared it). The hand-written starters build the same way
+  (`withConcepts`); the two modules that had no concept item ("ii–V–I · on a tune", "Chord melody ·
+  your arrangement") were given one by hand.
+- **The coach writes one concept per module** (`plan-draft` schema and prompt) and no concept or
+  lab items, because the page has the shapes; a second concept may still be an item when a module
+  truly needs two. Verified live after the deploy: three modules, each with a concept and four
+  items (routine, song or lesson, listen, done-when), 24 s.
+- **One card for the module's face.** `ModuleConcept` on Today, the Plan face, the module editor
+  and the draft: the concept's name and first line, six layer chips that open the page at that
+  layer (`/concept/<slug>?layer=<id>`), the minutes counted on the page. The editor gets a
+  Concept field: type any concept on guitar (any slug gets a page) or pick from the map, or none.
+- **The page knows when it is the module.** "Your module" sits under the title with the module's
+  items and "Done with this module"; a module with no concept yet gets "Make this the module's
+  concept" (which also drops a duplicate concept item). Module minutes now include time on the
+  page (`weekMinutes`).
+- Not changed on purpose: the plan editor's item kinds (a concept item still exists for a second
+  concept); the page's own words are still rewritten with a note rather than edited inline (open
+  question).

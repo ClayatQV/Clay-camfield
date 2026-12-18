@@ -4,8 +4,8 @@ Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after
 shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, 2026-12-15 after
 the quiet-down pass (chime, one Practice tab, counted time), and again 2026-12-15 (late) after
 phase 1 of the plan editor shipped, and 2026-12-15 (night) after Clay's first live try of it (the
-draft failure fixed, the unit renamed "module"), and 2026-12-18 after the Lab key row, the held
-loop chords and the key swap, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
+draft failure fixed, the unit renamed "module"), 2026-12-18 after the Lab key row, the held
+loop chords and the key swap, and 2026-12-18 (late) after the concept page became the module, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -64,8 +64,15 @@ video or the ear page, a backing form); any layer rewrites alone with a note; Sk
 and is remembered. Verified: unit tests, the `concept-smoke` browser run (stubbed route), the live
 route for "diminished" (43 s, content on the mark: ♯iv° between IV and I, the gospel walk-up, the
 rootless V7♭9, Django's E7 bars) and a live phone-browser walk on a fresh slug.
-**The live cross-check and the live `plan-draft` route have still not been run from here; Clay is
-retrying the draft; the held loop has not been heard from here.**
+Dec 18, late: **a module is one concept page** (DECISIONS, "a module is one concept page"; Clay:
+"Yes, merge them"): `Week.concept` names the page, old plans and starters derive it from their
+concept item, the coach writes one concept per module and only the player's own items on top
+(routine, song, listen, done-when), a `ModuleConcept` card with six layer chips sits on Today, the
+Plan face, the editor and the draft, and the page shows "Your module" when it is the current
+module. Verified: 146 unit tests, `tsc -b`, both smokes with no page errors, the live `plan-draft`
+route on build 88ee4cc (3 modules, each with a concept, 24 s).
+**The live cross-check has still not been run from here; the held loop has not been heard from
+here.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -174,8 +181,10 @@ A Vercel deploy from a push to `main` takes about a minute.
 0. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
    tabs with playback through the tone engine and a reference-recording search; then step 3
    (backing forms are already there as loops; a YouTube backing-track search is the second option)
-   and step 4 (live content checks across several concepts, then prompt tuning). Ask Clay first
-   about module = concept (open-questions, Dec 18 night).
+   and step 4 (live content checks across several concepts, then prompt tuning: the tritone page
+   had "Players get wrong:" twice and a use case repeated as a backing form). Module = concept is
+   decided and built; next is for Clay to open a plan on his phone and say what the module card
+   is missing.
 1. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
    `key: "ok"` with `build` equal to the latest commit on `main`; if it says `invalid`, the variable
    is wrong; if `build` is stale, the redeploy has not landed. Then Clay deletes the old key.
