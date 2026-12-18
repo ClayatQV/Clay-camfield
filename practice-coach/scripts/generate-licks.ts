@@ -68,9 +68,9 @@ const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)
 async function gather(kind: 'demo' | 'lick', want: number, styles: StyleTag[], avoid: Set<string>): Promise<Gen[]> {
   const kept: Gen[] = []
   let round = 0
-  while (kept.length < want && round < 3) {
+  while (kept.length < want && round < 6) {
     round++
-    const count = Math.min(12, want - kept.length + (kind === 'lick' ? 2 : 0))
+    const count = Math.min(kind === 'lick' ? 4 : 3, want - kept.length)
     log(`${kind}s: asking for ${count} (round ${round})`)
     stats.asked += count
     stats.calls++

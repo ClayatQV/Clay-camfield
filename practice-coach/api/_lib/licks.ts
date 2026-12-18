@@ -124,6 +124,6 @@ export async function generateLicks(req: LickGenRequest): Promise<{ licks: Gener
     ? `Write ${req.count} DEMO lines: the plainest possible statement of the rule. Mostly the B°7 arpeggio in order (up or down) over the V7, the ♭9 (A♭) clearly heard, one simple resolution to a chord tone of the final chord. Quarter and eighth notes only. These are the "watch the rule work" lines before the licks.`
     : `Write ${req.count} LICKS in these styles, spread across them: ${req.styles.join(', ')}. Order them simple to complex.`
   const user = `${what}\nFRAMES (write over these; name the frame id per lick):\n${framesText(req.frames)}\n${req.avoid.length ? `ALREADY HAVE these pitch sequences (MIDI numbers in order); do not repeat them: ${req.avoid.join(' / ')}\n` : ''}${req.note ? `NOTE: ${req.note}\n` : ''}\nReturn the licks.`
-  const out = await ask({ system, user, schema: WriteOut, effort: 'high', maxTokens: 16_000 })
+  const out = await ask({ system, user, schema: WriteOut, effort: 'high', maxTokens: 24_000 })
   return { licks: out.licks.map((l) => finish(l, req.frames)).filter((x): x is GeneratedLick => !!x) }
 }
