@@ -49,8 +49,15 @@ when it is dead. Clay put a new key into Vercel on Dec 18; this session pushed a
 redeploy that makes an env-var change take effect, and `health` now also reports `build` (the short
 commit Vercel deployed) so a redeploy can be seen landing from outside. Still Clay's: delete the old
 key in the Console once `key: "ok"` is confirmed on the new build.
-**The live cross-check and the live `plan-draft` route have still not been run with a real key from
-here; Clay is retrying the draft; the held loop has not been heard from here.**
+Dec 18, evening: **this session can now call the deployed AI routes** (DECISIONS, "the session
+tests the live site"): the passcode is a network secret on the Clay-camfield cloud environment, the
+proxy injects it as `Authorization: Bearer` into requests to the live host, and `checkPasscode`
+accepts that header beside `x-passcode`. Verified: `POST /api/auth` with no header of our own
+returned ok on build 2948c6f. Clay's Dec 18 MVP recording (Plaud "Guitar Coach MVP Scope") is the
+brief for what comes next: content generation (Lab, lessons, transcriptions, accountability) dialed
+in for him first, assessment maybe later; a checklist from it is the next deliverable.
+**The live cross-check and the live `plan-draft` route have still not been run from here; Clay is
+retrying the draft; the held loop has not been heard from here.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).

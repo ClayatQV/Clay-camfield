@@ -311,3 +311,16 @@ Same day, after the swap: `health` also returns `build`, the short commit Vercel
 deployment, and from outside there was no way to tell whether one had happened: `key: "ok"` on the
 old instance only proved the old key was still alive. Now a redeploy is visible as a new `build`,
 and a push of a real commit is the way this session forces one.
+
+## Dec 18 (evening): the session tests the live site, with the passcode as a bearer token
+
+Clay wants the lesson workflow and the coach's content proven to work, not unit-tested. No session
+has ever been able to call Anthropic from the cloud container: an Anthropic key cannot be stored as
+a network secret there, and a plain env var would be readable by every command in the session. So
+the test target is the **deployed site itself**, the same path the phone takes, with Clay's real
+key and Vercel's real timeouts. The passcode is stored as a network secret on the Clay-camfield
+cloud environment; the proxy adds it as `Authorization: Bearer …` to requests to the live host and
+nothing else, and no file or chat message carries it. `checkPasscode` therefore accepts that header
+as well as the app's own `x-passcode` (tested in `http.test.ts`). The app keeps sending `x-passcode`.
+Same-day note: the passcode was typed into the chat once while setting this up; it should be
+rotated in Vercel (and in the app and the secret) after the testing pass.

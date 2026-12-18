@@ -154,3 +154,15 @@ and what is left for him to edit.
     his browser for it; a cloud session cannot reach his computer, and the key must not pass through
     chat anyway, so he did the clicks. The session pushed a commit to force the redeploy and checks
     `health` for `key: "ok"` on the new `build`. **Still to do: delete the old key in the Console.**
+
+## Dec 18 (evening): the MVP recording and the live-test setup
+
+- **Rotate `APP_PASSCODE`** after the live testing pass: it was typed into the chat once. New value
+  in Vercel → redeploy → type it into the app's Assessment/Settings passcode field → update the
+  "Practice Coach passcode" network secret on the Clay-camfield cloud environment.
+- **Delete the old Anthropic key** in the Console (the new one is live and verified).
+- **MVP scope (Plaud "12-18 Voice Memo: Guitar Coach MVP Scope"):** a guitar practice
+  content-generating app: the Lab fretboards, the lessons it gives, the transcriptions, and practice
+  accountability with analytics; dialed in for Clay first; the assessment is possibly not essential
+  for the MVP. He wants the lesson workflow and the AI content functioning correctly before UI. A
+  checklist from this is the next deliverable for him to edit.
