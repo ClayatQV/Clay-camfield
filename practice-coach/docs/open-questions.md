@@ -166,3 +166,20 @@ and what is left for him to edit.
   accountability with analytics; dialed in for Clay first; the assessment is possibly not essential
   for the MVP. He wants the lesson workflow and the AI content functioning correctly before UI. A
   checklist from this is the next deliverable for him to edit.
+
+## Dec 18 (night): after step 1 of the MVP module
+
+- **Module = concept?** The recommendation in `docs/plans/mvp-module.md`: a plan is a list of
+  modules and a module is one concept page in six layers (the draft already writes one concept per
+  module). Not done yet; today a module's concept item opens the page. Say yes and the plan
+  editor's items become the page's layers.
+- **Editing the page's words.** Today a layer is rewritten with a note; its sentences are not
+  tap-to-edit yet (the plan editor's rule). Wanted, or is "rewrite with a note" enough for a page
+  that is the same for everyone?
+- **Licks (layer 3):** how many to start, a few per genre (Dec 18) or about ten (Dec 15)? Tabs
+  only first, notation later?
+- **The page writes itself on first open** (about 45 s, roughly the cost of a draft). Fine, or
+  should it wait for a tap?
+- **Rotate `APP_PASSCODE`** (typed into chat once today) and **delete the old Anthropic key**:
+  both still to do.
+

@@ -59,7 +59,7 @@ claim written from memory), no backing track beyond the one-line vamp.
 
 ## Checklist (edit, strike, reorder)
 
-1. **The module as a stored concept with six layers.** Types, store slice, migration of today's
+1. ~~**The module as a stored concept with six layers.**~~ Built Dec 18 night (DECISIONS, "written in six layers"); the module/concept merge itself is still a question for Clay. Types, store slice, migration of today's
    items into layers, and a `concept` route in the one function that writes layers 0, 1, 2 and 4
    (text, Lab presets, use-case progressions, case studies with the bar). The concept page shows
    them in order, each collapsible and skippable; plan items of kind concept open it; "Not on the

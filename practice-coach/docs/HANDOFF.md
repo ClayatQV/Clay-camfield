@@ -55,7 +55,15 @@ proxy injects it as `Authorization: Bearer` into requests to the live host, and 
 accepts that header beside `x-passcode`. Verified: `POST /api/auth` with no header of our own
 returned ok on build 2948c6f. Clay's Dec 18 MVP recording (Plaud "Guitar Coach MVP Scope") is the
 brief for what comes next: content generation (Lab, lessons, transcriptions, accountability) dialed
-in for him first, assessment maybe later; a checklist from it is the next deliverable.
+in for him first, assessment maybe later. His second recording dictated the structure of every
+module (six layers, same for every player, every layer skippable): `docs/plans/mvp-module.md`.
+Dec 18, night: **step 1 built and live** (DECISIONS, "written in six layers"): the concept page
+writes itself on first open through the new `concept` route and stores five layers (what it is,
+shapes in the Lab, comping use cases that loop, case-study recordings that open the tabs, the
+video or the ear page, a backing form); any layer rewrites alone with a note; Skip folds a layer
+and is remembered. Verified: unit tests, the `concept-smoke` browser run (stubbed route), the live
+route for "diminished" (43 s, content on the mark: ♯iv° between IV and I, the gospel walk-up, the
+rootless V7♭9, Django's E7 bars) and a live phone-browser walk on a fresh slug.
 **The live cross-check and the live `plan-draft` route have still not been run from here; Clay is
 retrying the draft; the held loop has not been heard from here.**
 
@@ -163,6 +171,11 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
+0. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
+   tabs with playback through the tone engine and a reference-recording search; then step 3
+   (backing forms are already there as loops; a YouTube backing-track search is the second option)
+   and step 4 (live content checks across several concepts, then prompt tuning). Ask Clay first
+   about module = concept (open-questions, Dec 18 night).
 1. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
    `key: "ok"` with `build` equal to the latest commit on `main`; if it says `invalid`, the variable
    is wrong; if `build` is stale, the redeploy has not landed. Then Clay deletes the old key.

@@ -19,6 +19,7 @@ node scripts/smoke/listen-smoke.cjs path/to/song.wav   # the listener: upload a 
 node scripts/smoke/dec14-smoke.cjs     # video transport + Big mode, Lab frame height, chords per lyric line, cross-check review (stub), setlist drag/timing, print the set
 node scripts/smoke/dec15-smoke.cjs     # six-tab nav + Practice faces, Library without filters, a stale draft settling itself, the chime switch, counted time on a lesson page
 node scripts/smoke/plans-smoke.cjs     # plans of weeks: migration, Start a plan, a suggested start → draft → week editor → running, Today, a routine part, a concept page, a typed goal (stubbed plan-draft)
+node scripts/smoke/concept-smoke.cjs   # the concept page (Dec 18): writes itself through a stubbed /api/concept, six layers, Lab inline with keys, loops, case links, Skip survives a reload, one-layer rewrite with a note, AI-off fallback
 ```
 
 `listen-smoke.cjs` runs the real chord model and beat tracker in headless Chromium (10–20 s a song).

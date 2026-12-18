@@ -324,3 +324,34 @@ nothing else, and no file or chat message carries it. `checkPasscode` therefore 
 as well as the app's own `x-passcode` (tested in `http.test.ts`). The app keeps sending `x-passcode`.
 Same-day note: the passcode was typed into the chat once while setting this up; it should be
 rotated in Vercel (and in the app and the secret) after the testing pass.
+
+## Dec 18 (night): the concept page is the MVP module, written in six layers
+
+Clay's two Dec 18 recordings (`docs/plans/mvp-module.md`) made the MVP concrete: every module is
+one concept, built from the ground up in layers anyone can skip, the same for every player, with
+the player's genres steering only which use cases and recordings lead. Step 1 built the page.
+
+- **Stored, not regenerated.** A page is written on first open and kept in a `concepts` slice
+  (slug → page, when each layer was written, which layers the player folded away). Any layer can
+  be rewritten alone with a note; the coach is sent the page as it stands so the new layer fits
+  and does not repeat recordings. A page never rewrites itself.
+- **Five layers from the coach, one placeholder.** `concept` route, one call, ~45 s live:
+  head (one sentence and 3–6 bullets), shapes (Lab presets), uses (comping progressions the vamp
+  loops, with genre), cases (recordings with *where* and `how`), backing (a full form with a
+  task). Licks (layer 3) wait for the tab renderer and the page says so in one line.
+- **Everything checked before it is stored**, on the server (`cleanConceptWrite`, tested): Lab
+  presets against the vocabulary, progressions as chord symbols one bar per "|" with at most two
+  chords a bar, tempos 40–200, sizes capped, duplicate recordings dropped; and again on load
+  (`normConcept`), because the store trusts nothing.
+- **Case studies open the right place**: a recording that matches a library transcription opens
+  the lesson ("Open the tabs"); `how: transcription` opens the song page's in-app video search
+  ("Find the video"); `how: ear` opens the ear page ("By ear").
+- **Skip is a fold, remembered per concept.** Clay: "anyone can skip these at any point". The
+  layer nav at the top dims a folded layer; nothing is deleted.
+- **Fallbacks.** With the AI off the seed's presets stand in for layer 1 and the page says the
+  coach writes it once the AI is set up; a page whose coach-written shapes came back empty also
+  shows the seed's presets. "Not on the map yet" is gone: any slug gets a page.
+- **Not merged yet:** the plan's "module" (a week of items) and the concept page are still two
+  things; the recommendation to make them one is in `docs/open-questions.md` for Clay.
+- The inline Lab (concept page, ear guide) gained the twelve-key row from Dec 18.
+
