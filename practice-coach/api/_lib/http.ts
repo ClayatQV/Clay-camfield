@@ -17,10 +17,18 @@ function same(a: string, b: string): boolean {
   return diff === 0
 }
 
+/** The passcode as the app sends it (x-passcode) or as a standard bearer token (Authorization), for tools that can only set that header. */
+export function passcodeOf(req: Request): string {
+  const own = req.headers.get('x-passcode')
+  if (own) return own
+  const m = /^Bearer\s+(.+)$/i.exec(req.headers.get('authorization') ?? '')
+  return m ? m[1].trim() : ''
+}
+
 export function checkPasscode(req: Request): Response | null {
   const expected = process.env.APP_PASSCODE ?? ''
   if (!expected) return json({ error: 'The server has no APP_PASSCODE set, so the AI coach is off.' }, 503)
-  const got = req.headers.get('x-passcode') ?? ''
+  const got = passcodeOf(req)
   if (!got || !same(got, expected)) return json({ error: 'Wrong passcode.' }, 401)
   return null
 }
