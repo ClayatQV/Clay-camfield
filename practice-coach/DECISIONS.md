@@ -387,3 +387,29 @@ concept, and its items are only what sits on top of the page for this player.
 - Not changed on purpose: the plan editor's item kinds (a concept item still exists for a second
   concept); the page's own words are still rewritten with a note rather than edited inline (open
   question).
+
+## Dec 18 (v0.2, milestone 1): code is the source of truth for every musical fact
+
+Clay's v0.2 brief (`docs/AUDIT-v0.2.md`): v0.1's content did not hold up, because facts came from
+the model's memory. From here nothing on screen may state a musical fact the engine did not
+compute or a creator did not say in their own words.
+
+- **`src/theory/`** is pure functions with tests: notes with spelling kept (A♭ ≠ G♯ as a note,
+  same pitch class), intervals by letter and semitone, chords spelled from a symbol through a
+  degree formula so each tone keeps its letter (B°7 = B D F A♭; the ♭♭7 of B is A♭), scales by the
+  Lab's own ids so "Open in Lab" maps one to one, `degreeOf(note, chord)` ("13", "♭9", "11"),
+  transposition to all twelve keys in Lab spellings, the fretboard (string and fret to pitch,
+  positions, span, playability, rhythm adds up) and the Diminished facts (`diminishedFor('G7')` →
+  B°7, the four equivalents, rootless 7♭9, half-whole and its whole-half twin, the map of a
+  progression's V7s to their °7s).
+- **Two spellings.** Strict letter spelling is kept (F°7 = F A♭ C♭ E𝄫) and the display respells
+  double accidentals and C♭/F♭/B♯/E♯ (F A♭ B D), because that is how a guitarist reads a chord.
+  `chordNotes(chord, strict)` picks.
+- **Tension names depend on the chord kind.** Over a dominant 1→♭9, 3→♯9, 6→♯11, 8→♭13; over a
+  minor 6→♭5 and 8→♭13; over a major 8→♯5 and 10→♭7. Chord tones always use the chord's own name
+  (B°7's A♭ is "°7"). These are conventions, written down in `degrees.ts` so they can be changed
+  in one place.
+- **The vamp parser (`src/lib/vamp.ts`) is not yet on the engine.** It has its own interval table
+  for voicing; moving it onto `parseChord` is a later cleanup, noted in the audit.
+- The brief's required cases are tests: B over D7 = 13, G over Dm7 = 11, G7♭9 without its root =
+  B°7 = A♭°7 = D°7 = F°7, C♯°7 = rootless A7♭9, G half-whole = A♭ whole-half.

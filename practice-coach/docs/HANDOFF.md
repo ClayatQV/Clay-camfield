@@ -74,6 +74,15 @@ route on build 88ee4cc (3 modules, each with a concept, 24 s).
 **The live cross-check has still not been run from here; the held loop has not been heard from
 here.**
 
+**v0.2 began Dec 18, late** with Clay's brief (`docs/AUDIT-v0.2.md` has the audit, the keep /
+replace lists and the nine places the brief and the code disagreed, with the path taken). The
+rule: no musical fact on screen unless code computed it or a creator said it; content is data
+generated offline and checked by code; no AI call when a lesson opens; prove it on Diminished.
+Milestone 1 is done: `src/theory/` (notes, chords, scales, degrees, transposition, fretboard,
+diminished) with 23 tests, including the brief's required cases. Milestones 2–6 are listed at the
+foot of the audit; milestone 2 (content types, the lick generator and validators, the Diminished
+licks) is next.
+
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
 - Branch `claude/sweet-dirac-6w60co` and `main` are identical at the time of writing.
@@ -178,7 +187,14 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-0. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
+0. **v0.2 milestone 2** (`docs/AUDIT-v0.2.md`): `src/content/types.ts` gains Concept, Rule, Lick,
+   Moment, TuneApplication; a `generate-licks` route in the one function plus
+   `npm run generate:licks -- diminished` that calls it, re-runs the validators from `src/theory`
+   (half-whole membership with a ♭9 present, lands on a chord tone of the target on a strong beat,
+   span ≤ 5, playable, rhythm adds up), retries up to 3 times, writes
+   `src/content/generated/diminished.json`, logs the pass rate. Then milestones 3–6 in order.
+   The older plan below (`docs/plans/mvp-module.md`) is superseded where the audit says so.
+0b. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
    tabs with playback through the tone engine and a reference-recording search; then step 3
    (backing forms are already there as loops; a YouTube backing-track search is the second option)
    and step 4 (live content checks across several concepts, then prompt tuning: the tritone page
