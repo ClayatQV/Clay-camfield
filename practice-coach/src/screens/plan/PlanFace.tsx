@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { EditableText } from '../../components/EditableText'
 import { Icon } from '../../components/Icon'
+import { conceptTitle, ModuleConcept } from '../../components/ModuleConcept'
 import { PracticeTabs } from '../../components/PracticeTabs'
 import { toast } from '../../components/Toast'
 import { CoachReview } from '../../components/CoachReview'
@@ -8,7 +9,7 @@ import { formatShort, type DayKey } from '../../lib/dates'
 import { useToday } from '../../lib/hooks'
 import { href, navigate } from '../../lib/router'
 import { activatePlan, addWeek, deletePlan, finishPlan, finishWeek, moveWeek, pausePlan, removeWeek, reopenWeek, setCurrentWeek, setPlanGoal, setPlanNudge, setPlanTitle } from '../../plan/edit'
-import { activePlanOf, currentWeek, daysBetween, itemMinutes, routineMinutes, weekDays, type Plan, type Week } from '../../plan/plans'
+import { activePlanOf, currentWeek, daysBetween, routineMinutes, weekDays, weekMinutes as minutesOnWeek, type Plan, type Week } from '../../plan/plans'
 import { useData, type AppData } from '../../store/store'
 import { ItemRows } from './ItemRows'
 import { StartPlan } from './StartPlan'
@@ -32,7 +33,7 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
   const paused = data.plans.filter((p) => p.status === 'paused')
   const done = data.plans.filter((p) => p.status === 'done')
   const days = weekDays(plan, today)
-  const weekMinutes = week ? week.items.reduce((s, it) => s + itemMinutes(data.timeLog, it, days), 0) : 0
+  const weekMinutes = week ? minutesOnWeek(data.timeLog, week, days) : 0
   const since = plan.currentSince ? daysBetween(plan.currentSince, today).length - 1 : 0
   const nudge = plan.nudgeDays !== null && since >= plan.nudgeDays
   const allDone = plan.weeks.every((w) => w.done)
@@ -63,12 +64,15 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
               Edit
             </a>
           </div>
+          <ModuleConcept week={week} data={data} days={days} />
           <ItemRows plan={plan} week={week} data={data} days={days} today={today} />
           <div className="row-between small muted">
             <span>{weekMinutes ? `${weekMinutes} min on this module so far` : 'Nothing counted on this module yet'}</span>
-            <span>
-              {week.items.filter((i) => i.done).length}/{week.items.length} ticked
-            </span>
+            {week.items.length > 0 && (
+              <span>
+                {week.items.filter((i) => i.done).length}/{week.items.length} ticked
+              </span>
+            )}
           </div>
           <div className="row">
             <button className="btn grow" onClick={() => navigate(`/plan/week/${week.id}`)}>
@@ -193,6 +197,7 @@ function RunningPlan({ plan, data, today }: { plan: Plan; data: AppData; today: 
 }
 
 function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: number; today: DayKey }) {
+  const data = useData()
   const [open, setOpen] = useState(false)
   const current = index === plan.current
   const minutes = week.items.reduce((s, i) => s + (i.kind === 'routine' ? routineMinutes(i) : (i.minutes ?? 0)), 0)
@@ -208,6 +213,7 @@ function WeekRow({ plan, week, index, today }: { plan: Plan; week: Week; index: 
             <strong>{week.title}</strong>
           </div>
           <span className="small muted">
+            {week.concept ? `${conceptTitle(data, week.concept)} · ` : ''}
             {week.items.length} {week.items.length === 1 ? 'item' : 'items'}
             {minutes ? ` · ${minutes} min` : ''}
           </span>

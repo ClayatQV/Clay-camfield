@@ -9,7 +9,7 @@ import { findTranscription } from '../../api/_lib/transcriptions'
 import { LESSONS } from '../content/lessons'
 import type { DayKey } from '../lib/dates'
 import type { AppData } from '../store/store'
-import { conceptRef, earRef, labRef, makeItem, makePart, makePlan, makeWeek, slugify, songRef, type Item, type Part, type Plan, type Week } from './plans'
+import { conceptRef, conceptSlugOf, earRef, labRef, makeItem, makePart, makePlan, makeWeek, slugify, songRef, type Item, type Part, type Plan, type Week } from './plans'
 
 function songItemRef(s: { title: string; artist: string; how: 'transcription' | 'ear' | null }): string {
   const t = findTranscription(s.title, s.artist)
@@ -48,7 +48,10 @@ export function itemFromDraft(it: PlanDraftItem): Item | null {
 }
 
 export function weekFromDraft(w: PlanDraft['weeks'][number]): Week {
-  return makeWeek(w.title, w.why, w.items.map(itemFromDraft).filter((i): i is Item => !!i))
+  const slug = slugify(w.concept || w.title)
+  // The module is its concept; an item for that same concept would only repeat the page.
+  const items = w.items.map(itemFromDraft).filter((i): i is Item => !!i && !(i.kind === 'concept' && conceptSlugOf(i) === slug))
+  return makeWeek(w.title, w.why, items, slug)
 }
 
 export function planFromDraft(d: PlanDraft, source: Plan['source'], today: DayKey): Plan {

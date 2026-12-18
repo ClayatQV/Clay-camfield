@@ -9,7 +9,7 @@ import { defaultData, normalize, setData, getData } from '../store/store'
 import { startPart } from '../store/actions'
 import { itemFromDraft, planFromDraft } from './fromDraft'
 import { migrateOldPlans } from './migrate'
-import { conceptRef, findPart, itemHref, itemKeys, itemMinutes, labRef, makeItem, makePart, makePlan, makeWeek, parseRef, refHref, scaleRoutine, songRef } from './plans'
+import { conceptRef, deriveWeekConcept, findPart, itemHref, itemKeys, itemMinutes, labRef, makeItem, makePart, makePlan, makeWeek, parseRef, refHref, scaleRoutine, songRef, weekMinutes } from './plans'
 
 const TODAY = '2026-12-15' as const
 const sameQuery = (q: string | null) => (q === null ? null : [...new URLSearchParams(q)].map(([k, v]) => `${k}=${v}`).sort().join('&'))
@@ -30,7 +30,10 @@ describe('the concept map and the suggested starts only use what the app can ope
       const plan = s.build(TODAY)
       expect(plan.weeks).toHaveLength(s.weeks)
       for (const w of plan.weeks) {
-        expect(w.items.length).toBeGreaterThanOrEqual(3)
+        // Dec 18: a module is its concept page; the concept left the items and sits on the module.
+        expect(w.concept, `${s.id}: ${w.title}`).toBeTruthy()
+        expect(w.items.some((i) => i.ref === conceptRef(w.concept!)), `${s.id}: ${w.title} repeats its concept as an item`).toBe(false)
+        expect(w.items.length).toBeGreaterThanOrEqual(2)
         for (const it of w.items) {
           const refs = [it.ref, ...(it.parts ?? []).map((p) => p.ref)].filter((r): r is string => !!r)
           for (const r of refs) {
@@ -136,8 +139,10 @@ describe('the coach’s draft becomes a plan of the player’s own', () => {
           {
             title: 'The sound',
             why: 'Because.',
+            concept: 'Diminished scale',
             items: [
               { kind: 'concept', title: 'Diminished', sub: null, minutes: 10, concept: 'Diminished scale', lab: null, lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null },
+              { kind: 'concept', title: 'Tritone sub', sub: null, minutes: 10, concept: 'Tritone substitution', lab: null, lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null },
               { kind: 'lab', title: 'E°7', sub: null, minutes: 5, concept: null, lab: 'mode=arpeggios&root=E&type=dim7&pos=7', lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null },
               { kind: 'song', title: 'Satin Doll', sub: 'bridge', minutes: 20, concept: null, lab: null, lesson: null, gig: null, song: { title: 'Satin Doll', artist: 'Joe Pass', how: 'transcription' }, vamp: null, vampBpm: null, parts: null },
               { kind: 'song', title: 'Obscure', sub: null, minutes: 20, concept: null, lab: null, lesson: null, gig: null, song: { title: 'Obscure Tune', artist: 'Nobody', how: 'ear' }, vamp: null, vampBpm: null, parts: null },
@@ -152,13 +157,46 @@ describe('the coach’s draft becomes a plan of the player’s own', () => {
     )
     expect(plan.status).toBe('paused')
     const items = plan.weeks[0].items
+    // The module IS the concept; the item for that same concept is dropped, another concept stays an item.
+    expect(plan.weeks[0].concept).toBe('diminished-scale')
     expect(items.map((i) => i.kind)).toEqual(['concept', 'lab', 'song', 'song', 'routine', 'note'])
-    expect(items[0].ref).toBe('concept:diminished-scale')
+    expect(items[0].ref).toBe('concept:tritone-substitution')
     expect(items[1].ref).toBe('lab:mode=arpeggios&root=E&type=dim7&pos=7')
     expect(items[2].ref).toBe('lesson:joe-pass-satin-doll')
     expect(items[3].ref).toBe('ear:Obscure Tune|Nobody')
     expect(items[4].parts?.map((p) => p.ref)).toEqual(['lab:mode=arpeggios&root=E&type=dim7&pos=7', 'lesson:joe-pass-satin-doll'])
     expect(items[4].parts?.[0]).toMatchObject({ vamp: 'G7 | Cmaj7', vampBpm: 80, minutes: 5 })
     expect(itemFromDraft({ kind: 'lab', title: 'x', sub: null, minutes: null, concept: null, lab: null, lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null })).toBeNull()
+  })
+})
+
+describe('a module is one concept page (Dec 18)', () => {
+  it('derives a legacy module’s concept from its first concept item and drops that item', () => {
+    const week = makeWeek('Dim', 'why', [makeItem('lab', 'E°7', labRef('mode=arpeggios&root=E&type=dim7&pos=7')), makeItem('concept', 'Diminished', conceptRef('diminished')), makeItem('concept', 'Tritone', conceptRef('tritone-substitution'))])
+    const d = deriveWeekConcept(week)
+    expect(d.concept).toBe('diminished')
+    expect(d.items.map((i) => i.ref)).toEqual(['lab:mode=arpeggios&root=E&type=dim7&pos=7', 'concept:tritone-substitution'])
+    // already has one: untouched
+    expect(deriveWeekConcept({ ...week, concept: 'intervals' })).toEqual({ ...week, concept: 'intervals' })
+    // nothing to take: untouched
+    const bare = makeWeek('Bare', '', [makeItem('note', 'Done when')])
+    expect(deriveWeekConcept(bare)).toBe(bare)
+  })
+  it('counts time on the module’s page with its items', () => {
+    const week = makeWeek('Dim', '', [makeItem('lab', 'E°7', labRef('mode=arpeggios&root=E&type=dim7&pos=7'))], 'diminished')
+    const log = { [TODAY]: { auto: { 'concept:diminished': 600, [`item:${week.items[0].id}`]: 300 }, adjust: 0 } } as never
+    expect(weekMinutes(log, week, [TODAY])).toBe(weekMinutes(log, { ...week, concept: null }, [TODAY]) + 10)
+  })
+  it('normalize derives the concept of a saved module that has none', () => {
+    const saved = JSON.parse(JSON.stringify(defaultData()))
+    const week = makeWeek('Dim', '', [makeItem('concept', 'Diminished', conceptRef('diminished')), makeItem('note', 'Done when')])
+    delete (week as Partial<typeof week>).concept
+    saved.plans = [makePlan({ title: 'P', source: 'typed', weeks: [week] }, TODAY)]
+    const n = normalize(saved)
+    expect(n.plans[0].weeks[0].concept).toBe('diminished')
+    expect(n.plans[0].weeks[0].items.map((i) => i.kind)).toEqual(['note'])
+    // a module saved with concept: null stays without one (the player cleared it)
+    saved.plans[0].weeks[0] = { ...week, concept: null }
+    expect(normalize(saved).plans[0].weeks[0].concept).toBeNull()
   })
 })

@@ -197,6 +197,7 @@ export async function planDraft(req: PlanDraftRequest): Promise<PlanDraft> {
   const weeks = (req.fill ? out.weeks.slice(0, 1) : out.weeks.slice(0, req.weeks ?? 8)).map((w) => ({
     title: w.title.trim().slice(0, 120) || 'Module',
     why: w.why.trim().slice(0, 400),
+    concept: (w.concept ?? '').trim().slice(0, 60) || w.title.trim().slice(0, 60) || 'Module',
     items: w.items.slice(0, 12).map((it) => ({
       ...it,
       title: it.title.trim().slice(0, 120),
@@ -225,5 +226,5 @@ export async function planDraft(req: PlanDraftRequest): Promise<PlanDraft> {
           : null,
     })),
   }))
-  return { ...out, title: out.title.trim().slice(0, 120) || req.goal.slice(0, 120), goal: out.goal.trim().slice(0, 300), weeks: weeks.length ? weeks : [{ title: req.goal.slice(0, 120), why: '', items: [] }] }
+  return { ...out, title: out.title.trim().slice(0, 120) || req.goal.slice(0, 120), goal: out.goal.trim().slice(0, 300), weeks: weeks.length ? weeks : [{ title: req.goal.slice(0, 120), why: '', concept: req.goal.slice(0, 60), items: [] }] }
 }

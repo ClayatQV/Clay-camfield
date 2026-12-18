@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ConceptLayer } from '../../api/_lib/schemas'
 import { writeConceptPage } from '../ai/client'
-import { ALL_LAYERS, caseRef, conceptRequest, saveConceptLayers, toggleConceptLayer } from '../ai/concepts'
+import { ALL_LAYERS, caseRef, conceptRequest, LAYER_SLOTS, saveConceptLayers, toggleConceptLayer, type Slot } from '../ai/concepts'
 import { useAiStatus } from '../ai/hooks'
 import { Icon } from '../components/Icon'
 import { InlineLab } from '../components/InlineLab'
@@ -11,8 +11,10 @@ import { conceptBySlug, conceptLabLinks, groupLabel } from '../content/conceptMa
 import { LESSONS } from '../content/lessons'
 import { href } from '../lib/router'
 import { parseVamp } from '../lib/vamp'
-import { addItem, newItem } from '../plan/edit'
+import { addItem, finishWeek, newItem, updateWeek } from '../plan/edit'
 import { activePlanOf, conceptRef, currentWeek, refHref, unslug } from '../plan/plans'
+import { useToday } from '../lib/hooks'
+import { ItemRows } from './plan/ItemRows'
 import { useData, type ConceptPage as Page } from '../store/store'
 
 /**
@@ -24,17 +26,9 @@ import { useData, type ConceptPage as Page } from '../store/store'
  * and stores them; any layer can be rewritten alone with a note. Time here
  * counts under `concept:<slug>`.
  */
-type Slot = ConceptLayer | 'licks'
-const SLOTS: { id: Slot; n: number; title: string }[] = [
-  { id: 'head', n: 0, title: 'What it is' },
-  { id: 'shapes', n: 1, title: 'Under the fingers' },
-  { id: 'uses', n: 2, title: 'Comping use cases' },
-  { id: 'licks', n: 3, title: 'Licks' },
-  { id: 'cases', n: 4, title: 'On the record' },
-  { id: 'backing', n: 5, title: 'Apply it' },
-]
+const SLOTS = LAYER_SLOTS
 
-export function ConceptPage({ slug }: { slug: string }) {
+export function ConceptPage({ slug, query }: { slug: string; query?: URLSearchParams }) {
   const data = useData()
   const st = useAiStatus()
   const seed = conceptBySlug(slug)
@@ -68,9 +62,21 @@ export function ConceptPage({ slug }: { slug: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, page, canWrite])
 
+  const today = useToday()
   const plan = activePlanOf(data)
   const week = currentWeek(plan)
-  const already = week?.items.some((i) => i.ref === conceptRef(slug))
+  const isModule = !!week && week.concept === slug
+  const already = isModule || !!week?.items.some((i) => i.ref === conceptRef(slug))
+
+  // Opened at a layer (the module card's chips): scroll there once the page has rendered,
+  // and again when the coach's text lands and the layout shifts.
+  const layer = query?.get('layer') ?? null
+  const written = page ? Object.keys(page.writtenAt).length : 0
+  useEffect(() => {
+    if (!layer) return
+    const t = window.setTimeout(() => document.getElementById(`layer-${layer}`)?.scrollIntoView({ block: 'start' }), 80)
+    return () => window.clearTimeout(t)
+  }, [layer, slug, written])
   const words = title
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -107,11 +113,53 @@ export function ConceptPage({ slug }: { slug: string }) {
         {page?.head ? <p className="lede">{page.head.line}</p> : seed ? <p className="muted">{seed.sub}</p> : null}
       </div>
 
+      {isModule && plan && week && (
+        <section className="card this-week" aria-label="Your module">
+          <div className="row-between">
+            <div className="grow" style={{ minWidth: 0 }}>
+              <span className="eyebrow">
+                Your module · {plan.current + 1} of {plan.weeks.length}
+              </span>
+              <strong>{week.title}</strong>
+              {week.why && <p className="small muted" style={{ margin: '2px 0 0' }}>{week.why}</p>}
+            </div>
+            <a className="btn sm" href={href(`/plan/week/${week.id}`)}>
+              Edit
+            </a>
+          </div>
+          {week.items.length > 0 ? (
+            <ItemRows plan={plan} week={week} data={data} days={[today]} today={today} />
+          ) : (
+            <p className="small muted">The page is the module. Add a routine, a song or a done-when note under Edit if you want more on it.</p>
+          )}
+          <button
+            className="btn sm done-btn"
+            onClick={() => {
+              finishWeek(plan.id, week.id, today)
+              toast('Module done')
+            }}
+          >
+            <Icon name="check" size={14} /> Done with this module
+          </button>
+        </section>
+      )}
+
       <div className="row wrap">
-        {plan && week && (
+        {plan && week && !isModule && !week.concept && (
+          <button
+            className="btn sm"
+            onClick={() => {
+              updateWeek(plan.id, week.id, (w) => ({ ...w, concept: slug, items: w.items.filter((i) => i.ref !== conceptRef(slug)) }))
+              toast(`${week.title} is now about ${title}`)
+            }}
+          >
+            <Icon name="plus" size={14} /> Make this the module’s concept
+          </button>
+        )}
+        {plan && week && !(!isModule && !week.concept) && (
           already ? (
             <span className="pill">
-              <Icon name="check" size={14} /> In this module
+              <Icon name="check" size={14} /> {isModule ? 'This is your module' : 'In this module'}
             </span>
           ) : (
             <button

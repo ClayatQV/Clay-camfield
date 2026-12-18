@@ -5,7 +5,7 @@
  * Lab presets use only the Lab's vocabulary (a test checks each one).
  */
 import { labQuery, type LabPreset } from '../lib/lab'
-import { conceptRef, labRef, makeItem, makePart, makePlan, makeWeek, songRef, type Item, type Part, type Plan } from '../plan/plans'
+import { conceptRef, labRef, makeItem, makePart, makePlan, makeWeek, songRef, withConcepts, type Item, type Part, type Plan } from '../plan/plans'
 import type { DayKey } from '../lib/dates'
 
 const lab = (p: LabPreset) => labRef(labQuery(p))
@@ -22,6 +22,9 @@ const note = (text: string): Item => makeItem('note', text, null, { sub: 'Done w
 const routine = (title: string, parts: Part[]): Item => makeItem('routine', title, null, { sub: `${parts.reduce((s, p) => s + p.minutes, 0)} min · ${parts.map((p) => p.title.split(' ·')[0].toLowerCase()).join(', ')}`, parts })
 const part = (title: string, minutes: number, ref: string | null, sub?: string, vamp?: string, vampBpm?: number): Part => makePart(title, minutes, ref, { sub, vamp: vamp ?? null, vampBpm: vampBpm ?? null })
 
+/** A starter's concept item becomes the module's concept (Dec 18); the page covers what the item said. */
+const plan = (input: Parameters<typeof makePlan>[0], today: DayKey): Plan => withConcepts(makePlan(input, today))
+
 export type Start = { id: string; title: string; goal: string; weeks: number; blurb: string; build: (today: DayKey) => Plan }
 
 export const STARTS: Start[] = [
@@ -32,7 +35,7 @@ export const STARTS: Start[] = [
     weeks: 1,
     blurb: 'One module, one sound. The scale, the arpeggio, a vamp to loop, a tune that uses it.',
     build: (today) =>
-      makePlan(
+      plan(
         {
           title: 'Diminished: the sound',
           goal: 'Hear the ♭9 and put it in a line: the diminished arpeggio from the 3rd of a dominant, resolved to I.',
@@ -64,7 +67,7 @@ export const STARTS: Start[] = [
     weeks: 3,
     blurb: 'Three modules: guide tones and arpeggios, then enclosures and the bebop scale, then a tune.',
     build: (today) =>
-      makePlan(
+      plan(
         {
           title: 'ii–V language',
           goal: 'Lines over the ii–V–I in every key, from guide tones to bebop vocabulary, used on a tune.',
@@ -91,7 +94,7 @@ export const STARTS: Start[] = [
                 part('Satin Doll · A section', 15, 'lesson:joe-pass-satin-doll', 'Loop the first eight bars; copy one phrase a day.'),
               ]),
             ]),
-            makeWeek('ii–V–I · on a tune', 'Everything from the two weeks, through a whole form, in time.', [
+            makeWeek('ii–V–I · on a tune', 'Everything from the two modules, through a whole form, in time.', [
               lesson('joe-pass-satin-doll', 'Satin Doll · Joe Pass', 'Play the head, then two choruses with only guide tones and enclosures.'),
               song('Autumn Leaves', 'Cannonball Adderley', 'ii–V–Is in two keys'),
               routine('Tune routine', [
@@ -100,7 +103,7 @@ export const STARTS: Start[] = [
                 part('Satin Doll · whole form', 15, 'lesson:joe-pass-satin-doll', 'The head, then the solo, slowed down.'),
               ]),
               note('You can play through Satin Doll with a line on every ii–V, without a chart.'),
-            ]),
+            ], 'ii-v-language'),
           ],
         },
         today,
@@ -113,7 +116,7 @@ export const STARTS: Start[] = [
     weeks: 4,
     blurb: 'Four modules: drop 2 shapes, the melody on top, the bass, then your own arrangement.',
     build: (today) =>
-      makePlan(
+      plan(
         {
           title: 'Chord melody',
           goal: 'Arrange a ballad for one guitar: melody on top, harmony under it, a bass that moves.',
@@ -157,7 +160,7 @@ export const STARTS: Start[] = [
                 part('Play it through', 10, null, 'Slowly, in time, no stopping.'),
               ]),
               note('You can play the ballad through, chord melody, at a steady tempo.'),
-            ]),
+            ], 'chord-melody-arrangements'),
           ],
         },
         today,
@@ -170,7 +173,7 @@ export const STARTS: Start[] = [
     weeks: 2,
     blurb: 'Two modules: the picking, then the phrases, from the Affirmation transcription.',
     build: (today) =>
-      makePlan(
+      plan(
         {
           title: 'Benson phrasing',
           goal: 'The attack and the phrasing behind George Benson’s lines.',
@@ -209,7 +212,7 @@ export const STARTS: Start[] = [
     weeks: 2,
     blurb: 'Two modules: the arpeggio lines, then the octaves, from the Wes transcription.',
     build: (today) =>
-      makePlan(
+      plan(
         {
           title: 'Wes arpeggios and octaves',
           goal: 'Arpeggios that sing and octaves with the thumb.',

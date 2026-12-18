@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { draftPlan } from '../../ai/client'
 import { EditableText } from '../../components/EditableText'
 import { Icon } from '../../components/Icon'
+import { ModuleConcept } from '../../components/ModuleConcept'
 import { toast } from '../../components/Toast'
 import { useToday } from '../../lib/hooks'
 import { href, navigate } from '../../lib/router'
@@ -93,6 +94,7 @@ export function DraftScreen() {
                 Edit
               </a>
             </div>
+            <ModuleConcept week={w} data={data} days={[today]} compact />
             <ul className="item-list compact">
               {w.items.map((it) => (
                 <li key={it.id} className="item-row">

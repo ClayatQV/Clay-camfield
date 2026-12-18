@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { draftPlan } from '../../ai/client'
 import { EditableText } from '../../components/EditableText'
 import { Icon } from '../../components/Icon'
+import { ConceptField, ModuleConcept } from '../../components/ModuleConcept'
 import { toast } from '../../components/Toast'
 import { useToday } from '../../lib/hooks'
 import { href, navigate } from '../../lib/router'
@@ -53,7 +54,7 @@ export function WeekEditor({ weekId, query }: { weekId: string; query: URLSearch
       const res = await draftPlan(draftRequest(data, [plan.title, plan.goal].filter(Boolean).join(' — '), { fill: { title: week.title, why: week.why } }))
       const fresh = weekFromDraft(res.weeks[0])
       const replace = week.items.length > 0 && confirm('Replace what is in this week with the coach’s items? Cancel keeps yours and adds the coach’s after them.')
-      updateWeek(plan.id, week.id, (w) => ({ ...w, title: w.title.trim() || fresh.title, why: w.why.trim() || fresh.why, items: replace ? fresh.items : [...w.items, ...fresh.items] }))
+      updateWeek(plan.id, week.id, (w) => ({ ...w, title: w.title.trim() || fresh.title, why: w.why.trim() || fresh.why, concept: w.concept ?? fresh.concept, items: replace ? fresh.items : [...w.items, ...fresh.items] }))
       toast(`${fresh.items.length} items from the coach · every one editable`)
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'The coach could not write it.')
@@ -69,12 +70,14 @@ export function WeekEditor({ weekId, query }: { weekId: string; query: URLSearch
       </a>
       <div className="screen-head">
         <span className="eyebrow">
-          Week {index + 1} of {plan.weeks.length}
+          Module {index + 1} of {plan.weeks.length}
           {index === plan.current && plan.status === 'active' ? ' · now' : week.done ? ' · done' : ''} · {minutes} min planned
         </span>
         <EditableText as="h1" value={week.title} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, title: v || w.title }))} label="Module title" placeholder="Name the module" />
         <EditableText as="p" className="muted" value={week.why} onSave={(v) => updateWeek(plan.id, week.id, (w) => ({ ...w, why: v }))} label="Why this module" placeholder="Why this module? (tap to write)" multiline />
+        <ConceptField value={week.concept} onChange={(slug) => updateWeek(plan.id, week.id, (w) => ({ ...w, concept: slug }))} />
       </div>
+      {week.concept && <ModuleConcept week={week} data={data} days={[today]} />}
 
       <section className="stack-sm" aria-label="Items">
         {week.items.length === 0 && (

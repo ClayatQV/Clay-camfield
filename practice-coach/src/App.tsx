@@ -105,7 +105,7 @@ export function App() {
       screen = <Plan segments={route.segments.slice(1)} query={route.query} />
       break
     case 'concept':
-      screen = <ConceptPage slug={decodeURIComponent(second ?? '')} />
+      screen = <ConceptPage slug={decodeURIComponent(second ?? '')} query={route.query} />
       break
     case 'lessons':
       screen = second ? <LessonPage id={decodeURIComponent(second)} query={route.query} /> : <Lessons query={route.query} />

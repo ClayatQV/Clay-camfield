@@ -52,7 +52,14 @@ export type Item = {
   parts?: Part[]
 }
 
-export type Week = { id: string; title: string; why: string; items: Item[]; done: boolean }
+/**
+ * A module (the field names still say week). Dec 18: a module IS one concept,
+ * `concept` is its page's slug; the page carries the six layers (what it is,
+ * shapes, use cases, licks, recordings, backing) and `items` are the module's
+ * own things on top: the routine, a lesson or song to learn fully, a listen
+ * pick, a done-when note. `concept` null = a module with items only.
+ */
+export type Week = { id: string; title: string; why: string; concept: string | null; items: Item[]; done: boolean }
 
 export type Plan = {
   id: string
@@ -295,8 +302,40 @@ export function makePart(title: string, minutes: number, ref: string | null = nu
   return { id: uid('p'), title: title.trim(), minutes: Math.max(1, Math.round(minutes)), ref, ...extra }
 }
 
-export function makeWeek(title: string, why: string, items: Item[] = []): Week {
-  return { id: uid('w'), title: title.trim(), why: why.trim(), items, done: false }
+export function makeWeek(title: string, why: string, items: Item[] = [], concept: string | null = null): Week {
+  return { id: uid('w'), title: title.trim(), why: why.trim(), concept, items, done: false }
+}
+
+/** The slug of a concept item, or null. */
+export function conceptSlugOf(item: Pick<Item, 'ref'>): string | null {
+  const r = parseRef(item.ref)
+  return r?.kind === 'concept' ? r.id : null
+}
+
+/**
+ * A module written before Dec 18 (or by a starter) carries its concept as an
+ * item; make it the module's concept and drop that one item, which the page
+ * now covers. A module that already has a concept, or none to take, is returned as is.
+ */
+export function deriveWeekConcept(week: Week): Week {
+  if (week.concept) return week
+  const i = week.items.findIndex((it) => it.kind === 'concept' && conceptSlugOf(it))
+  if (i < 0) return week
+  const slug = conceptSlugOf(week.items[i])!
+  return { ...week, concept: slug, items: week.items.filter((_, k) => k !== i) }
+}
+
+export const withConcepts = (plan: Plan): Plan => ({ ...plan, weeks: plan.weeks.map(deriveWeekConcept) })
+
+/** Minutes on a module: its items plus time on its concept page (`concept:<slug>`), over the given days. */
+export function weekMinutes(log: TimeLog, week: Week, days: DayKey[]): number {
+  let m = week.items.reduce((s, it) => s + itemMinutes(log, it, days), 0)
+  if (week.concept) {
+    let secs = 0
+    for (const d of days) secs += log[d]?.auto[`concept:${week.concept}`] ?? 0
+    m += Math.round(secs / 60)
+  }
+  return m
 }
 
 export function makePlan(input: { title: string; goal?: string | null; source: PlanSource; weeks: Week[]; status?: PlanStatus; current?: number; nudgeDays?: number | null; notes?: string }, today: DayKey): Plan {

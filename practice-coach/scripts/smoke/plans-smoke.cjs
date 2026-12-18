@@ -30,6 +30,7 @@ const out = {}
           {
             title: 'The sound',
             why: 'One idea.',
+            concept: 'whole tone',
             items: [
               { kind: 'concept', title: 'Whole tone', sub: null, minutes: 10, concept: 'whole tone', lab: null, lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null },
               { kind: 'lab', title: 'G whole tone', sub: null, minutes: 5, concept: null, lab: 'mode=scales&root=G&scale=whole&pos=3', lesson: null, gig: null, song: null, vamp: null, vampBpm: null, parts: null },
@@ -104,6 +105,11 @@ const out = {}
   out.draftCleared = d2.planDraft
   out.planFaceWeek = await p.locator('.this-week h2').innerText()
   out.planFaceItems = await p.locator('.this-week .item-row').count()
+  // Dec 18: the module is its concept page; the card shows it with six layer chips
+  out.planFaceConcept = await p.locator('.this-week .module-concept strong').first().innerText().catch(() => null)
+  out.planFaceLayers = await p.locator('.this-week .layer-chips .chip').count()
+  out.planFaceModuleHasConcept = d2.plans.find((x) => x.id === d2.activePlanId)?.weeks[0].concept
+  out.planFaceConceptItems = d2.plans.find((x) => x.id === d2.activePlanId)?.weeks[0].items.filter((i) => i.kind === 'concept').length
   out.planWeeks = await p.locator('.week-card').count()
   out.pausedListed = await p.locator('[aria-label="Paused plans"] strong').allInnerTexts()
   await p.screenshot({ path: 'shots/plans-face.png', fullPage: true })
@@ -112,6 +118,14 @@ const out = {}
   await p.goto(`${B}/practice`); await p.waitForTimeout(500)
   out.todayPlanLine = await p.locator('.screen-head a').first().innerText()
   out.todayItems = await p.locator('.this-week .item-row').count()
+  out.todayLayers = await p.locator('.this-week .layer-chips .chip').count()
+  // a layer chip opens the page at that layer
+  await p.locator('.this-week .layer-chips .chip', { hasText: 'Apply it' }).click(); await p.waitForTimeout(600)
+  out.layerUrl = p.url().replace(/.*#/, '')
+  // the last layer sits near the foot of the page, so it can only scroll as far as the page allows
+  out.layerScrolled = await p.evaluate(() => window.scrollY > 100 && (document.getElementById('layer-backing')?.getBoundingClientRect().top ?? 9999) < window.innerHeight)
+  out.moduleOnPage = await p.locator('[aria-label="Your module"] strong').first().innerText().catch(() => null)
+  await p.goto(`${B}/practice`); await p.waitForTimeout(500)
   await p.locator('input[aria-label="Practice anything"]').fill('octaves'); await p.waitForTimeout(200)
   out.anythingHits = await p.locator('.anything-hit strong').allInnerTexts()
   await p.locator('input[aria-label="Practice anything"]').fill('kid charlemagne'); await p.waitForTimeout(200)
@@ -139,7 +153,7 @@ const out = {}
   out.runningPill = await p.locator('.run-pill').count()
   await p.screenshot({ path: 'shots/plans-routine.png', fullPage: true })
 
-  // ---- a concept page: add to this week
+  // ---- a concept page: add to this module (the module already has its concept, so it becomes an item)
   await p.goto(`${B}/concept/whole-tone`); await p.waitForTimeout(500)
   out.conceptH1 = await p.locator('h1').first().innerText()
   out.conceptLabChips = await p.locator('.chips .chip').count()
@@ -147,6 +161,17 @@ const out = {}
   const d4 = await store()
   const act = d4.plans.find((x) => x.id === d4.activePlanId)
   out.conceptAdded = act.weeks[act.current].items.map((i) => i.kind + ':' + i.title).slice(-1)
+  // the module editor shows the concept field; clearing it and setting a new one from the page
+  await p.goto(`${B}/plan/week/${act.weeks[act.current].id}`); await p.waitForTimeout(400)
+  out.editorConcept = await p.locator('button[aria-label="Change the concept"]').innerText()
+  await p.locator('button[aria-label="Change the concept"]').click(); await p.waitForTimeout(100)
+  await p.getByRole('button', { name: 'No concept on this module' }).click(); await p.waitForTimeout(200)
+  out.editorCleared = (await store()).plans.find((x) => x.id === d4.activePlanId).weeks[act.current].concept
+  await p.goto(`${B}/concept/whole-tone`); await p.waitForTimeout(400)
+  await p.getByRole('button', { name: 'Make this the module’s concept' }).click(); await p.waitForTimeout(300)
+  const d4b = (await store()).plans.find((x) => x.id === d4.activePlanId).weeks[act.current]
+  out.madeConcept = d4b.concept
+  out.madeConceptDroppedItem = d4b.items.filter((i) => i.kind === 'concept' && i.title === 'Whole tone').length
   await p.goto(`${B}/concept/some-thing-new`); await p.waitForTimeout(400)
   out.newConceptH1 = await p.locator('h1').first().innerText()
   out.newConceptNote = await p.getByText(/Not on the map yet/).count()
@@ -159,6 +184,8 @@ const out = {}
   out.typedDraftTitle = await p.locator('h1').first().innerText()
   const d5 = await store()
   out.typedDraftItems = d5.planDraft.weeks[0].items.map((i) => `${i.kind}:${i.ref ?? '-'}`)
+  out.typedDraftConcept = d5.planDraft.weeks[0].concept
+  out.draftScreenLayers = await p.locator('.week-card .layer-chips .chip').count()
   await p.screenshot({ path: 'shots/plans-typed-draft.png', fullPage: true })
 
   // ---- Home shows the running plan's week

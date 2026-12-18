@@ -10,7 +10,8 @@ import { isValidKey, todayKey, type DayKey } from '../lib/dates'
 import type { Answers } from '../assessment/types'
 import type { AssessmentResult } from '../assessment/scoring'
 import type { GeneratedPlan } from '../plan/model'
-import type { Item, Part, Plan } from '../plan/plans'
+import type { Item, Part, Plan, Week } from '../plan/plans'
+import { deriveWeekConcept } from '../plan/plans'
 import { migrateOldPlans } from '../plan/migrate'
 import type { AiModule, AiResult, AiScreen, BlockId, ConceptLayer, ConceptWrite, EarGuide, Proposal } from '../../api/_lib/schemas'
 import { CONCEPT_LAYERS } from '../../api/_lib/schemas'
@@ -717,13 +718,18 @@ export function normPlan(v: unknown): Plan | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.title !== 'string' || !Array.isArray(v.weeks)) return null
   const weeks = v.weeks
     .filter((w): w is Record<string, unknown> => isObj(w) && typeof w.id === 'string')
-    .map((w) => ({
-      id: w.id as string,
-      title: str(w.title, 200) || 'Week',
-      why: str(w.why, 600),
-      items: Array.isArray(w.items) ? w.items.map(normItem).filter((i): i is Item => !!i) : [],
-      done: !!w.done,
-    }))
+    .map((w) => {
+      const week: Week = {
+        id: w.id as string,
+        title: str(w.title, 200) || 'Module',
+        why: str(w.why, 600),
+        // undefined = saved before Dec 18: take the concept from its item; null = the player chose none
+        concept: typeof w.concept === 'string' && w.concept ? str(w.concept, 80) : null,
+        items: Array.isArray(w.items) ? w.items.map(normItem).filter((i): i is Item => !!i) : [],
+        done: !!w.done,
+      }
+      return w.concept === undefined ? deriveWeekConcept(week) : week
+    })
   const status = v.status === 'active' || v.status === 'done' ? v.status : 'paused'
   return {
     id: v.id,

@@ -3133,3 +3133,11 @@ select.input {
 .case { padding: 0.5rem 0; border-top: 1px solid var(--line); }
 .case:first-child { border-top: 0; padding-top: 0; }
 .case .pill { margin-right: 0.35rem; }
+
+/* ---- The module's concept card (Dec 18: a module is one concept page) ---- */
+.module-concept { display: flex; flex-direction: column; gap: 0.45rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.module-concept-head { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit; }
+.module-concept-head .grow { display: flex; flex-direction: column; gap: 1px; }
+.module-concept-head strong { font-size: 1.05rem; }
+.layer-chips .chip { text-decoration: none; }
+.layer-chips .chip.folded { opacity: 0.5; }

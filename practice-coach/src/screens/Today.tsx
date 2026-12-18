@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AssessmentCard } from '../components/AssessmentCard'
 import { Icon } from '../components/Icon'
+import { ModuleConcept } from '../components/ModuleConcept'
 import { PracticeTabs } from '../components/PracticeTabs'
 import { toast } from '../components/Toast'
 import { WeekStrip } from '../components/WeekStrip'
@@ -148,10 +149,13 @@ function ThisWeek({ plan, week, data, today }: { plan: Plan; week: Week; data: A
           Edit
         </a>
       </div>
+      <ModuleConcept week={week} data={data} days={[today]} compact />
       {week.items.length === 0 ? (
-        <p className="small muted">
-          Nothing in this module yet. <a href={href(`/plan/week/${week.id}`)}>Add something</a>, or ask the coach to fill it.
-        </p>
+        !week.concept && (
+          <p className="small muted">
+            Nothing in this module yet. <a href={href(`/plan/week/${week.id}`)}>Add something</a>, or ask the coach to fill it.
+          </p>
+        )
       ) : (
         <ItemRows plan={plan} week={week} data={data} days={[today]} today={today} />
       )}

@@ -12,6 +12,17 @@ import { getData, update, type AppData, type ConceptPage } from '../store/store'
 
 export const ALL_LAYERS: ConceptLayer[] = [...CONCEPT_LAYERS]
 
+/** The six layers as the player sees them, in order; 'licks' has no coach layer yet (step 2). */
+export type Slot = ConceptLayer | 'licks'
+export const LAYER_SLOTS: { id: Slot; n: number; title: string }[] = [
+  { id: 'head', n: 0, title: 'What it is' },
+  { id: 'shapes', n: 1, title: 'Under the fingers' },
+  { id: 'uses', n: 2, title: 'Comping use cases' },
+  { id: 'licks', n: 3, title: 'Licks' },
+  { id: 'cases', n: 4, title: 'On the record' },
+  { id: 'backing', n: 5, title: 'Apply it' },
+]
+
 /** The player's genres from the assessment, best first; empty when there is none. */
 export function playerGenres(data: AppData): string[] {
   const g = data.ai.result?.taste.genres ?? []

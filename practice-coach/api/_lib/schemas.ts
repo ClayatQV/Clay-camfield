@@ -488,7 +488,8 @@ export const PlanDraftSchema = z.object({
     z.object({
       title: z.string().describe('the module, 2–8 words'),
       why: z.string().describe('one or two sentences: what this module is for, in the player\'s terms'),
-      items: z.array(PlanDraftItemSchema).describe('4 to 9 items: the concept, Lab presets, a library lesson or a song, one routine, one listen pick, one "done when" note'),
+      concept: z.string().describe('the ONE concept this module is, plainly, 1–4 words ("passing diminished chords"); the app writes its page'),
+      items: z.array(PlanDraftItemSchema).describe('2 to 6 of the module\'s OWN items on top of its concept page: one routine for one sitting, a library lesson or case-study song to learn fully if one stands out, one listen pick, one "done when" note. No concept item and no lab item (the page covers what it is, the shapes, the use cases, the recordings and a backing form)'),
     }),
   ),
 })
