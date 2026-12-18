@@ -3,8 +3,8 @@
  * Lab names them (C D♭ D E♭ E F F♯ G A♭ A B♭ B) so a transposed chord or
  * progression opens in the Lab unchanged.
  */
-import { parseChord } from './chords'
-import { mod12, noteName, parseNote, spell, type Note, type Prefer } from './notes'
+import { parseChord } from './chords.ts'
+import { mod12, noteName, parseNote, spell, type Note, type Prefer } from './notes.ts'
 
 export const KEY_ROOTS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'] as const
 export const keyRoot = (pc: number): Note => parseNote(KEY_ROOTS[mod12(pc)])!

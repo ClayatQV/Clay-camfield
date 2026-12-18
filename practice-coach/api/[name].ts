@@ -7,6 +7,7 @@ import { keyCheck } from './_lib/claude.js'
 import { writeConcept } from './_lib/concept.js'
 import { chart, crosscheck, ear, interview, module as writeModule, modules, planDraft, recheck, results, review, songs } from './_lib/handlers.js'
 import { json, readBody, route } from './_lib/http.js'
+import { generateLicks, LickGenRequestSchema } from './_lib/licks.js'
 import { findLyrics, searchSongs } from './_lib/lyrics.js'
 import { readPlaylist } from './_lib/playlist.js'
 import {
@@ -129,6 +130,12 @@ const ROUTES: Record<string, Handler> = {
     const body = await readBody(req, PlanDraftRequestSchema)
     if (!body.ok) return body.res
     return json(await planDraft(body.data))
+  }),
+  // v0.2: the offline lick generator. Only the generate script calls it; players never do.
+  'generate-licks': route(async (req) => {
+    const body = await readBody(req, LickGenRequestSchema)
+    if (!body.ok) return body.res
+    return json(await generateLicks(body.data))
   }),
   concept: route(async (req) => {
     const body = await readBody(req, ConceptRequestSchema)

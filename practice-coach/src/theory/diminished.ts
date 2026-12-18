@@ -3,11 +3,11 @@
  * V7 is that V7♭9 without its root; only three °7 chords exist; the half-whole
  * scale over a dominant equals the whole-half scale a half step above.
  */
-import { chordNotes, parseChord, type Chord } from './chords'
-import { noteName, samePcs } from './notes'
+import { chordNotes, parseChord, type Chord } from './chords.ts'
+import { noteName, samePcs } from './notes.ts'
 
 const KEY_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
-import { scale, type Scale } from './scales'
+import { scale, type Scale } from './scales.ts'
 
 /** G7 → B°7 (B D F A♭). Any dominant-kind symbol works ("G7", "G9", "G7♭9", "G13"). Null for a non-dominant. */
 export function diminishedFor(dominant: string): Chord | null {

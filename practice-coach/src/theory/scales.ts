@@ -2,7 +2,7 @@
  * Scales as degree formulas. Ids are the Fretboard Lab's own (`api/_lib/lab-vocab.ts`
  * LAB_SCALES), so "Open in Lab" maps one to one.
  */
-import { degreeLabel, mod12, noteAtDegree, noteName, parseNote, samePcs, simplify, spell, type Note, type Prefer } from './notes'
+import { degreeLabel, mod12, noteAtDegree, noteName, parseNote, samePcs, simplify, spell, type Note, type Prefer } from './notes.ts'
 
 export const SCALE_FORMULAS: Record<string, string> = {
   // major modes

@@ -20,6 +20,7 @@
   },
   "include": [
     "vite.config.ts",
-    "api/**/*.ts"
+    "api/**/*.ts",
+    "scripts/*.ts"
   ]
 }
