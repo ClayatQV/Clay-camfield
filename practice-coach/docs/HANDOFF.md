@@ -82,9 +82,12 @@ Milestone 1 is done: `src/theory/` (notes, chords, scales, degrees, transpositio
 diminished) with 23 tests, including the brief's required cases. Milestone 2 is done: content
 types in `src/content/types.ts`, the gate in `src/theory/licks.ts`, the `generate-licks` route,
 `npm run generate:licks -- diminished`, and `src/content/generated/diminished.json` with 3 demos
-and 10 licks (13/13 passed first time, all seven styles), re-validated by a test. Nothing on screen
-uses it yet: milestone 3 (the concept page in the 0–5 shape with tab, playback, Lab links and the
-Satin Doll application) is next, then 4–6.
+and 10 licks (13/13 passed first time, all seven styles), re-validated by a test. Milestone 3 is
+done and live: `/#/concept/diminished` renders the six steps from that JSON and the engine (SVG tab
+with playback and computed degrees, Lab presets in all 12 keys, Satin Doll's A section with the °7
+map and the vamp loop, per-step progress), no AI call on open; the live `/api/concept` writer is
+gone and any other slug shows the Lab shapes only. Next: milestones 4 (moment finder), 5
+(categories, time logging, analytics), 6 (removals, fixes, 375 px check).
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -190,24 +193,22 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-0. **v0.2 milestone 3** (`docs/AUDIT-v0.2.md`): the Diminished concept page in the 0–5 shape from
-   `src/content/generated/diminished.json` and the engine: 0 the rule (`diminishedFor`, a small
-   diagram, the why box), 1 shapes with "Open in Lab" in all 12 keys (`transposeChord`, Lab
-   presets `arpeggios dim7`, `scales hwdim`, `chords dim7 drop2`), 2 demos, 3 lick cards (SVG tab,
-   playback through the vamp synth, chords under it, computed degrees, jobs, technique, takeaway),
-   4 "On the record" placeholder until milestone 4, 5 Satin Doll (`dim7Map` over the A section,
-   sustained backing loop). Progress bar across steps, every step skippable. The live `/api/concept`
-   writing comes out (two tiers: generated = full lesson; other slugs = engine shapes only). Then
-   milestones 4–6. To regenerate licks: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run generate:licks -- diminished`
+0. **v0.2 milestone 4** (`docs/AUDIT-v0.2.md` §4): `npm run find:moments -- diminished` as a
+   passcode-protected route plus script, like licks. `src/content/channels.json` seeded with Chase
+   Maddox, Open Studio, Jens Larsen (marked for Clay to confirm; look up channel ids by handle);
+   YouTube Data API v3 via `channels.list` → `playlistItems.list` → `videos.list` (no `search.list`,
+   no downloads); chapters from description timestamps only; the coach tags chapters against the
+   concept from that text alone; skip `embeddable: false`; write
+   `src/content/generated/moments-diminished.json`; step 4 of the lesson shows "From [channel]:
+   [chapter]" embedded at the timestamp with A–B loop and 0.5×, a labelled link to the original,
+   👎 hides locally (`toggleHiddenMoment` already exists). Needs `YOUTUBE_API_KEY` in Vercel: ask
+   Clay for it before starting (it is not set). Then milestone 5 (practice categories, automatic
+   time by category, one-tap off-app log, Progress by category, proportional session length) and
+   6 (remove the AI-written facts on Home/Today/Plan, hide the assessment, Approve/Review/Reject
+   off Lessons, chimes, filler, the "Your correction" and Blackbird items, 375 px pass, deploy).
+   To regenerate licks: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run generate:licks -- diminished`
    from a session whose proxy holds the passcode, or `PASS=… npm run generate:licks -- diminished`.
-   The older plan below (`docs/plans/mvp-module.md`) is superseded where the audit says so.
-0b. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
-   tabs with playback through the tone engine and a reference-recording search; then step 3
-   (backing forms are already there as loops; a YouTube backing-track search is the second option)
-   and step 4 (live content checks across several concepts, then prompt tuning: the tritone page
-   had "Players get wrong:" twice and a use case repeated as a backing form). Module = concept is
-   decided and built; next is for Clay to open a plan on his phone and say what the module card
-   is missing.
+   `docs/plans/mvp-module.md` is superseded where the audit says so.
 1. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
    `key: "ok"` with `build` equal to the latest commit on `main`; if it says `invalid`, the variable
    is wrong; if `build` is stale, the redeploy has not landed. Then Clay deletes the old key.

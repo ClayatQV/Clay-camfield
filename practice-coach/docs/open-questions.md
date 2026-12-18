@@ -172,13 +172,20 @@ and what is left for him to edit.
 - ~~**Module = concept?**~~ Clay, Dec 18: "Yes, merge them." Built the same night (DECISIONS,
   "a module is one concept page"): a module carries its concept, the page is the module, the
   items are what sits on top of it.
-- **Editing the page's words.** Today a layer is rewritten with a note; its sentences are not
-  tap-to-edit yet (the plan editor's rule). Wanted, or is "rewrite with a note" enough for a page
-  that is the same for everyone?
-- **Licks (layer 3):** how many to start, a few per genre (Dec 18) or about ten (Dec 15)? Tabs
-  only first, notation later?
-- **The page writes itself on first open** (about 45 s, roughly the cost of a draft). Fine, or
-  should it wait for a tap?
+- ~~**Editing the page's words.**~~ Superseded by v0.2: the lesson is generated data checked by
+  code; the words are regenerated with the licks, not edited in place.
+- ~~**Licks (layer 3)**~~ v0.2: 10 licks + 3 demos per concept, tabs only (SVG), notation later.
+- ~~**The page writes itself on first open**~~ v0.2: no AI call on open; the live writer is gone.
 - **Rotate `APP_PASSCODE`** (typed into chat once today) and **delete the old Anthropic key**:
   both still to do.
+
+## Dec 18 (v0.2, after milestone 3)
+
+- **Trusted channels** for milestone 4: Chase Maddox, Open Studio, Jens Larsen are the seed.
+  Confirm, add or strike before the moment finder runs.
+- **`YOUTUBE_API_KEY`** is not set in Vercel. Milestone 4 needs it (Data API v3, read-only).
+- **The tab pans sideways** on a phone at natural size instead of shrinking to fit. Say if you would
+  rather see two bars stacked.
+- **Lick playback tone**: the plucked synth is a first pass; say if it needs to be rounder or
+  brighter, or if you want the chords off by default.
 

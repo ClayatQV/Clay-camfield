@@ -447,3 +447,28 @@ compute or a creator did not say in their own words.
   `.js` to `.ts` so the offline script can run the sources directly.
 - **Explain facts** include each note's length and technique mark, so a technique line never says
   "slide" where the tab says hammer.
+
+## Dec 18 (v0.2, milestone 3): the lesson is six steps, drawn from data
+
+- **Two tiers on a concept page.** A slug with a generated, checked lesson (`src/content/concepts/`,
+  only `diminished` so far) renders the brief's 0–5 shape; every other slug shows the Lab shapes
+  the seed map knows and one line saying the lesson is not written yet. The live `/api/concept`
+  writer, its prompts, schemas and the `concepts` store slice are deleted, not hidden: a page that
+  writes itself from memory is exactly what the brief forbids. The route list is shorter by one.
+- **Everything on the page is computed or quoted.** The rule's diagram (G7♭9 over B°7, shared
+  notes lit, the dropped root struck through), the why box, every key's °7 and its notes, the Lab
+  presets, the degree under every tab note, the Satin Doll map and the backing loop all come from
+  `src/theory/`; the only prose is the lesson's rule line, the licks' titles, takeaways and
+  technique notes (written from computed facts at generation time), and fixed captions.
+- **Step 4 is a placeholder until milestone 4.** It says creator moments arrive with the next
+  build and claims nothing about any recording.
+- **Tab is SVG at natural size and pans sideways on a phone.** Scaling a two-bar tab to 375 px
+  made the fret numbers unreadable; a horizontal pan inside the card is how every tab app does it
+  and the one case where the "no nested scroll boxes" rule gives way.
+- **Playback** is the vamp synth's voices for the chords plus a plucked tone for the line (bends
+  glide up), count-in, loop, 0.5×/0.75×/full. The engine reports the beat for the playhead and
+  signals the end of playback separately, so a count-in (no beat yet) is not mistaken for "stopped".
+- **Progress is per step, remembered.** `lesson[slug] = {done, skipped, hiddenMoments}`; the module
+  card's chips and the page's bar read the same state. Skipped counts toward the bar (the brief:
+  nothing is ever incomplete).
+
