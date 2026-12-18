@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyze, jobsOf, levelOf, signature, summarize, validate } from './licks.ts'
+import { analyze, jobsOf, levelOf, signature, summarize, validate } from './licks.js'
 
 const VI = [
   { symbol: 'G7', start: 0, beats: 4 },

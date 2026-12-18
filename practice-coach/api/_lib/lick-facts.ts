@@ -3,7 +3,7 @@
  * computed by the theory engine at request time (never recalled). Kept apart
  * from licks.ts so the offline script can import it without the API client.
  */
-import { chordNotes, diminishedFor, halfWholeFor, isChordTone, midiAt, mod12, noteName, parseChord, scale, scaleNotes } from '../../src/theory/index.ts'
+import { chordNotes, diminishedFor, halfWholeFor, isChordTone, midiAt, mod12, noteName, parseChord, scale, scaleNotes } from '../../src/theory/index.js'
 
 /** Everything the coach is told about the concept is computed here, never recalled. */
 export function diminishedFacts() {

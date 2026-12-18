@@ -3,11 +3,11 @@
  * these checks are the gate: a lick that fails is regenerated or dropped,
  * never shown. Pure, shared by the generator script and the server.
  */
-import { isChordTone, parseChord, type Chord } from './chords.ts'
-import { degreeOfPc } from './degrees.ts'
-import { midiAt, playability, rhythmAddsUp } from './fretboard.ts'
-import { mod12, noteName, spell, type Prefer } from './notes.ts'
-import { inScale, scale } from './scales.ts'
+import { isChordTone, parseChord, type Chord } from './chords.js'
+import { degreeOfPc } from './degrees.js'
+import { midiAt, playability, rhythmAddsUp } from './fretboard.js'
+import { mod12, noteName, spell, type Prefer } from './notes.js'
+import { inScale, scale } from './scales.js'
 
 export type LickChordIn = { symbol: string; start: number; beats: number }
 export type LickNoteIn = { string: number; fret: number; start: number; duration: number; bend?: number }

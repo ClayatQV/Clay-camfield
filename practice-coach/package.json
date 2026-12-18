@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "generate:licks": "node --experimental-strip-types scripts/generate-licks.ts"
+    "generate:licks": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/generate-licks.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

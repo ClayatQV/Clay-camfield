@@ -2,7 +2,7 @@
  * Chord spelling from a symbol. A quality is a formula in degree tokens, so
  * each tone keeps its letter: B°7 = B D F A♭ (the ♭♭7 of B is A♭), C♯°7 = C♯ E G B♭.
  */
-import { degreeLabel, degreeToken, mod12, noteAtDegree, noteName, parseNote, simplify, type Note, type Prefer } from './notes.ts'
+import { degreeLabel, degreeToken, mod12, noteAtDegree, noteName, parseNote, simplify, type Note, type Prefer } from './notes.js'
 
 export type ChordKind = 'maj' | 'min' | 'dom' | 'dim' | 'halfdim' | 'aug' | 'sus' | 'other'
 export type ChordTone = { degree: string; note: Note; semitones: number }

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { chordNotes, chordToneLabel, isChordTone, parseChord, prettySymbol } from './chords.ts'
-import { degreeOf } from './degrees.ts'
-import { dim7Equivalents, dim7Family, dim7Map, diminishedFor, dominantsFor, halfWholeFor, isRootless7b9, wholeHalfTwin } from './diminished.ts'
-import { fretSpan, midiAt, noteAt, playability, positionsOf, positionsOfMidi, rhythmAddsUp } from './fretboard.ts'
-import { intervalBetween, noteAtDegree, noteName, parseNote, samePcs, simplify, spell, spellOn, transposeNote } from './notes.ts'
-import { inScale, sameNotes, scale, scaleDegree, scaleNotes } from './scales.ts'
-import { allKeys, transposeChord, transposeProgression } from './transpose.ts'
+import { chordNotes, chordToneLabel, isChordTone, parseChord, prettySymbol } from './chords.js'
+import { degreeOf } from './degrees.js'
+import { dim7Equivalents, dim7Family, dim7Map, diminishedFor, dominantsFor, halfWholeFor, isRootless7b9, wholeHalfTwin } from './diminished.js'
+import { fretSpan, midiAt, noteAt, playability, positionsOf, positionsOfMidi, rhythmAddsUp } from './fretboard.js'
+import { intervalBetween, noteAtDegree, noteName, parseNote, samePcs, simplify, spell, spellOn, transposeNote } from './notes.js'
+import { inScale, sameNotes, scale, scaleDegree, scaleNotes } from './scales.js'
+import { allKeys, transposeChord, transposeProgression } from './transpose.js'
 
 const n = (s: string) => parseNote(s)!
 const names = (c: ReturnType<typeof parseChord>) => chordNotes(c!, true).join(' ')

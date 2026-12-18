@@ -4,8 +4,8 @@
  * the chord's own spelling; other notes are named the way players name them
  * over that kind of chord.
  */
-import { chordToneLabel, parseChord, type Chord } from './chords.ts'
-import { mod12, parseNote } from './notes.ts'
+import { chordToneLabel, parseChord, type Chord } from './chords.js'
+import { mod12, parseNote } from './notes.js'
 
 const TENSIONS: Record<Chord['kind'] | 'default', Record<number, string>> = {
   dom: { 1: '♭9', 2: '9', 3: '♯9', 5: '11', 6: '♯11', 8: '♭13', 9: '13', 11: '7' },

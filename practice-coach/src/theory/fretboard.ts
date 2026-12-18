@@ -3,7 +3,7 @@
  * positions of a pitch class, fret span and playability checks for a line.
  * Strings are numbered as tabs read them: 1 = high E, 6 = low E.
  */
-import { mod12, spell, type Note, type Prefer } from './notes.ts'
+import { mod12, spell, type Note, type Prefer } from './notes.js'
 
 /** MIDI number of each open string, index 1..6 (index 0 unused). */
 export const OPEN_MIDI = [0, 64, 59, 55, 50, 45, 40] as const

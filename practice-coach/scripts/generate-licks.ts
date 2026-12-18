@@ -13,8 +13,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Lick, LickNote, StyleTag } from '../src/content/types.ts'
-import { validate, type LickIn } from '../src/theory/licks.ts'
+import type { Lick, LickNote, StyleTag } from '../src/content/types.js'
+import { validate, type LickIn } from '../src/theory/licks.js'
 
 const concept = process.argv[2]
 if (concept !== 'diminished') {

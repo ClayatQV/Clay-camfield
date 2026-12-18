@@ -8,9 +8,9 @@
  * analysis only. No player ever calls this route.
  */
 import { z } from 'zod'
-import { analyze, jobsOf, levelOf, signature, summarize, validate, type Check, type LickIn } from '../../src/theory/licks.ts'
+import { analyze, jobsOf, levelOf, signature, summarize, validate, type Check, type LickIn } from '../../src/theory/licks.js'
 import { ask } from './claude.js'
-import { diminishedFacts } from './lick-facts.ts'
+import { diminishedFacts } from './lick-facts.js'
 
 export const STYLES = ['Benson', 'Wes', 'soul', 'bebop', 'blues', 'gospel', 'melody'] as const
 const FrameSchema = z.object({ id: z.string().min(1).max(20), chords: z.array(z.object({ symbol: z.string().min(1).max(12), start: z.number().min(0).max(32), beats: z.number().min(1).max(16) })).min(1).max(8) })
