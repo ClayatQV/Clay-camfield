@@ -2,7 +2,7 @@
  * Talks to the app's own server functions (/api/*), which talk to Claude.
  * The passcode lives in the store; every AI request sends it.
  */
-import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, CrossCheckRequest, CrossCheckResult, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit, PlanDraft, PlanDraftRequest, ConceptRequest, ConceptWrite } from '../../api/_lib/schemas'
+import type { AiModule, AiResultCore, EarGuide, EarRequest, InterviewRequest, InterviewResponse, ModuleRequest, ModulesRequest, ResultsRequest, SongsRequest, SongsResponse, VideoHit, VideoSearchRequest, Review, ReviewRequest, RecheckRequest, RecheckResponse, Chart, ChartRequest, CrossCheckRequest, CrossCheckResult, PlaylistRead, PlaylistRequest, LyricsRequest, LyricsResult, SongSearchRequest, SongSearchHit, PlanDraft, PlanDraftRequest } from '../../api/_lib/schemas'
 import { getData } from '../store/store'
 
 export class AiClientError extends Error {
@@ -91,5 +91,3 @@ export const findLyricsFor = (req: LyricsRequest) => call<LyricsResult>('lyrics'
 export const searchSongs = (req: SongSearchRequest) => call<{ hits: SongSearchHit[] }>('songsearch', req)
 export const draftPlan = (req: PlanDraftRequest) => call<PlanDraft>('plan-draft', req)
 export const searchVideos = (req: VideoSearchRequest) => call<{ results: VideoHit[]; source: 'api' | 'page' }>('video-search', req)
-/** The coach writes the layers of a concept page (30–60 s); the page shows the wait, so no automatic retry on top. */
-export const writeConceptPage = (req: ConceptRequest) => call<ConceptWrite>('concept', req, undefined, false)

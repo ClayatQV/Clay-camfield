@@ -39,31 +39,17 @@ describe('normalize keeps the chime setting and the counted-time log', () => {
   })
 })
 
-describe('concept pages (Dec 18)', () => {
-  it('keeps a well-formed page, its folded layers and when each layer was written', () => {
+describe('lesson progress (v0.2)', () => {
+  it('keeps done and skipped steps it knows, drops the rest and junk slugs', () => {
     const d = normalize({
-      concepts: {
-        diminished: {
-          title: 'Diminished',
-          group: 'theory',
-          head: { line: 'Four notes a minor third apart.', bullets: ['a', 'b'] },
-          shapes: [{ label: 'E°7', lab: 'mode=arpeggios&root=E&type=dim7', note: null }],
-          uses: [{ title: 'x', genre: null, progression: 'G7 | C', bpm: 90, what: 'w', lab: null }],
-          cases: [{ title: 'Minor Swing', artist: 'Django', where: 'E7 bars', what: 'runs', how: 'transcription', genre: null }],
-          backing: null,
-          writtenAt: { head: '2026-12-18T00:00:00.000Z', bogus: 'x' },
-          hidden: ['uses', 'nonsense'],
-        },
-        junk: 'not a page',
+      lesson: {
+        diminished: { done: ['rule', 'fingers', 'bogus', 'rule'], skipped: ['record'], hiddenMoments: ['abc123', 7] },
+        'Bad Slug!': { done: ['rule'], skipped: [] },
+        junk: 'not progress',
       },
     })
-    const c = d.concepts.diminished
-    expect(c.title).toBe('Diminished')
-    expect(c.shapes).toHaveLength(1)
-    expect(c.cases?.[0].how).toBe('transcription')
-    expect(c.backing).toBeNull()
-    expect(c.writtenAt).toEqual({ head: '2026-12-18T00:00:00.000Z' })
-    expect(c.hidden).toEqual(['uses'])
-    expect(d.concepts.junk).toBeUndefined()
+    expect(d.lesson.diminished).toEqual({ done: ['rule', 'fingers'], skipped: ['record'], hiddenMoments: ['abc123'] })
+    expect(d.lesson['Bad Slug!']).toBeUndefined()
+    expect(d.lesson.junk).toBeUndefined()
   })
 })

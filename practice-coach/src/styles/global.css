@@ -3141,3 +3141,42 @@ select.input {
 .module-concept-head strong { font-size: 1.05rem; }
 .layer-chips .chip { text-decoration: none; }
 .layer-chips .chip.folded { opacity: 0.5; }
+
+/* ---------- v0.2 lesson: six steps, SVG tab, lick cards (Dec 18) ---------- */
+.layer-nav .chip.on { border-color: var(--accent); color: var(--accent); }
+.layer h2 svg { vertical-align: -2px; margin-left: 0.3rem; color: var(--accent); }
+.rule-example { font-size: 1.15rem; font-weight: 700; margin: 0.25rem 0 0.75rem; line-height: 1.35; }
+.rule-example.small { font-size: 1rem; margin: 0.5rem 0; }
+.rule-diagram { display: grid; gap: 6px; margin: 0.25rem 0 0.75rem; }
+.rule-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rule-label { min-width: 4.5em; color: var(--muted); }
+.note-cell { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; height: 2.2em; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; }
+.note-cell.shared { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.note-cell.root { opacity: 0.45; text-decoration: line-through; }
+.shapes .item-main { display: grid; gap: 2px; }
+.lick { display: grid; gap: 0.55rem; }
+.lick.compact { gap: 0.4rem; }
+.lick .takeaway { margin: 0; padding: 0.5rem 0.65rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 8px 8px 0; }
+.lick p { margin: 0; }
+.lick .seg button { padding: 4px 10px; font-size: 0.85rem; }
+.tab-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; }
+svg.tab { display: block; min-width: 100%; overflow: visible; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.tab-chord { font-size: 13px; font-weight: 700; fill: var(--ink); font-family: inherit; }
+.tab-string { stroke: var(--line); stroke-width: 1; }
+.tab-label { font-size: 9px; fill: var(--muted); }
+.tab-bar { stroke: var(--muted); stroke-width: 1.2; }
+.tab-pad { fill: var(--surface); rx: 3; }
+.tab-fret { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.tab-mark { font-size: 9px; fill: var(--muted); }
+.tab-stem { stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
+.tab-dur { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.tab-degree { font-size: 11px; fill: var(--accent); font-weight: 600; }
+.tab-degree.tension { fill: var(--ink); }
+.tab-playhead { stroke: var(--accent); stroke-width: 2; opacity: 0.8; }
+.changes { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.changes .bar { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 0; flex-wrap: wrap; }
+.changes .bar > .small { min-width: 1.2em; }
+.changes .chg { display: inline-grid; gap: 1px; }
+.changes .chg.dom .mono { color: var(--accent); font-weight: 700; }
+.changes .play-dim { color: var(--muted); }
+@media (min-width: 640px) { .changes { grid-template-columns: repeat(4, 1fr); } }

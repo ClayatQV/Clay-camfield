@@ -54,8 +54,8 @@ export type Item = {
 
 /**
  * A module (the field names still say week). Dec 18: a module IS one concept,
- * `concept` is its page's slug; the page carries the six layers (what it is,
- * shapes, use cases, licks, recordings, backing) and `items` are the module's
+ * `concept` is its lesson's slug; a generated lesson has six steps (the rule,
+ * under the fingers, demo lines, licks, on the record, apply it) and `items` are the module's
  * own things on top: the routine, a lesson or song to learn fully, a listen
  * pick, a done-when note. `concept` null = a module with items only.
  */

@@ -4,7 +4,6 @@
  * dispatched here by the last path segment instead of one file each.
  */
 import { keyCheck } from './_lib/claude.js'
-import { writeConcept } from './_lib/concept.js'
 import { chart, crosscheck, ear, interview, module as writeModule, modules, planDraft, recheck, results, review, songs } from './_lib/handlers.js'
 import { json, readBody, route } from './_lib/http.js'
 import { generateLicks, LickGenRequestSchema } from './_lib/licks.js'
@@ -25,7 +24,7 @@ import {
   ReviewRequestSchema,
   SongSearchRequestSchema,
   SongsRequestSchema,
-  VideoSearchRequestSchema, ConceptRequestSchema } from './_lib/schemas.js'
+  VideoSearchRequestSchema } from './_lib/schemas.js'
 import { searchVideos } from './_lib/video-search.js'
 
 export const maxDuration = 300
@@ -136,11 +135,6 @@ const ROUTES: Record<string, Handler> = {
     const body = await readBody(req, LickGenRequestSchema)
     if (!body.ok) return body.res
     return json(await generateLicks(body.data))
-  }),
-  concept: route(async (req) => {
-    const body = await readBody(req, ConceptRequestSchema)
-    if (!body.ok) return body.res
-    return json(await writeConcept(body.data))
   }),
   songsearch: route(async (req) => {
     const body = await readBody(req, SongSearchRequestSchema)

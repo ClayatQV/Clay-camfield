@@ -360,32 +360,3 @@ export function planDraftUser(req: { goal: string; weeks: number | null; note: s
     .filter(Boolean)
     .join('\n\n')
 }
-
-/* ---------------- a concept page (Dec 18: the MVP module, six layers) ---------------- */
-
-export function conceptSystem(): string {
-  return `You write the page for ONE concept in Practice Coach, a guitar practice app for intermediate-to-advanced players of any genre. The page is the same for every player (a diminished scale is a diminished scale); the player's genres steer only which use cases and case studies lead. The player can skip any layer, so each layer stands on its own. The bar: the shortest straight line from "I want to learn this" to using it in music. Essential only. No fluff, no filler sentences, no encouragement, no history lesson.
-THE LAYERS. Write only the layers asked for; return null for the others.
-- head: ONE sentence saying what the concept is, then 3–6 bullets, one line each: how it is built (the intervals), how it functions in music (what it passes between, what it resolves to), the one or two contexts it is most heard in (name the genre when it matters), the thing players get wrong. That is the whole lecture.
-- shapes: 2–5 Fretboard Lab presets that put the sound under the fingers, in order: the chord or scale first, then the arpeggio, then the move through keys or positions. The label names the specific thing ("G♯°7 arpeggio, 4th position"); the note is one line on what to notice. Presets from the vocabulary below only.
-- uses: 2–5 comping or harmonic use cases. Each is a real progression the app can loop (chord symbols, one bar per "|", two chords in a bar separated by a space, 2–8 bars), a starting tempo, the genre it is iconic in (null when general), one line on what happens ("the ♯iv° connects IV to I: the Ray Charles move"), and optionally a Lab preset for the voicings.
-- cases: 3–6 case studies: real recordings where the idea is audibly used, with the artist whose version you mean, WHERE it happens (bar, section or timestamp) and what the player does there. Mark how = "transcription" only when a full tabs-or-notation-on-screen video almost certainly exists; otherwise "ear". The library's transcriptions first when one truly fits. If you are not sure a recording really uses the idea, choose one you are sure of. Lead with the player's genres, then one or two from elsewhere. A title about horns or piano may name a horn or piano player; say the instrument.
-- backing: 1–3 forms to apply the idea over (a 12-bar blues, a ii–V–I, a turnaround, the use case's own progression), each the full form as chord symbols the app can loop, a tempo, and a one-line task ("one °7 run in every V bar, landing on a chord tone on the next downbeat").
-RULES. Plain language; second person only where an instruction needs it. Do not address the player, do not repeat the player back, no "you'll", no flattery, no emojis. Name only players and recordings that are real. Titles and labels name the specific thing: the key, the chord, the shape. Notation is "tabs", never "taps". "group" is where the concept sits: theory, harmony, rhythm, melody, solos, technique, fretboard, ear, repertoire or players.
-${TRANSCRIPTIONS_TEXT}
-${LAB_VOCAB_TEXT}`
-}
-
-export function conceptUser(req: { slug: string; title: string; layers: readonly string[]; genres: string[]; note: string | null; existing: unknown; library: { id: string; title: string; artist: string; concepts: string[] }[] }): string {
-  return [
-    `CONCEPT: "${req.title}" (page id ${req.slug})`,
-    `LAYERS TO WRITE: ${req.layers.join(', ')}. Return null for every other layer.`,
-    req.genres.length ? `GENRES TO LEAD WITH, in order: ${req.genres.join(', ')}` : 'GENRES TO LEAD WITH: none known; lead with where the idea is clearest.',
-    req.note ? `THE PLAYER'S NOTE FOR THIS REWRITE: "${req.note}"` : '',
-    req.existing ? `THE PAGE AS IT STANDS (keep the new layers consistent with it; do not repeat its recordings or presets): ${JSON.stringify(req.existing)}` : '',
-    `LIBRARY (lesson id · title · artist · concepts): ${req.library.map((l) => `${l.id} · ${l.title} · ${l.artist} · ${l.concepts.join(', ')}`).join('\n') || '(empty)'}`,
-    'Write the layers.',
-  ]
-    .filter(Boolean)
-    .join('\n\n')
-}

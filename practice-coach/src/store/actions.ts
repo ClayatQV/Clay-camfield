@@ -3,6 +3,7 @@
  * draft. Since Dec 15 a session runs a routine item's own parts (any ids), so
  * every function here works on whatever part ids the draft holds.
  */
+import type { StepId } from '../content/steps'
 import type { PartId } from '../content/types'
 import { todayKey, type DayKey } from '../lib/dates'
 import { emptyParts, getData, update, zeroElapsed, type Draft, type LabMode, type LengthMode, type Session } from './store'
@@ -218,4 +219,26 @@ export function setTimeAdjust(date: DayKey, minutes: number) {
     return { ...x, timeLog: { ...x.timeLog, [date]: { ...row, adjust } } }
   })
   logEvent('time-adjust', { date, minutes: adjust })
+}
+
+/** Mark a lesson step done, skipped, or open again (v0.2 lessons are self-paced). */
+export function setStepState(slug: string, step: StepId, how: 'done' | 'skipped' | 'open') {
+  update((x) => {
+    const cur = x.lesson[slug] ?? { done: [], skipped: [], hiddenMoments: [] }
+    const done = cur.done.filter((s) => s !== step)
+    const skipped = cur.skipped.filter((s) => s !== step)
+    if (how === 'done') done.push(step)
+    if (how === 'skipped') skipped.push(step)
+    return { ...x, lesson: { ...x.lesson, [slug]: { ...cur, done, skipped } } }
+  })
+  logEvent('lesson-step', { slug, step, how })
+}
+
+/** Hide (👎) or show again a creator moment on a lesson; local only. */
+export function toggleHiddenMoment(slug: string, momentId: string) {
+  update((x) => {
+    const cur = x.lesson[slug] ?? { done: [], skipped: [], hiddenMoments: [] }
+    const hidden = cur.hiddenMoments.includes(momentId) ? cur.hiddenMoments.filter((m) => m !== momentId) : [...cur.hiddenMoments, momentId]
+    return { ...x, lesson: { ...x.lesson, [slug]: { ...cur, hiddenMoments: hidden } } }
+  })
 }

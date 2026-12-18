@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { LAYER_SLOTS, type Slot } from '../ai/concepts'
+import { lessonFor } from '../content/concepts/diminished'
+import { STEPS } from '../content/steps'
 import { conceptBySlug, CONCEPTS } from '../content/conceptMap'
 import type { DayKey } from '../lib/dates'
 import { href } from '../lib/router'
 import { slugify, unslug, type Week } from '../plan/plans'
 import type { AppData } from '../store/store'
 
-/** The words for a module's concept: the written page's title, else the seed's, else the slug. */
-export function conceptTitle(data: Pick<AppData, 'concepts'>, slug: string): string {
-  return data.concepts[slug]?.title ?? conceptBySlug(slug)?.title ?? unslug(slug)
+/** The words for a module's concept: the generated lesson's title, else the seed's, else the slug. */
+export function conceptTitle(_data: unknown, slug: string): string {
+  return lessonFor(slug)?.title ?? conceptBySlug(slug)?.title ?? unslug(slug)
 }
 
 /** Minutes on a concept page over the given days. */
@@ -21,18 +22,19 @@ export function conceptMinutes(log: AppData['timeLog'], slug: string, days: DayK
 /**
  * A module IS one concept page (Clay, Dec 18: "merge them"). This card is the
  * module's face on Today, the Plan face and the draft: the concept's name and
- * first line, the six layers as chips that open the page at that layer, and
+ * its rule, the six steps as chips that open the page at that step, and
  * the minutes spent on the page. One component so the screens never drift.
  */
 export function ModuleConcept({ week, data, days, compact = false }: { week: Week; data: AppData; days: DayKey[]; compact?: boolean }) {
   const slug = week.concept
   if (!slug) return null
-  const page = data.concepts[slug]
+  const lesson = lessonFor(slug)
   const title = conceptTitle(data, slug)
-  const line = page?.head?.line ?? conceptBySlug(slug)?.sub ?? null
-  const hidden = new Set<Slot>(page?.hidden ?? [])
+  const line = lesson?.rule.line ?? conceptBySlug(slug)?.sub ?? null
+  const prog = data.lesson[slug]
+  const done = new Set<string>([...(prog?.done ?? []), ...(prog?.skipped ?? [])])
+  const skipped = new Set<string>(prog?.skipped ?? [])
   const mins = conceptMinutes(data.timeLog, slug, days)
-  const written = page ? LAYER_SLOTS.filter((s) => s.id !== 'licks' && page.writtenAt[s.id]).length : 0
   return (
     <div className="module-concept">
       <a className="module-concept-head" href={href(`/concept/${encodeURIComponent(slug)}`)}>
@@ -43,16 +45,18 @@ export function ModuleConcept({ week, data, days, compact = false }: { week: Wee
         </span>
         <span className="muted" aria-hidden>›</span>
       </a>
-      <div className="chips wrap layer-chips" aria-label="Layers">
-        {LAYER_SLOTS.map((s) => (
-          <a key={s.id} className={`chip${hidden.has(s.id) ? ' folded' : ''}`} href={href(`/concept/${encodeURIComponent(slug)}?layer=${s.id}`)}>
-            <span className="layer-num">{s.n}</span> {s.title}
-          </a>
-        ))}
-      </div>
+      {lesson && (
+        <div className="chips wrap layer-chips" aria-label="Steps">
+          {STEPS.map((s) => (
+            <a key={s.id} className={`chip${skipped.has(s.id) ? ' folded' : done.has(s.id) ? ' on' : ''}`} href={href(`/concept/${encodeURIComponent(slug)}?step=${s.id}`)}>
+              <span className="layer-num">{s.n}</span> {s.title}
+            </a>
+          ))}
+        </div>
+      )}
       {!compact && (
         <span className="small muted">
-          {page ? (written === 5 ? 'Page written' : `${written} of 5 layers written`) : 'The coach writes the page when it first opens'}
+          {lesson ? `${done.size} of ${STEPS.length} steps` : 'Lesson not written yet · the Lab shapes are on the page'}
           {mins ? ` · ${mins} min on it` : ''}
         </span>
       )}
@@ -62,7 +66,7 @@ export function ModuleConcept({ week, data, days, compact = false }: { week: Wee
 
 /**
  * The editor's field for a module's concept: type any concept on guitar (the
- * page is written for any slug) or pick one from the map; clear it to have a
+ * page shows the engine's shapes for any slug) or pick one from the map; clear it to have a
  * module that is only its items.
  */
 export function ConceptField({ value, onChange }: { value: string | null; onChange: (slug: string | null) => void }) {

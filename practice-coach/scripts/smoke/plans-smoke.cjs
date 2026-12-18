@@ -17,8 +17,7 @@ const out = {}
     } catch {}
   })
   await ctx.route('**/api/health', (r) => r.fulfill({ json: { ok: true, ai: true, passcode: true } }))
-  // the concept page writes itself on first open (Dec 18); keep this smoke about plans
-  await ctx.route('**/api/concept', (r) => r.fulfill({ json: { title: 'Whole tone', group: 'theory', head: { line: 'Six notes a whole step apart.', bullets: ['no leading tone'] }, shapes: [{ label: 'G whole tone', lab: 'mode=scales&root=G&scale=whole&pos=3', note: null }], uses: [], cases: [], backing: [] } }))
+  // v0.2: a concept page makes no AI call; "whole tone" has no generated lesson, so it shows the Lab shapes only
   await ctx.route('**/api/plan-draft', async (r) => {
     const body = JSON.parse(r.request().postData() || '{}')
     r.fulfill({
@@ -156,7 +155,7 @@ const out = {}
   // ---- a concept page: add to this module (the module already has its concept, so it becomes an item)
   await p.goto(`${B}/concept/whole-tone`); await p.waitForTimeout(500)
   out.conceptH1 = await p.locator('h1').first().innerText()
-  out.conceptLabChips = await p.locator('.chips .chip').count()
+  out.conceptLabChips = await p.locator('.chips[aria-label="Lab presets"] .chip').count()
   await p.getByRole('button', { name: 'Add to this module' }).click(); await p.waitForTimeout(300)
   const d4 = await store()
   const act = d4.plans.find((x) => x.id === d4.activePlanId)
