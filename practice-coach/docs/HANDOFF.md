@@ -42,7 +42,8 @@ loop chords, the concept page order he dictated, library search and a Repertoire
 Practice tab walkthrough) is in open-questions. Tests: 20 files, 129 tests, all passing. `tsc -b`
 clean. Dec 18, from his checklist: **twelve key chips above every Lab frame** (`LabKeys`, re-keys
 the Lab through its hash with no reload) and **the vamp loop holds its chords** for the bar
-(DECISIONS, Dec 18). **The live cross-check and the live `plan-draft` route have still not been run
+(DECISIONS, Dec 18; the label under "Loop it" says "held chords"). Both verified live on Dec 18: a tap
+on F♯ re-keyed the Lab from E on the deployed exercise page. **The live cross-check and the live `plan-draft` route have still not been run
 with a real key from here; Clay is retrying the draft; the held loop has not been heard from here.**
 
 ## Deployed
