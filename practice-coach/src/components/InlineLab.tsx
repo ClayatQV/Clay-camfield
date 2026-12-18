@@ -4,6 +4,7 @@ import { useLabHeight } from '../lib/labTimer'
 import { effectiveTheme } from '../lib/theme'
 import { useData } from '../store/store'
 import { Icon } from './Icon'
+import { LabKeys } from './LabKeys'
 
 /**
  * Fretboard Lab opened inside the practice page, so a drill doesn't take you
@@ -25,6 +26,7 @@ export function InlineLab({ labUrl, label, onClose }: { labUrl: string; label: s
           <Icon name="close" size={16} />
         </button>
       </div>
+      <LabKeys query={query} frameRef={frameRef} />
       <iframe ref={frameRef} className="inline-lab-frame" src={src} title={`Fretboard Lab: ${label}`} scrolling="no" />
     </div>
   )

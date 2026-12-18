@@ -17,6 +17,8 @@ const out = {}
     } catch {}
   })
   await ctx.route('**/api/health', (r) => r.fulfill({ json: { ok: true, ai: true, passcode: true } }))
+  // the concept page writes itself on first open (Dec 18); keep this smoke about plans
+  await ctx.route('**/api/concept', (r) => r.fulfill({ json: { title: 'Whole tone', group: 'theory', head: { line: 'Six notes a whole step apart.', bullets: ['no leading tone'] }, shapes: [{ label: 'G whole tone', lab: 'mode=scales&root=G&scale=whole&pos=3', note: null }], uses: [], cases: [], backing: [] } }))
   await ctx.route('**/api/plan-draft', async (r) => {
     const body = JSON.parse(r.request().postData() || '{}')
     r.fulfill({

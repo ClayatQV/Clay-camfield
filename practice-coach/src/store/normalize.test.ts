@@ -38,3 +38,32 @@ describe('normalize keeps the chime setting and the counted-time log', () => {
     expect(d.timeLog).toEqual({ '2026-12-15': { auto: { lab: 61 }, adjust: 5 } })
   })
 })
+
+describe('concept pages (Dec 18)', () => {
+  it('keeps a well-formed page, its folded layers and when each layer was written', () => {
+    const d = normalize({
+      concepts: {
+        diminished: {
+          title: 'Diminished',
+          group: 'theory',
+          head: { line: 'Four notes a minor third apart.', bullets: ['a', 'b'] },
+          shapes: [{ label: 'E°7', lab: 'mode=arpeggios&root=E&type=dim7', note: null }],
+          uses: [{ title: 'x', genre: null, progression: 'G7 | C', bpm: 90, what: 'w', lab: null }],
+          cases: [{ title: 'Minor Swing', artist: 'Django', where: 'E7 bars', what: 'runs', how: 'transcription', genre: null }],
+          backing: null,
+          writtenAt: { head: '2026-12-18T00:00:00.000Z', bogus: 'x' },
+          hidden: ['uses', 'nonsense'],
+        },
+        junk: 'not a page',
+      },
+    })
+    const c = d.concepts.diminished
+    expect(c.title).toBe('Diminished')
+    expect(c.shapes).toHaveLength(1)
+    expect(c.cases?.[0].how).toBe('transcription')
+    expect(c.backing).toBeNull()
+    expect(c.writtenAt).toEqual({ head: '2026-12-18T00:00:00.000Z' })
+    expect(c.hidden).toEqual(['uses'])
+    expect(d.concepts.junk).toBeUndefined()
+  })
+})

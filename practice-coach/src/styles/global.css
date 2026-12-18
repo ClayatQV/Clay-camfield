@@ -3116,3 +3116,20 @@ select.input {
 .lab-keys { gap: 6px; flex-wrap: wrap; }
 .lab-screen .lab-keys { padding: 6px 12px 8px; }
 .lab-keys .chip { min-height: 32px; padding: 4px 10px; font-size: 14px; }
+
+/* ---------- concept page: six layers (Dec 18) ---------- */
+.concept .lede { font-size: 1.05rem; margin: 0.25rem 0 0; }
+.layer-nav { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.25rem 0 0.5rem; }
+.layer-nav .chip.folded { opacity: 0.5; }
+.layer-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.35em; height: 1.35em; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); font-size: 0.75em; font-weight: 700; margin-right: 0.35em; vertical-align: 0.1em; }
+.layer h2 { margin: 0; font-size: 1.05rem; }
+.layer.folded { padding-top: 0.6rem; padding-bottom: 0.6rem; opacity: 0.75; }
+.layer-head { gap: 0.5rem; margin-bottom: 0.5rem; }
+.layer.folded .layer-head { margin-bottom: 0; }
+.layer-redo { margin-bottom: 0.6rem; }
+.bullets { margin: 0; padding-left: 1.2rem; }
+.bullets li { margin: 0.3rem 0; }
+.use-body { padding: 0.25rem 0 0.5rem; display: grid; gap: 0.5rem; }
+.case { padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.case:first-child { border-top: 0; padding-top: 0; }
+.case .pill { margin-right: 0.35rem; }

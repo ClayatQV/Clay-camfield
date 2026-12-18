@@ -12,7 +12,8 @@ import type { AssessmentResult } from '../assessment/scoring'
 import type { GeneratedPlan } from '../plan/model'
 import type { Item, Part, Plan } from '../plan/plans'
 import { migrateOldPlans } from '../plan/migrate'
-import type { AiModule, AiResult, AiScreen, BlockId, EarGuide, Proposal } from '../../api/_lib/schemas'
+import type { AiModule, AiResult, AiScreen, BlockId, ConceptLayer, ConceptWrite, EarGuide, Proposal } from '../../api/_lib/schemas'
+import { CONCEPT_LAYERS } from '../../api/_lib/schemas'
 import { moduleFromBlock } from '../plan/moduleFromBlock'
 
 export const STORAGE_KEY = 'practice-coach'
@@ -229,6 +230,13 @@ export type SongVideo = {
   chosenAt: string | null
 }
 
+/** A concept page the coach wrote (Dec 18): the layers as returned, when each was written, and the layers the player folded away. */
+export type ConceptPage = ConceptWrite & {
+  slug: string
+  writtenAt: Partial<Record<ConceptLayer, string>>
+  hidden: ConceptLayer[]
+}
+
 export type AppData = {
   version: number
   settings: Settings
@@ -242,6 +250,8 @@ export type AppData = {
   ear: Record<string, EarPiece>
   /** Songs with a chosen transcription video, keyed by songKey(title, artist). */
   songs: Record<string, SongVideo>
+  /** Concept pages the coach has written, keyed by slug (Dec 18). */
+  concepts: Record<string, ConceptPage>
   /** The activity log (capped; see lib/events.ts). */
   events: AppEvent[]
   coach: CoachState
@@ -284,6 +294,7 @@ export function defaultData(): AppData {
     moments: {},
     ear: {},
     songs: {},
+    concepts: {},
     events: [],
     coach: { memory: null, lastReviewAt: null, reviews: [], tempoTargets: {}, rechecks: [] },
     gig: { songs: {}, setlists: {}, order: [] },
@@ -303,6 +314,27 @@ export function defaultData(): AppData {
 /* ---------------- validation / migration ---------------- */
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+const txt = (v: unknown, max = 400): string => (typeof v === 'string' ? v.slice(0, max) : '')
+const strOrNull = (v: unknown, max = 400): string | null => (typeof v === 'string' && v.trim() ? v.slice(0, max) : null)
+const intOrNull = (v: unknown, lo: number, hi: number): number | null => (Number.isInteger(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : null)
+const list = <T>(v: unknown, f: (x: Record<string, unknown>) => T | null, max: number): T[] => (Array.isArray(v) ? v.filter(isObj).map(f).filter((x): x is T => x !== null).slice(0, max) : [])
+const GROUPS = ['theory', 'harmony', 'rhythm', 'melody', 'solos', 'technique', 'fretboard', 'ear', 'repertoire', 'players'] as const
+
+/** A stored concept page; drops anything that is not the shape the page renders. */
+export function normConcept(slug: string, v: unknown): ConceptPage | null {
+  if (!isObj(v) || !slug) return null
+  const group = (GROUPS as readonly string[]).includes(String(v.group)) ? (v.group as ConceptPage['group']) : 'theory'
+  const head = isObj(v.head) && typeof v.head.line === 'string' ? { line: txt(v.head.line), bullets: Array.isArray(v.head.bullets) ? v.head.bullets.filter((b): b is string => typeof b === 'string').slice(0, 8) : [] } : null
+  const shapes = v.shapes == null ? null : list(v.shapes, (x) => (txt(x.label) && txt(x.lab) ? { label: txt(x.label, 100), lab: txt(x.lab, 300), note: strOrNull(x.note, 200) } : null), 6)
+  const uses = v.uses == null ? null : list(v.uses, (x) => (txt(x.title) && txt(x.progression) ? { title: txt(x.title, 100), genre: strOrNull(x.genre, 40), progression: txt(x.progression, 300), bpm: intOrNull(x.bpm, 40, 200), what: txt(x.what, 300), lab: strOrNull(x.lab, 300) } : null), 6)
+  const cases = v.cases == null ? null : list(v.cases, (x) => (txt(x.title) ? { title: txt(x.title, 120), artist: txt(x.artist, 120), where: txt(x.where, 160), what: txt(x.what, 300), how: x.how === 'transcription' ? ('transcription' as const) : x.how === 'ear' ? ('ear' as const) : null, genre: strOrNull(x.genre, 40) } : null), 8)
+  const backing = v.backing == null ? null : list(v.backing, (x) => (txt(x.form) && txt(x.progression) ? { form: txt(x.form, 80), progression: txt(x.progression, 400), bpm: intOrNull(x.bpm, 40, 200), task: txt(x.task, 240) } : null), 3)
+  const writtenAt: ConceptPage['writtenAt'] = {}
+  if (isObj(v.writtenAt)) for (const k of CONCEPT_LAYERS) if (typeof v.writtenAt[k] === 'string') writtenAt[k] = v.writtenAt[k] as string
+  const hidden = Array.isArray(v.hidden) ? (v.hidden.filter((k): k is ConceptLayer => (CONCEPT_LAYERS as readonly string[]).includes(String(k))) as ConceptLayer[]) : []
+  return { slug, title: txt(v.title, 120) || slug, group, head, shapes, uses, cases, backing, writtenAt, hidden }
+}
 
 const PART_KEY = /^[A-Za-z0-9_-]{1,60}$/
 function normParts(v: unknown): Record<PartId, boolean> {
@@ -429,6 +461,12 @@ export function normalize(raw: unknown): AppData {
         guide: isObj(v.guide) && isObj(v.guide.underlying) && Array.isArray(v.guide.sections) ? (v.guide as unknown as EarGuide) : null,
         guideAt: typeof v.guideAt === 'string' ? v.guideAt : null,
       }
+    }
+  }
+  if (isObj(raw.concepts)) {
+    for (const [slug, v] of Object.entries(raw.concepts)) {
+      const c = normConcept(slug, v)
+      if (c) d.concepts[slug] = c
     }
   }
   if (isObj(raw.gig)) {
