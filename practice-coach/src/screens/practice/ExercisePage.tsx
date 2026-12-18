@@ -4,6 +4,7 @@ import { SongViewer } from '../../components/SongViewer'
 import { formatClock } from '../../lib/dates'
 import { keepAwake, primeAudio } from '../../lib/feedback'
 import { useTargetChime } from '../../lib/useChime'
+import { LabKeys } from '../../components/LabKeys'
 import { labFileUrl } from '../../lib/lab'
 import { useLabHeight, useLabTimer } from '../../lib/labTimer'
 import { href, navigate } from '../../lib/router'
@@ -191,6 +192,7 @@ function LabTool({ query, label, onBpm }: { query: string; label: string; onBpm:
   return (
     <section className="card exercise-tool">
       <span className="label">{label}</span>
+      <LabKeys query={new URLSearchParams(query)} frameRef={frameRef} />
       <iframe ref={frameRef} key={src} className="exercise-lab" src={src} title={`Fretboard Lab: ${label}`} scrolling="no" />
     </section>
   )

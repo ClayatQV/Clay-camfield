@@ -3111,3 +3111,8 @@ select.input {
 .modbar { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .modbar .track { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .modbar .track i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+/* The twelve keys above a Lab frame (Dec 18). */
+.lab-keys { gap: 6px; flex-wrap: wrap; }
+.lab-screen .lab-keys { padding: 6px 12px 8px; }
+.lab-keys .chip { min-height: 32px; padding: 4px 10px; font-size: 14px; }

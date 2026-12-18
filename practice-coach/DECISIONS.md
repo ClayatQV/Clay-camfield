@@ -268,3 +268,27 @@ problem was discoverability; the menu entry opens the same picker.
 
 **Titles name the specific thing.** Clay: "It just says diminished sound… E diminished seven". The
 draft prompt now asks for the key, chord or shape in a title. The suggested starts already do.
+
+## Dec 18: the Lab in all twelve keys, and a loop that holds its chords
+
+**Twelve keys above every Lab frame.** Clay, testing the diminished start: "The thing about the Lab
+is, it's not a chord. It's a chord shape. You should be able to play everything in all 12 keys."
+The Lab always had a Root select inside its own controls and a `move=c4` cycle, but on a phone,
+inside a plan item, neither reads as "play this in F♯". `LabKeys` (`src/components/LabKeys.tsx`)
+puts the twelve keys as chips above the frame on the Lab page and the exercise page, plus a
+"Cycle 4ths" chip for chords and arpeggios. A tap sets the frame's hash (`root=F%23&move=…`); the
+Lab already re-applies a preset on `hashchange` and merges it over the URL's preset, so the key
+changes in place with no reload, and the click, the counted time and the Lab's own state carry on.
+The hash carries both the key and the cycle setting every time, because the Lab merges the original
+query underneath it (a hash with only `move` would put the root back). The plan item is not
+rewritten: the chips are a view, and the item keeps the key it was written in. Technique drills
+have no key and show no row.
+
+**The loop holds its chords.** Clay: "The loop still sounds bad. On the chords, at least on the
+loop, those need to be at least sustained notes." The vamp used to stab a triangle chord on beats
+1 and 3 for under a second and a sine bass for under two. Now, on beat 1, the bass and every voice
+start together and hold for the bar: 30 ms in, flat, a short release before the next bar; a
+low-pass at four times the fundamental takes the buzz off the triangle; voices sit at 0.05, the
+bass at 0.2. The click is unchanged. Everything runs through one master gain so Stop fades a held
+chord in 80 ms instead of letting it ring to the end of its bar. Not heard from here (the build
+environment has no speakers): Clay's ear decides whether it is right.

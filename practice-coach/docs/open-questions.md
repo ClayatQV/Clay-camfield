@@ -116,11 +116,12 @@ and what is left for him to edit.
   were the ones you edited on the item and the time from the exercise page.
 
 ### Checklist for Clay (edit, strike, reorder; none of this is built yet)
-1. **Lab in all 12 keys.** "It's not a chord, it's a chord shape. You should be able to play
-   everything in all 12 keys." A key picker on the exercise and Lab pages that rewrites the preset's
-   root, with the key shown in the item's line. Small to medium.
-2. **The loop's chords sound bad.** "Those need to be at least sustained notes." The vamp synth
-   should hold the chord tones for the bar, and probably use a softer voice. Medium; audio work.
+1. ~~**Lab in all 12 keys.**~~ Built Dec 18: twelve key chips above every Lab frame (Lab page and
+   exercise page), plus "Cycle 4ths" for chords and arpeggios; a tap re-keys the Lab in place. The
+   item keeps the key it was written in; the chips are a view.
+2. ~~**The loop's chords sound bad.**~~ Built Dec 18: the vamp holds the bass and the chord for the
+   whole bar with a soft attack, a short release and a low-pass; Stop fades it. **Clay: listen and
+   say whether it is right** (nobody here can hear it).
 3. **The concept page in the order you gave**: skippable visual intro → theory → shapes (Lab) →
    about ten licks as the app's own tabs with a listen → songs and transcriptions. This is phase 2
    plus the tab renderer, and it needs the research-and-check pass in `docs/plans/under-the-hood.md`.

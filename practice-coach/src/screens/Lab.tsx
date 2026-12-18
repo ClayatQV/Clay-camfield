@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
+import { LabKeys } from '../components/LabKeys'
 import { labFileUrl } from '../lib/lab'
 import { useLabHeight, useLabTimer } from '../lib/labTimer'
 import { effectiveTheme } from '../lib/theme'
@@ -20,14 +21,20 @@ export function Lab({ query }: { query: URLSearchParams }) {
   const theme = effectiveTheme(settings.theme)
   const src = labFileUrl(query, { theme, embed: '1' })
   const fullSrc = labFileUrl(query, { theme })
+  // Keyed by the preset so a new preset starts the key row and the summary afresh.
+  return <LabBody key={src} query={query} src={src} fullSrc={fullSrc} />
+}
+
+function LabBody({ query, src, fullSrc }: { query: URLSearchParams; src: string; fullSrc: string }) {
   const hasPreset = query.has('mode')
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const [root, setRoot] = useState(query.get('root'))
   useLabTimer(frameRef)
   useLabHeight(frameRef, 480)
   const summary = hasPreset
     ? [
         MODE_NAMES[query.get('mode') ?? ''] ?? query.get('mode'),
-        [query.get('root')?.replace('b', '♭'), nice(query.get('type') ?? query.get('scale'))].filter(Boolean).join(' '),
+        [root?.replace('b', '♭').replace('#', '♯'), nice(query.get('type') ?? query.get('scale'))].filter(Boolean).join(' '),
         nice(query.get('voicing')),
         nice(query.get('move')),
         query.get('pos') ? `fret ${query.get('pos')}` : null,
@@ -51,7 +58,8 @@ export function Lab({ query }: { query: URLSearchParams }) {
           <Icon name="external" size={18} />
         </a>
       </div>
-      <iframe ref={frameRef} key={src} className="lab-frame" src={src} title="Fretboard Lab" scrolling="no" />
+      {hasPreset && <LabKeys query={query} frameRef={frameRef} onChange={setRoot} />}
+      <iframe ref={frameRef} className="lab-frame" src={src} title="Fretboard Lab" scrolling="no" />
     </div>
   )
 }

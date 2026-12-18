@@ -79,6 +79,8 @@ export function VampPlayer({ initial, bpm: initialBpm = 80, label }: { initial: 
 
 class Engine {
   private ctx: AudioContext | null = null
+  /** everything plays through this, so Stop can fade a held chord out at once */
+  private master: GainNode | null = null
   private bars: VampBar[] = []
   private bpm = 80
   private timer: number | null = null
@@ -98,6 +100,9 @@ class Engine {
   start() {
     if (!this.ctx) this.ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     void this.ctx.resume()
+    this.master = this.ctx.createGain()
+    this.master.gain.value = 1
+    this.master.connect(this.ctx.destination)
     this.pos = { bar: 0, beat: 0 }
     this.nextTime = this.ctx.currentTime + 0.1
     this.timer = window.setInterval(() => this.schedule(), 25)
@@ -105,6 +110,17 @@ class Engine {
   stop() {
     if (this.timer !== null) clearInterval(this.timer)
     this.timer = null
+    // Held chords would otherwise ring to the end of their bar after Stop.
+    const m = this.master
+    const ctx = this.ctx
+    if (m && ctx) {
+      const now = ctx.currentTime
+      m.gain.cancelScheduledValues(now)
+      m.gain.setValueAtTime(m.gain.value, now)
+      m.gain.linearRampToValueAtTime(0, now + 0.08)
+      setTimeout(() => m.disconnect(), 300)
+    }
+    this.master = null
   }
   private schedule() {
     const ctx = this.ctx
@@ -130,10 +146,19 @@ class Engine {
     const spb = 60 / this.bpm
     // click
     this.tone(ctx, beat === 0 ? 1600 : 1100, t, 0.03, 'square', beat === 0 ? 0.05 : 0.03)
+    if (beat !== 0) return
+    // The chord holds for the whole bar (Clay, Dec 15: "those need to be at least
+    // sustained notes"): bass and voices start together, sit at a soft level, and
+    // let go just before the next bar so the change is clean.
+    const len = bar.beats * spb
     const v = voice(bar.chord)
-    if (beat === 0) this.tone(ctx, midiHz(v.bass), t, Math.min(spb * 1.8, 1.2), 'sine', 0.22)
-    if (beat === 0 || beat === 2 || bar.beats === 1) for (const n of v.notes) this.tone(ctx, midiHz(n), t + (beat === 2 ? 0 : 0.005), Math.min(spb * 0.9, 0.6), 'triangle', 0.07)
+    this.hold(ctx, midiHz(v.bass), t, len, 'sine', 0.2)
+    for (const n of v.notes) this.hold(ctx, midiHz(n), t, len, 'triangle', 0.05)
   }
+  private out(ctx: AudioContext): AudioNode {
+    return this.master ?? ctx.destination
+  }
+  /** A short sound: the click. */
   private tone(ctx: AudioContext, hz: number, t: number, dur: number, type: OscillatorType, gain: number) {
     const o = ctx.createOscillator()
     const g = ctx.createGain()
@@ -142,8 +167,26 @@ class Engine {
     g.gain.setValueAtTime(0.0001, t)
     g.gain.exponentialRampToValueAtTime(gain, t + 0.01)
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    o.connect(g).connect(ctx.destination)
+    o.connect(g).connect(this.out(ctx))
     o.start(t)
     o.stop(t + dur + 0.05)
+  }
+  /** A note that holds: 30 ms in, flat, a short release before the end; a low-pass takes the edge off the triangle. */
+  private hold(ctx: AudioContext, hz: number, t: number, len: number, type: OscillatorType, gain: number) {
+    const o = ctx.createOscillator()
+    const f = ctx.createBiquadFilter()
+    const g = ctx.createGain()
+    o.type = type
+    o.frequency.value = hz
+    f.type = 'lowpass'
+    f.frequency.value = Math.min(4000, hz * 4)
+    const rel = Math.min(0.12, len * 0.15)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.03)
+    g.gain.setValueAtTime(gain, t + len - rel)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    o.connect(f).connect(g).connect(this.out(ctx))
+    o.start(t)
+    o.stop(t + len + 0.05)
   }
 }

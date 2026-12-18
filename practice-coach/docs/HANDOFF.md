@@ -4,7 +4,8 @@ Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after
 shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, 2026-12-15 after
 the quiet-down pass (chime, one Practice tab, counted time), and again 2026-12-15 (late) after
 phase 1 of the plan editor shipped, and 2026-12-15 (night) after Clay's first live try of it (the
-draft failure fixed, the unit renamed "module"), so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
+draft failure fixed, the unit renamed "module"), and 2026-12-18 after the Lab key row and the held
+loop chords, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -39,8 +40,10 @@ ourselves (`readStructured()`); every word the player reads now says **module** 
 the Plan face); the item menu has "Change what it opens"; his checklist (Lab in 12 keys, sustained
 loop chords, the concept page order he dictated, library search and a Repertoire section, the
 Practice tab walkthrough) is in open-questions. Tests: 20 files, 129 tests, all passing. `tsc -b`
-clean. **The live cross-check and the live `plan-draft` route have still not been run with a real
-key from here; Clay is retrying the draft.**
+clean. Dec 18, from his checklist: **twelve key chips above every Lab frame** (`LabKeys`, re-keys
+the Lab through its hash with no reload) and **the vamp loop holds its chords** for the bar
+(DECISIONS, Dec 18). **The live cross-check and the live `plan-draft` route have still not been run
+with a real key from here; Clay is retrying the draft; the held loop has not been heard from here.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -150,10 +153,10 @@ A Vercel deploy from a push to `main` takes about a minute.
    Dec 15 late); the fix is unit-tested, not run live. If it fails again, the error now names the
    cause; look at Vercel's function log for `ask() failed:`.
 2. **Clay's app-testing checklist** (`docs/open-questions.md`, "app testing", for him to edit
-   first): Lab in all 12 keys (a key picker that rewrites the preset's `root`), sustained chord
-   tones in the vamp loop, library search + a Repertoire section + recommend a song in a genre, the
-   suggested starts saying in each item's line where the idea is, and his Practice tab walkthrough
-   when he records it.
+   first). Done Dec 18: the Lab in all 12 keys, the held loop chords (he has to listen and say).
+   Left: library search + a Repertoire section + recommend a song in a genre, the suggested starts
+   saying in each item's line where the idea is, and his Practice tab walkthrough when he records
+   it.
 3. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
    apply it screen by screen when it arrives; only the Lessons header was changed so far.
 4. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): four of the six

@@ -127,6 +127,11 @@ const out = {}
   out.exerciseUrl = p.url().replace(/.*#/, '')
   out.exerciseH1 = await p.locator('h1').first().innerText()
   out.exerciseLab = await p.locator('iframe').count()
+  // the key row re-keys the Lab in place (Clay: "all 12 keys")
+  out.labRootBefore = await p.frameLocator('iframe.exercise-lab').locator('#a-root').inputValue().catch(() => null)
+  await p.locator('.lab-keys .chip', { hasText: 'F♯' }).click(); await p.waitForTimeout(500)
+  out.labRootAfter = await p.frameLocator('iframe.exercise-lab').locator('#a-root').inputValue().catch(() => null)
+  out.labKeyPressed = await p.locator('.lab-keys .chip[aria-pressed="true"]').innerText().catch(() => null)
   const d3 = await store()
   out.draftRoutine = d3.draft ? { routineId: d3.draft.routineId, running: d3.draft.running } : null
   out.runningPill = await p.locator('.run-pill').count()

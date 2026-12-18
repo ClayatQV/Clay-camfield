@@ -8,6 +8,10 @@
  */
 export type LabMode = 'chords' | 'arpeggios' | 'scales' | 'technique'
 
+/** The twelve keys, spelled as the Lab spells them. */
+export const LAB_ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+export const niceRoot = (r: string) => r.replace('b', '♭').replace('#', '♯')
+
 export type LabPreset = {
   mode: LabMode
   root?: string
