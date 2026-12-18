@@ -4,8 +4,8 @@ Written 2026-12-03 at the end of the Gig second pass, refreshed 2026-12-08 after
 shipped, 2026-12-14 after the cross-check and the video/scroll/gig-sheet pass, 2026-12-15 after
 the quiet-down pass (chime, one Practice tab, counted time), and again 2026-12-15 (late) after
 phase 1 of the plan editor shipped, and 2026-12-15 (night) after Clay's first live try of it (the
-draft failure fixed, the unit renamed "module"), and 2026-12-18 after the Lab key row and the held
-loop chords, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
+draft failure fixed, the unit renamed "module"), and 2026-12-18 after the Lab key row, the held
+loop chords and the key swap, so a fresh session can pick up without the old conversation. Facts here were true at that date; the git log is the
 source of truth after.
 
 ## One-paragraph state
@@ -45,7 +45,10 @@ the Lab through its hash with no reload) and **the vamp loop holds its chords** 
 (DECISIONS, Dec 18; the label under "Loop it" says "held chords"). Both verified live on Dec 18: a tap
 on F♯ re-keyed the Lab from E on the deployed exercise page. Dec 18, later: **the Anthropic key is expiring** (Console emails to Clay); `health` now checks the key for
 real and reports `key: ok | invalid | unreachable` (DECISIONS, "checks the key for real"), Settings says
-when it is dead. Clay swaps the key in the Console and Vercel himself (`docs/open-questions.md`, Dec 18).
+when it is dead. Clay put a new key into Vercel on Dec 18; this session pushed a commit to force the
+redeploy that makes an env-var change take effect, and `health` now also reports `build` (the short
+commit Vercel deployed) so a redeploy can be seen landing from outside. Still Clay's: delete the old
+key in the Console once `key: "ok"` is confirmed on the new build.
 **The live cross-check and the live `plan-draft` route have still not been run with a real key from
 here; Clay is retrying the draft; the held loop has not been heard from here.**
 
@@ -153,8 +156,9 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-1. **Confirm the key swap.** When Clay says the new key is in Vercel and redeployed, `POST
-   /api/health` must say `key: "ok"`; if it says `invalid`, the variable or the redeploy is wrong.
+1. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
+   `key: "ok"` with `build` equal to the latest commit on `main`; if it says `invalid`, the variable
+   is wrong; if `build` is stale, the redeploy has not landed. Then Clay deletes the old key.
 2. **Hear from Clay on the retried draft.** His first live draft failed before the fix (DECISIONS,
    Dec 15 late); the fix is unit-tested, not run live. If it fails again, the error now names the
    cause; look at Vercel's function log for `ask() failed:`.

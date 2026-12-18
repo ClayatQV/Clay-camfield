@@ -52,7 +52,16 @@ async function once<T>(path: string, body: unknown, passcode?: string): Promise<
   return data as T
 }
 
-export type Health = { ok: boolean; ai: boolean; passcode: boolean; key?: 'ok' | 'invalid' | 'unreachable' | 'missing'; detail?: string | null; checkedAt?: string }
+export type Health = {
+  ok: boolean
+  ai: boolean
+  passcode: boolean
+  /** Short commit of the deployment that answered (null off Vercel). */
+  build?: string | null
+  key?: 'ok' | 'invalid' | 'unreachable' | 'missing'
+  detail?: string | null
+  checkedAt?: string
+}
 
 /** Is there a server with the AI configured behind this site? Cached per page load. */
 let healthPromise: Promise<Health | null> | null = null

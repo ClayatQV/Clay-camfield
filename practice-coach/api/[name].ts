@@ -32,7 +32,16 @@ export const maxDuration = 300
 type Handler = (req: Request) => Promise<Response>
 
 // `ai` says a key is set; `key` says whether Anthropic still accepts it (checked for real, cached).
-const health: Handler = async () => json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, passcode: !!process.env.APP_PASSCODE, ...(await keyCheck()) })
+// `build` is the short commit Vercel deployed (its own VERCEL_GIT_COMMIT_SHA), so a redeploy can be
+// seen landing from outside: an env-var change only reaches the app through a fresh deployment.
+const health: Handler = async () =>
+  json({
+    ok: true,
+    ai: !!process.env.ANTHROPIC_API_KEY,
+    passcode: !!process.env.APP_PASSCODE,
+    build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
+    ...(await keyCheck()),
+  })
 
 const ROUTES: Record<string, Handler> = {
   health: route(health, { auth: false }),

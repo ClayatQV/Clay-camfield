@@ -305,3 +305,9 @@ Cached per warm instance, ten minutes for a good answer and one for a bad one, s
 not hammer Anthropic. Settings says plainly when the key is dead and what to do; the auth error
 from any coach call says the same. The swap itself is Clay's: new key in the Console, replace
 `ANTHROPIC_API_KEY` in Vercel, redeploy. The key never passes through chat or the repo.
+
+Same day, after the swap: `health` also returns `build`, the short commit Vercel deployed (its own
+`VERCEL_GIT_COMMIT_SHA`). A changed environment variable reaches the app only through a fresh
+deployment, and from outside there was no way to tell whether one had happened: `key: "ok"` on the
+old instance only proved the old key was still alive. Now a redeploy is visible as a new `build`,
+and a push of a real commit is the way this session forces one.

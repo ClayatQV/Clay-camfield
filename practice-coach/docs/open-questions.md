@@ -150,3 +150,7 @@ and what is left for him to edit.
   `ANTHROPIC_API_KEY` in the Vercel project `ai-guitar-coach` (Settings → Environment Variables),
   redeploy, then delete the old key. Tell the session when it is done: `POST /api/health` now
   reports `key: "ok"` or `"invalid"` from a real check, so the swap can be confirmed from here.
+  - Dec 18: done through the Vercel step (Clay: "Key is in Vercel"). He asked the session to drive
+    his browser for it; a cloud session cannot reach his computer, and the key must not pass through
+    chat anyway, so he did the clicks. The session pushed a commit to force the redeploy and checks
+    `health` for `key: "ok"` on the new `build`. **Still to do: delete the old key in the Console.**
