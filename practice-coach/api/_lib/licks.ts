@@ -25,6 +25,8 @@ export const LickGenRequestSchema = z.discriminatedUnion('mode', [
     count: z.number().int().min(1).max(12),
     /** pitch signatures already kept, so the coach does not repeat a line */
     avoid: z.array(z.string().max(200)).max(60),
+    /** the kept lines as "title (style): summary", so the coach does not repeat an idea */
+    have: z.array(z.string().max(200)).max(40).default([]),
     note: z.string().max(400).nullable(),
   }),
   z.object({
@@ -122,8 +124,8 @@ export async function generateLicks(req: LickGenRequest): Promise<{ licks: Gener
   }
   const what = req.kind === 'demo'
     ? `Write ${req.count} DEMO lines: the plainest possible statement of the rule. Mostly the B°7 arpeggio in order (up or down) over the V7, the ♭9 (A♭) clearly heard, one simple resolution to a chord tone of the final chord. Quarter and eighth notes only. These are the "watch the rule work" lines before the licks.`
-    : `Write ${req.count} LICKS in these styles, spread across them: ${req.styles.join(', ')}. Order them simple to complex.`
-  const user = `${what}\nFRAMES (write over these; name the frame id per lick):\n${framesText(req.frames)}\n${req.avoid.length ? `ALREADY HAVE these pitch sequences (MIDI numbers in order); do not repeat them: ${req.avoid.join(' / ')}\n` : ''}${req.note ? `NOTE: ${req.note}\n` : ''}\nReturn the licks.`
+    : `Write ${req.count} LICKS, one in each of these styles, in this order: ${req.styles.slice(0, req.count).join(', ')}. Each must be a different idea from the others and from the lines already kept (below): a different contour, rhythm, register or device. Vary the frame. Give each a title no kept line has.`
+  const user = `${what}\nFRAMES (write over these; name the frame id per lick):\n${framesText(req.frames)}\n${req.have.length ? `ALREADY KEPT (do not repeat these ideas or titles):\n${req.have.map((h) => `- ${h}`).join('\n')}\n` : ''}${req.avoid.length ? `ALREADY HAVE these pitch sequences (MIDI numbers in order); do not repeat them: ${req.avoid.join(' / ')}\n` : ''}${req.note ? `NOTE: ${req.note}\n` : ''}\nReturn the licks.`
   const out = await ask({ system, user, schema: WriteOut, effort: 'high', maxTokens: 24_000 })
   return { licks: out.licks.map((l) => finish(l, req.frames)).filter((x): x is GeneratedLick => !!x) }
 }

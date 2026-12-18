@@ -65,16 +65,26 @@ const stats = { asked: 0, returned: 0, passedFirst: 0, repaired: 0, dropped: 0, 
 const t0 = Date.now()
 const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}`)
 
+const have: string[] = []
+const titles = new Set<string>()
+
+/** The styles with the fewest kept licks come first, so every style gets a turn. */
+function nextStyles(kept: Gen[], styles: StyleTag[], n: number): StyleTag[] {
+  const counts = new Map(styles.map((s) => [s, kept.filter((k) => k.styleTag === s).length]))
+  return [...styles].sort((a, b) => counts.get(a)! - counts.get(b)!).slice(0, n)
+}
+
 async function gather(kind: 'demo' | 'lick', want: number, styles: StyleTag[], avoid: Set<string>): Promise<Gen[]> {
   const kept: Gen[] = []
   let round = 0
   while (kept.length < want && round < 6) {
     round++
     const count = Math.min(kind === 'lick' ? 4 : 3, want - kept.length)
-    log(`${kind}s: asking for ${count} (round ${round})`)
+    const pick = kind === 'lick' ? nextStyles(kept, styles, count) : styles
+    log(`${kind}s: asking for ${count} (round ${round}) · ${pick.join(', ')}`)
     stats.asked += count
     stats.calls++
-    const { licks } = await call<{ licks: Gen[] }>({ mode: 'write', concept, kind, frames: FRAMES, styles, count, avoid: [...avoid], note: null })
+    const { licks } = await call<{ licks: Gen[] }>({ mode: 'write', concept, kind, frames: FRAMES, styles: pick, count, avoid: [...avoid], have, note: null })
     stats.returned += licks.length
     for (const g of licks) {
       if (kept.length >= want) break
@@ -83,6 +93,11 @@ async function gather(kind: 'demo' | 'lick', want: number, styles: StyleTag[], a
       let cur: Gen = { ...g, validation: local }
       if (avoid.has(cur.signature)) {
         log(`  ✗ "${cur.title}" repeats a kept line, dropped`)
+        stats.dropped++
+        continue
+      }
+      if (titles.has(cur.title.trim().toLowerCase())) {
+        log(`  ✗ "${cur.title}" repeats a kept title, dropped`)
         stats.dropped++
         continue
       }
@@ -100,6 +115,8 @@ async function gather(kind: 'demo' | 'lick', want: number, styles: StyleTag[], a
         if (tries === 0) stats.passedFirst++
         else stats.repaired++
         avoid.add(cur.signature)
+        titles.add(cur.title.trim().toLowerCase())
+        have.push(`${cur.title} (${cur.styleTag}, ${cur.frame.id}): ${cur.summary}; ${cur.jobs.join(', ')}`)
         kept.push(cur)
         log(`  ✓ "${cur.title}" (${cur.styleTag}, ${cur.frame.id}, level ${cur.level}) · ${cur.summary}`)
       } else {
@@ -119,7 +136,12 @@ async function explain(kind: 'demo' | 'lick', gens: Gen[]): Promise<Lick[]> {
     styleTag: g.styleTag,
     frame: g.frame.id,
     tempo: g.tempo,
-    facts: g.analysis.map((a) => `beat ${a.start + 1}: ${a.note} = ${a.degree} of ${a.chord}${a.chordTone ? '' : ' (tension)'}`),
+    facts: g.analysis.map((a) => {
+      const n = g.notes.find((x) => x.start === a.start)
+      const len = n ? `${n.duration} beat${n.duration === 1 ? '' : 's'}` : ''
+      const tech = n?.bend ? `bent up ${n.bend} from ${a.note === 'A♭' ? 'G' : 'the fret below'}` : n?.tech ? n.tech : ''
+      return `beat ${a.start + 1}: ${a.note} = ${a.degree} of ${a.chord}${a.chordTone ? '' : ' (tension)'}${len ? `, ${len}` : ''}${tech ? `, ${tech}` : ''}`
+    }),
     summary: g.summary,
     jobs: g.jobs,
   }))

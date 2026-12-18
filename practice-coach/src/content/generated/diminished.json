@@ -1,0 +1,2594 @@
+{
+  "concept": "diminished",
+  "generatedAt": "2026-12-18T22:06:54.120Z",
+  "frames": [
+    {
+      "id": "V-I",
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ]
+    },
+    {
+      "id": "ii-V-I",
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ]
+    },
+    {
+      "id": "static",
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "G7",
+          "start": 4,
+          "beats": 4
+        }
+      ]
+    }
+  ],
+  "demos": [
+    {
+      "id": "diminished-demo-01",
+      "conceptId": "diminished",
+      "title": "Climb B diminished up",
+      "styleTag": "melody",
+      "tempo": 80,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 1,
+          "duration": 1
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 2,
+          "duration": 1
+        },
+        {
+          "string": 1,
+          "fret": 4,
+          "start": 3,
+          "duration": 1
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 4,
+          "duration": 4
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 4,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on G = 5 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "ascending",
+        "ends phrase"
+      ],
+      "takeaway": "Stack 3, 5, ♭7, ♭9 over G7, then resolve the ♭9 down a half step to G over Cmaj7.",
+      "technique": "Even quarter notes at 80 bpm, one chord tone per beat.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on G = 5 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "G over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-demo-02",
+      "conceptId": "diminished",
+      "title": "Fall from flat nine",
+      "styleTag": "melody",
+      "tempo": 80,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 2,
+          "fret": 10,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 1,
+          "fret": 8,
+          "start": 1,
+          "duration": 1
+        },
+        {
+          "string": 2,
+          "fret": 9,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 10,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 9,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 10,
+          "start": 4,
+          "duration": 4
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "A",
+          "chord": "Dm7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "C",
+          "chord": "Dm7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 2.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on C = 1 of Cmaj7",
+      "jobs": [
+        "ii–V",
+        "descending",
+        "ends phrase"
+      ],
+      "takeaway": "Start G7 on the ♭9, descend through ♭7, 5, 3, and land on the root of Cmaj7.",
+      "technique": "Quarters over Dm7, then eighth notes down the G7 arpeggio.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "Dm7 → G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on C = 1 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "C over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-demo-03",
+      "conceptId": "diminished",
+      "title": "Up and back down",
+      "styleTag": "melody",
+      "tempo": 80,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "G7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 5,
+          "fret": 2,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 5,
+          "fret": 5,
+          "start": 1,
+          "duration": 1
+        },
+        {
+          "string": 4,
+          "fret": 3,
+          "start": 2,
+          "duration": 1
+        },
+        {
+          "string": 4,
+          "fret": 6,
+          "start": 3,
+          "duration": 1
+        },
+        {
+          "string": 4,
+          "fret": 5,
+          "start": 4,
+          "duration": 1
+        },
+        {
+          "string": 4,
+          "fret": 3,
+          "start": 5,
+          "duration": 1
+        },
+        {
+          "string": 5,
+          "fret": 5,
+          "start": 6,
+          "duration": 1
+        },
+        {
+          "string": 5,
+          "fret": 2,
+          "start": 7,
+          "duration": 1
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 4,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 7,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on G = 1 of G7",
+      "jobs": [
+        "static",
+        "arch",
+        "starts phrase"
+      ],
+      "takeaway": "Over static G7, climb to the ♭9, step down to the root, then descend to the 3.",
+      "technique": "Steady quarter notes; arch shape peaks on the ♭9.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → G7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on G = 1 of G7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "B over G7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 4"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    }
+  ],
+  "licks": [
+    {
+      "id": "diminished-lick-01",
+      "conceptId": "diminished",
+      "title": "Held flat nine sigh",
+      "styleTag": "melody",
+      "tempo": 80,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 2,
+          "fret": 8,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 2,
+          "fret": 9,
+          "start": 1,
+          "duration": 2.5
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 9,
+          "start": 4,
+          "duration": 4
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 3.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on E = 3 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "descending",
+        "ends phrase"
+      ],
+      "takeaway": "Hold the ♭9 of G7, then step through ♭7 down to the 3 of Cmaj7.",
+      "technique": "Sustain the A♭ from beat 2; F comes late on the offbeat.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on E = 3 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "E over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-02",
+      "conceptId": "diminished",
+      "title": "Held flat nine sigh",
+      "styleTag": "melody",
+      "tempo": 80,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 4,
+          "fret": 3,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 4,
+          "fret": 6,
+          "start": 1,
+          "duration": 2
+        },
+        {
+          "string": 4,
+          "fret": 5,
+          "start": 3,
+          "duration": 1,
+          "tech": "pull"
+        },
+        {
+          "string": 4,
+          "fret": 2,
+          "start": 4,
+          "duration": 4
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 3,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on E = 3 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "ends phrase"
+      ],
+      "takeaway": "Lean on the ♭9 of G7, fall to the root, then resolve to the 3 of Cmaj7.",
+      "technique": "A♭ on beat 2 rings until G on beat 4.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on E = 3 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "E over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 4"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-03",
+      "conceptId": "diminished",
+      "title": "Held flat nine sigh",
+      "styleTag": "melody",
+      "tempo": 76,
+      "level": 1,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 0,
+          "duration": 1
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 1,
+          "duration": 1
+        },
+        {
+          "string": 1,
+          "fret": 4,
+          "start": 2,
+          "duration": 1.5
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 4,
+          "duration": 2
+        },
+        {
+          "string": 2,
+          "fret": 5,
+          "start": 6,
+          "duration": 2
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 4,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on G = 5 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "ends phrase"
+      ],
+      "takeaway": "Climb 5, ♭7, ♭9 on G7, then settle on the 5 and 3 of Cmaj7.",
+      "technique": "Slow quarter-note climb at 76 bpm; let the final E ring.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on G = 5 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "E over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-04",
+      "conceptId": "diminished",
+      "title": "Flat nine falls to root",
+      "styleTag": "soul",
+      "tempo": 84,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "G7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 0,
+          "duration": 1,
+          "bend": 1,
+          "tech": "bend"
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 3,
+          "start": 2.5,
+          "duration": 0.25
+        },
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 2.75,
+          "duration": 0.75,
+          "tech": "hammer"
+        },
+        {
+          "string": 1,
+          "fret": 4,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 4,
+          "duration": 1
+        },
+        {
+          "string": 3,
+          "fret": 3,
+          "start": 5.75,
+          "duration": 0.25
+        },
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 6,
+          "duration": 0.5,
+          "tech": "hammer"
+        },
+        {
+          "string": 4,
+          "fret": 5,
+          "start": 6.5,
+          "duration": 1.5
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 1,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2.5,
+          "note": "A♯",
+          "chord": "G7",
+          "degree": "♯9",
+          "chordTone": false
+        },
+        {
+          "start": 2.75,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 4,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 5.75,
+          "note": "A♯",
+          "chord": "G7",
+          "degree": "♯9",
+          "chordTone": false
+        },
+        {
+          "start": 6,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 6.5,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on D = 5 of G7",
+      "jobs": [
+        "static",
+        "descending",
+        "starts phrase"
+      ],
+      "takeaway": "Over static G7, both ♭9 and ♯9 tensions resolve: A♭ to G, A♯ to B.",
+      "technique": "Quick sixteenth pickups: A♯ slides up a half step into B.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → G7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on D = 5 of G7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "G over G7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-05",
+      "conceptId": "diminished",
+      "title": "Arpeggio down then up",
+      "styleTag": "Wes",
+      "tempo": 104,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 2,
+          "fret": 10,
+          "start": 0,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 10,
+          "start": 0.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 10,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 9,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 7,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 8,
+          "start": 6,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 10,
+          "start": 6.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 9,
+          "start": 7,
+          "duration": 1
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "A",
+          "chord": "Dm7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 0.5,
+          "note": "F",
+          "chord": "Dm7",
+          "degree": "♭3",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "D",
+          "chord": "Dm7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "C",
+          "chord": "Dm7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 3.5,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 6.5,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 7,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on C = 1 of Cmaj7",
+      "jobs": [
+        "ii–V",
+        "descending",
+        "starts phrase"
+      ],
+      "takeaway": "Descend Dm7, then climb G7 from its 5 through ♭9 to the 3, landing on C.",
+      "technique": "Even eighth notes; leave space before the Cmaj7 landing.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "Dm7 → G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on C = 1 of Cmaj7 on beat 3"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "E over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 4"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-06",
+      "conceptId": "diminished",
+      "title": "Diminished arpeggio falls home",
+      "styleTag": "Wes",
+      "tempo": 120,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 5,
+          "fret": 8,
+          "start": 0,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 7,
+          "start": 0.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 10,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 9,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 10,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 9,
+          "start": 3.5,
+          "duration": 0.25
+        },
+        {
+          "string": 3,
+          "fret": 9,
+          "start": 4,
+          "duration": 1
+        },
+        {
+          "string": 5,
+          "fret": 7,
+          "start": 5.5,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 10,
+          "start": 6,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 9,
+          "start": 6.5,
+          "duration": 1.5
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "F",
+          "chord": "Dm7",
+          "degree": "♭3",
+          "chordTone": true
+        },
+        {
+          "start": 0.5,
+          "note": "A",
+          "chord": "Dm7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "C",
+          "chord": "Dm7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "D",
+          "chord": "Dm7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 2.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 5.5,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 6.5,
+          "note": "B",
+          "chord": "Cmaj7",
+          "degree": "7",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on E = 3 of Cmaj7",
+      "jobs": [
+        "ii–V",
+        "arch",
+        "starts phrase"
+      ],
+      "takeaway": "On G7, fall A♭, F, D, B from the ♭9 into the 3 of Cmaj7.",
+      "technique": "Straight eighths at 120 bpm; the G7 arpeggio starts on beat 3.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "Dm7 → G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on E = 3 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "B over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-07",
+      "conceptId": "diminished",
+      "title": "Folded diminished run",
+      "styleTag": "Benson",
+      "tempo": 120,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 1,
+          "fret": 10,
+          "start": 0,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 8,
+          "start": 0.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 10,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 10,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 9,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 10,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 7,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 9,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 10,
+          "start": 4,
+          "duration": 0.5,
+          "tech": "hammer"
+        },
+        {
+          "string": 3,
+          "fret": 9,
+          "start": 4.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 8,
+          "start": 5,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 7,
+          "start": 5.5,
+          "duration": 2.5
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "D",
+          "chord": "Dm7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 0.5,
+          "note": "C",
+          "chord": "Dm7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "A",
+          "chord": "Dm7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "F",
+          "chord": "Dm7",
+          "degree": "♭3",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 2.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 3,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 4.5,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 5,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 5.5,
+          "note": "B",
+          "chord": "Cmaj7",
+          "degree": "7",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on C = 1 of Cmaj7",
+      "jobs": [
+        "ii–V",
+        "descending",
+        "ends phrase"
+      ],
+      "takeaway": "Descend Dm7, descend G7 from ♭9, then climb Cmaj7 from its root.",
+      "technique": "Unbroken eighth notes; direction flips on the Cmaj7 downbeat.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "Dm7 → G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on C = 1 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "B over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-08",
+      "conceptId": "diminished",
+      "title": "Low diminished run home",
+      "styleTag": "bebop",
+      "tempo": 120,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 0,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 1,
+          "start": 0.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 3,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 5,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 2,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 4,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 5,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 3,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 2,
+          "start": 4,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 5,
+          "start": 4.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 2,
+          "start": 5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 5.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 5,
+          "start": 6,
+          "duration": 2
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 0.5,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 1,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 2.5,
+          "note": "C♯",
+          "chord": "G7",
+          "degree": "♯11",
+          "chordTone": false
+        },
+        {
+          "start": 3,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4.5,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 5,
+          "note": "A",
+          "chord": "Cmaj7",
+          "degree": "13",
+          "chordTone": false
+        },
+        {
+          "start": 5.5,
+          "note": "B",
+          "chord": "Cmaj7",
+          "degree": "7",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on E = 3 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "ends phrase"
+      ],
+      "takeaway": "Run G7 down from the 3 through ♭9, then the ♯11 leads up to the 3 of Cmaj7.",
+      "technique": "Continuous eighths; C♯ chromatically connects B to D.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on E = 3 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "C over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 4"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-09",
+      "conceptId": "diminished",
+      "title": "Third run lands third",
+      "styleTag": "bebop",
+      "tempo": 120,
+      "level": 2,
+      "chords": [
+        {
+          "symbol": "Dm7",
+          "start": 0,
+          "beats": 2
+        },
+        {
+          "symbol": "G7",
+          "start": 2,
+          "beats": 2
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 1,
+          "fret": 5,
+          "start": 0,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 1,
+          "start": 0.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 1,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 1,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 2,
+          "duration": 0.25
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 2.25,
+          "duration": 0.25
+        },
+        {
+          "string": 1,
+          "fret": 1,
+          "start": 2.5,
+          "duration": 0.25
+        },
+        {
+          "string": 1,
+          "fret": 4,
+          "start": 2.75,
+          "duration": 0.25
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 1,
+          "fret": 1,
+          "start": 3.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 5,
+          "start": 4,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 1,
+          "start": 4.5,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 2,
+          "start": 5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 5,
+          "start": 5.5,
+          "duration": 0.5
+        },
+        {
+          "string": 4,
+          "fret": 2,
+          "start": 6,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 2,
+          "start": 6.5,
+          "duration": 0.5
+        },
+        {
+          "string": 5,
+          "fret": 3,
+          "start": 7,
+          "duration": 1
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "A",
+          "chord": "Dm7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 0.5,
+          "note": "F",
+          "chord": "Dm7",
+          "degree": "♭3",
+          "chordTone": true
+        },
+        {
+          "start": 1,
+          "note": "D",
+          "chord": "Dm7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 1.5,
+          "note": "C",
+          "chord": "Dm7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 2.25,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 2.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2.75,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 3,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4.5,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 5,
+          "note": "A",
+          "chord": "Cmaj7",
+          "degree": "13",
+          "chordTone": false
+        },
+        {
+          "start": 5.5,
+          "note": "G",
+          "chord": "Cmaj7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 6.5,
+          "note": "B",
+          "chord": "Cmaj7",
+          "degree": "7",
+          "chordTone": true
+        },
+        {
+          "start": 7,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on E = 3 of Cmaj7",
+      "jobs": [
+        "ii–V",
+        "descending",
+        "starts phrase"
+      ],
+      "takeaway": "Climb G7 from its 3 to the ♭9, drop to the root, and land on the 3 of Cmaj7.",
+      "technique": "Sixteenth-note burst on beat 3, then back to eighths.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "Dm7 → G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on E = 3 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "C over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 4"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diminished-lick-10",
+      "conceptId": "diminished",
+      "title": "Flat nine falls to root",
+      "styleTag": "soul",
+      "tempo": 84,
+      "level": 3,
+      "chords": [
+        {
+          "symbol": "G7",
+          "start": 0,
+          "beats": 4
+        },
+        {
+          "symbol": "Cmaj7",
+          "start": 4,
+          "beats": 4
+        }
+      ],
+      "notes": [
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 0,
+          "duration": 0.25
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 0.25,
+          "duration": 1.25,
+          "bend": 1,
+          "tech": "bend"
+        },
+        {
+          "string": 1,
+          "fret": 3,
+          "start": 1.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 6,
+          "start": 2,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 5,
+          "start": 2.5,
+          "duration": 0.5
+        },
+        {
+          "string": 2,
+          "fret": 3,
+          "start": 3,
+          "duration": 0.5
+        },
+        {
+          "string": 3,
+          "fret": 3,
+          "start": 3.5,
+          "duration": 0.25
+        },
+        {
+          "string": 3,
+          "fret": 4,
+          "start": 3.75,
+          "duration": 0.25
+        },
+        {
+          "string": 3,
+          "fret": 5,
+          "start": 4,
+          "duration": 1.5
+        },
+        {
+          "string": 2,
+          "fret": 5,
+          "start": 6,
+          "duration": 2
+        }
+      ],
+      "analysis": [
+        {
+          "start": 0,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 0.25,
+          "note": "A♭",
+          "chord": "G7",
+          "degree": "♭9",
+          "chordTone": false
+        },
+        {
+          "start": 1.5,
+          "note": "G",
+          "chord": "G7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 2,
+          "note": "F",
+          "chord": "G7",
+          "degree": "♭7",
+          "chordTone": true
+        },
+        {
+          "start": 2.5,
+          "note": "E",
+          "chord": "G7",
+          "degree": "13",
+          "chordTone": false
+        },
+        {
+          "start": 3,
+          "note": "D",
+          "chord": "G7",
+          "degree": "5",
+          "chordTone": true
+        },
+        {
+          "start": 3.5,
+          "note": "A♯",
+          "chord": "G7",
+          "degree": "♯9",
+          "chordTone": false
+        },
+        {
+          "start": 3.75,
+          "note": "B",
+          "chord": "G7",
+          "degree": "3",
+          "chordTone": true
+        },
+        {
+          "start": 4,
+          "note": "C",
+          "chord": "Cmaj7",
+          "degree": "1",
+          "chordTone": true
+        },
+        {
+          "start": 6,
+          "note": "E",
+          "chord": "Cmaj7",
+          "degree": "3",
+          "chordTone": true
+        }
+      ],
+      "summary": "A♭ = ♭9 of G7 · lands on C = 1 of Cmaj7",
+      "jobs": [
+        "V–I",
+        "ends phrase"
+      ],
+      "takeaway": "Mix ♭9, 13 and ♯9 on G7, each resolving down or up to land on C.",
+      "technique": "Sixteenth pickups into A♭ and B; hold the C on beat 5.",
+      "status": "checked",
+      "validation": {
+        "ok": true,
+        "checks": [
+          {
+            "name": "frame",
+            "ok": true,
+            "detail": "G7 → Cmaj7"
+          },
+          {
+            "name": "notes fit the chords",
+            "ok": true,
+            "detail": "every note is a chord tone, in the half-whole scale over its V7, or an approach note"
+          },
+          {
+            "name": "♭9 present",
+            "ok": true,
+            "detail": "a ♭9 sounds over a V7"
+          },
+          {
+            "name": "lands on the target",
+            "ok": true,
+            "detail": "lands on C = 1 of Cmaj7 on beat 1"
+          },
+          {
+            "name": "ends on a chord tone",
+            "ok": true,
+            "detail": "E over Cmaj7"
+          },
+          {
+            "name": "playable",
+            "ok": true,
+            "detail": "span 3"
+          },
+          {
+            "name": "rhythm adds up",
+            "ok": true,
+            "detail": "2 bars"
+          }
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "asked": 13,
+    "returned": 13,
+    "passedFirst": 13,
+    "repaired": 0,
+    "dropped": 0,
+    "calls": 6,
+    "seconds": 193
+  }
+}
