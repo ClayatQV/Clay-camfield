@@ -46,7 +46,7 @@ export function VampPlayer({ initial, bpm: initialBpm = 80, label }: { initial: 
     <section className="card vamp">
       <div className="row-between">
         <span className="label">{label ?? 'Vamp'}</span>
-        <span className="small muted">bass · stabs · click</span>
+        <span className="small muted">bass · held chords · click</span>
       </div>
       <div className="vamp-bars" aria-live="polite">
         {bars.map((b, i) => (
