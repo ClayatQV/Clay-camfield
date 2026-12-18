@@ -413,3 +413,37 @@ compute or a creator did not say in their own words.
   for voicing; moving it onto `parseChord` is a later cleanup, noted in the audit.
 - The brief's required cases are tests: B over D7 = 13, G over Dm7 = 11, G7♭9 without its root =
   B°7 = A♭°7 = D°7 = F°7, C♯°7 = rootless A7♭9, G half-whole = A♭ whole-half.
+
+## Dec 18 (v0.2, milestone 2): licks are data, generated offline and checked by code
+
+- **Content is data.** `src/content/generated/diminished.json` holds the Diminished demos and
+  licks: tab notes, the chord frame, the computed analysis of every note by degree, the summary
+  line, jobs and level (all computed), and two lines of words (title, takeaway, technique) the
+  coach wrote from the computed facts only. No player triggers an AI call; everyone sees the same
+  checked lesson. A test re-validates the committed JSON on every run, so a lick that stops
+  passing (the rules tightened, say) fails the build rather than reaching the screen.
+- **The gate** (`src/theory/licks.ts`, tested): over a V7 every note is a chord tone or in that
+  dominant's half-whole scale and a ♭9 sounds; the first note over the target chord is one of its
+  tones on beat 1 or 3 and the last note of the lick is a chord tone of what is under it; span
+  ≤ 5 in position, frets 0–17, no jump of more than three strings; rhythm fits the bars. Over a
+  non-dominant chord a note may be a chord tone, in C major, or a short (≤ ½ beat) approach note
+  resolving by half step. A bend is judged by its fretted and its sounding pitch.
+- **The coach is handed computed facts, not asked for theory**: the rule, the °7, the half-whole
+  scale, and a fret map of every allowed note in two windows (marked °7 tone / Cmaj7 tone). That
+  map is why the first run passed 13 of 13 first time with no repairs; the fret numbers were real
+  positions. Repair (up to three tries, the failing checks named) and drop are built but were not
+  needed.
+- **What the gate cannot see, the script steers:** the first run kept one idea three times and
+  no gospel or blues lines. Each round now asks for the styles with the fewest kept licks, lists
+  the kept lines ("title (style): summary; jobs") so the coach varies the idea, and drops repeated
+  titles. The second run covered all seven styles with distinct lines.
+- **Where it runs.** The generator is a passcode-protected route in the one Vercel function (the
+  key stays in Vercel); `npm run generate:licks -- diminished` calls it, re-validates locally,
+  writes the JSON and logs the pass rate. From this session the request goes through the proxy
+  that holds the passcode (`NODE_USE_ENV_PROXY=1`); on Clay's machine `PASS` in the environment.
+- **`.js` specifiers, not `.ts`.** Vercel compiles each TypeScript file on its own and keeps the
+  import specifier, so `.ts` specifiers made the whole function fail to load (every route 500 for
+  a few minutes). The engine imports with `.js` like the API does; a small Node resolve hook maps
+  `.js` to `.ts` so the offline script can run the sources directly.
+- **Explain facts** include each note's length and technique mark, so a technique line never says
+  "slide" where the tab says hammer.

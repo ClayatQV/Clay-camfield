@@ -79,9 +79,12 @@ replace lists and the nine places the brief and the code disagreed, with the pat
 rule: no musical fact on screen unless code computed it or a creator said it; content is data
 generated offline and checked by code; no AI call when a lesson opens; prove it on Diminished.
 Milestone 1 is done: `src/theory/` (notes, chords, scales, degrees, transposition, fretboard,
-diminished) with 23 tests, including the brief's required cases. Milestones 2–6 are listed at the
-foot of the audit; milestone 2 (content types, the lick generator and validators, the Diminished
-licks) is next.
+diminished) with 23 tests, including the brief's required cases. Milestone 2 is done: content
+types in `src/content/types.ts`, the gate in `src/theory/licks.ts`, the `generate-licks` route,
+`npm run generate:licks -- diminished`, and `src/content/generated/diminished.json` with 3 demos
+and 10 licks (13/13 passed first time, all seven styles), re-validated by a test. Nothing on screen
+uses it yet: milestone 3 (the concept page in the 0–5 shape with tab, playback, Lab links and the
+Satin Doll application) is next, then 4–6.
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -187,12 +190,16 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-0. **v0.2 milestone 2** (`docs/AUDIT-v0.2.md`): `src/content/types.ts` gains Concept, Rule, Lick,
-   Moment, TuneApplication; a `generate-licks` route in the one function plus
-   `npm run generate:licks -- diminished` that calls it, re-runs the validators from `src/theory`
-   (half-whole membership with a ♭9 present, lands on a chord tone of the target on a strong beat,
-   span ≤ 5, playable, rhythm adds up), retries up to 3 times, writes
-   `src/content/generated/diminished.json`, logs the pass rate. Then milestones 3–6 in order.
+0. **v0.2 milestone 3** (`docs/AUDIT-v0.2.md`): the Diminished concept page in the 0–5 shape from
+   `src/content/generated/diminished.json` and the engine: 0 the rule (`diminishedFor`, a small
+   diagram, the why box), 1 shapes with "Open in Lab" in all 12 keys (`transposeChord`, Lab
+   presets `arpeggios dim7`, `scales hwdim`, `chords dim7 drop2`), 2 demos, 3 lick cards (SVG tab,
+   playback through the vamp synth, chords under it, computed degrees, jobs, technique, takeaway),
+   4 "On the record" placeholder until milestone 4, 5 Satin Doll (`dim7Map` over the A section,
+   sustained backing loop). Progress bar across steps, every step skippable. The live `/api/concept`
+   writing comes out (two tiers: generated = full lesson; other slugs = engine shapes only). Then
+   milestones 4–6. To regenerate licks: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run generate:licks -- diminished`
+   from a session whose proxy holds the passcode, or `PASS=… npm run generate:licks -- diminished`.
    The older plan below (`docs/plans/mvp-module.md`) is superseded where the audit says so.
 0b. **Step 2 of the MVP module: licks, the tab renderer** (`docs/plans/mvp-module.md`): two-bar
    tabs with playback through the tone engine and a reference-recording search; then step 3
