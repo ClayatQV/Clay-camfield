@@ -3180,3 +3180,12 @@ svg.tab { display: block; min-width: 100%; overflow: visible; font-family: ui-mo
 .changes .chg.dom .mono { color: var(--accent); font-weight: 700; }
 .changes .play-dim { color: var(--muted); }
 @media (min-width: 640px) { .changes { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- v0.2 step 4: creator moments (Dec 18) ---------- */
+.moments .moment-main { display: grid; gap: 3px; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.moments .moment.on { border-color: var(--accent); }
+.moments .moment.folded { opacity: 0.55; }
+.moments .claim { font-style: italic; }
+.moment-player { display: grid; gap: 0.5rem; margin: 0.25rem 0 0.75rem; }
+.moment-player .video-box { margin: 0; }
+.moment-player .credit { margin: 0; }

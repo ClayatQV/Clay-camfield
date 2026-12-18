@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "generate:licks": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/generate-licks.ts"
+    "generate:licks": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/generate-licks.ts",
+    "find:moments": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/find-moments.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

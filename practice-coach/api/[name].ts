@@ -7,6 +7,7 @@ import { keyCheck } from './_lib/claude.js'
 import { chart, crosscheck, ear, interview, module as writeModule, modules, planDraft, recheck, results, review, songs } from './_lib/handlers.js'
 import { json, readBody, route } from './_lib/http.js'
 import { generateLicks, LickGenRequestSchema } from './_lib/licks.js'
+import { findMoments, MomentError, MomentRequestSchema } from './_lib/moments.js'
 import { findLyrics, searchSongs } from './_lib/lyrics.js'
 import { readPlaylist } from './_lib/playlist.js'
 import {
@@ -39,6 +40,7 @@ const health: Handler = async () =>
     ok: true,
     ai: !!process.env.ANTHROPIC_API_KEY,
     passcode: !!process.env.APP_PASSCODE,
+    youtube: !!process.env.YOUTUBE_API_KEY,
     build: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
     ...(await keyCheck()),
   })
@@ -131,6 +133,16 @@ const ROUTES: Record<string, Handler> = {
     return json(await planDraft(body.data))
   }),
   // v0.2: the offline lick generator. Only the generate script calls it; players never do.
+  'find-moments': route(async (req) => {
+    const body = await readBody(req, MomentRequestSchema)
+    if (!body.ok) return body.res
+    try {
+      return json(await findMoments(body.data))
+    } catch (e) {
+      if (e instanceof MomentError) return json({ error: e.message }, e.status)
+      throw e
+    }
+  }),
   'generate-licks': route(async (req) => {
     const body = await readBody(req, LickGenRequestSchema)
     if (!body.ok) return body.res

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { InlineLab } from '../components/InlineLab'
 import { LickCard } from '../components/LickCard'
+import { MomentsStep } from '../components/MomentsStep'
 import { toast } from '../components/Toast'
 import { VampPlayer } from '../components/VampPlayer'
 import { conceptBySlug, conceptLabLinks, groupLabel } from '../content/conceptMap'
@@ -156,7 +157,7 @@ function ShapesOnly({ slug }: { slug: string }) {
 /* ---------------- tier 1: the six-step lesson ---------------- */
 
 function Lesson({ concept, data }: { concept: Concept; data: AppData }) {
-  const st = data.lesson[concept.id] ?? { done: [], skipped: [] }
+  const st = data.lesson[concept.id] ?? { done: [], skipped: [], hiddenMoments: [] }
   const done = new Set<StepId>([...st.done, ...st.skipped] as StepId[])
   const skipped = new Set<StepId>(st.skipped as StepId[])
   const jump = (id: StepId) => document.getElementById(`step-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -201,9 +202,7 @@ function Lesson({ concept, data }: { concept: Concept; data: AppData }) {
         ))}
       </Step>
       <Step id="record" done={done} skipped={skipped} mark={mark}>
-        {concept.moments.length === 0 ? (
-          <p className="small muted">Moments from trusted creators’ videos, at the timestamp, with the loop and half speed, arrive with the next build. Nothing is claimed about a recording until a creator has said it.</p>
-        ) : null}
+        <MomentsStep slug={concept.id} moments={concept.moments} hidden={st.hiddenMoments ?? []} />
       </Step>
       <Step id="apply" done={done} skipped={skipped} mark={mark}>
         {concept.application && <ApplyStep app={concept.application} />}

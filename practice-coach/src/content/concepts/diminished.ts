@@ -8,7 +8,8 @@ import { chordNotes, dim7Equivalents, dim7Family, diminishedFor, dim7Map, domina
 import type { LabPreset } from '../../lib/lab.js'
 import { labQuery } from '../../lib/lab.js'
 import generated from '../generated/diminished.json'
-import type { Concept, Lick, Rule, TuneApplication } from '../types.js'
+import foundMoments from '../generated/moments-diminished.json'
+import type { Concept, CreatorMoment, Lick, Rule, TuneApplication } from '../types.js'
 
 const b = diminishedFor('G7')!
 const hw = halfWholeFor('G7')!
@@ -76,7 +77,7 @@ export const DIMINISHED: Concept = {
   shapes: shapesFor('G7'),
   demos: generated.demos as Lick[],
   licks: generated.licks as Lick[],
-  moments: [],
+  moments: (foundMoments.moments as CreatorMoment[]).filter((m) => m.status === 'found'),
   application: satinDoll(),
   generatedAt: generated.generatedAt,
 }
