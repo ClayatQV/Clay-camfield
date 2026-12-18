@@ -43,8 +43,11 @@ Practice tab walkthrough) is in open-questions. Tests: 20 files, 129 tests, all 
 clean. Dec 18, from his checklist: **twelve key chips above every Lab frame** (`LabKeys`, re-keys
 the Lab through its hash with no reload) and **the vamp loop holds its chords** for the bar
 (DECISIONS, Dec 18; the label under "Loop it" says "held chords"). Both verified live on Dec 18: a tap
-on F♯ re-keyed the Lab from E on the deployed exercise page. **The live cross-check and the live `plan-draft` route have still not been run
-with a real key from here; Clay is retrying the draft; the held loop has not been heard from here.**
+on F♯ re-keyed the Lab from E on the deployed exercise page. Dec 18, later: **the Anthropic key is expiring** (Console emails to Clay); `health` now checks the key for
+real and reports `key: ok | invalid | unreachable` (DECISIONS, "checks the key for real"), Settings says
+when it is dead. Clay swaps the key in the Console and Vercel himself (`docs/open-questions.md`, Dec 18).
+**The live cross-check and the live `plan-draft` route have still not been run with a real key from
+here; Clay is retrying the draft; the held loop has not been heard from here.**
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
@@ -150,17 +153,19 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-1. **Hear from Clay on the retried draft.** His first live draft failed before the fix (DECISIONS,
+1. **Confirm the key swap.** When Clay says the new key is in Vercel and redeployed, `POST
+   /api/health` must say `key: "ok"`; if it says `invalid`, the variable or the redeploy is wrong.
+2. **Hear from Clay on the retried draft.** His first live draft failed before the fix (DECISIONS,
    Dec 15 late); the fix is unit-tested, not run live. If it fails again, the error now names the
    cause; look at Vercel's function log for `ask() failed:`.
-2. **Clay's app-testing checklist** (`docs/open-questions.md`, "app testing", for him to edit
+3. **Clay's app-testing checklist** (`docs/open-questions.md`, "app testing", for him to edit
    first). Done Dec 18: the Lab in all 12 keys, the held loop chords (he has to listen and say).
    Left: library search + a Repertoire section + recommend a song in a genre, the suggested starts
    saying in each item's line where the idea is, and his Practice tab walkthrough when he records
    it.
-3. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
+4. **Clay's wording list** ("AI slop wording… I'll tell you exactly what's good and what's not"):
    apply it screen by screen when it arrives; only the Lessons header was changed so far.
-4. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): four of the six
+5. **Phase 2: the concept library under the hood** (`docs/plans/under-the-hood.md`): four of the six
    interview questions are answered there ("Clay's answers"), with the page order he dictated
    (intro → theory → shapes → about ten licks as tabs → songs); 5 and 6 are on a Plaud he said is
    coming. Then build the stored concept page (research pass with web sources, check pass,
@@ -169,16 +174,16 @@ A Vercel deploy from a push to `main` takes about a minute.
    prose rules as `plan-draft`. Then the rest of `docs/plans/plan-editor.md` phase 2: rechecks on
    "Done with this module", a suggested routine of the day, the review proposing items. The unit is
    "module" in every player-facing word now; the model's field stays `weeks`.
-5. **Try phase 1 live with a real key**: Start a plan → type "diminished sounds" → Draft it (about a
+6. **Try phase 1 live with a real key**: Start a plan → type "diminished sounds" → Draft it (about a
    minute) → check the draft's songs are case studies with a bar or timestamp, the Lab presets open,
    the routine scales; "Ask the coach to fill it" on an empty module. Tune `planDraftSystem` from
    the first few real drafts.
-6. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
+7. **Run the cross-check live** (built Dec 14, never run with a real key): a listened-to song →
    Edit → "Cross-check against published charts" → two to three minutes → review → "Use this chart".
    Check it read pages, kept the recording's bar count, and that the doubts are the right bars. If it
    says the web tools were unavailable, web search needs enabling on the Anthropic account. Tune the
    prompt (`crosscheckSystem`) from what the first few real songs show.
-7. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
+8. **Chart UI pass** after interviewing Clay ("the UI section on it is just pretty bad in general").
 8. A live try of tab-audio capture, Big mode, setlist drag, the counted time and the new plan
    screens on Clay's own devices (headless can't open the share dialog, a finger, or a phone lock).
 

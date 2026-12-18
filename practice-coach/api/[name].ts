@@ -3,6 +3,7 @@
  * allows 12 functions per deployment and we passed that, so the routes are
  * dispatched here by the last path segment instead of one file each.
  */
+import { keyCheck } from './_lib/claude.js'
 import { chart, crosscheck, ear, interview, module as writeModule, modules, planDraft, recheck, results, review, songs } from './_lib/handlers.js'
 import { json, readBody, route } from './_lib/http.js'
 import { findLyrics, searchSongs } from './_lib/lyrics.js'
@@ -30,7 +31,8 @@ export const maxDuration = 300
 
 type Handler = (req: Request) => Promise<Response>
 
-const health: Handler = async () => json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, passcode: !!process.env.APP_PASSCODE })
+// `ai` says a key is set; `key` says whether Anthropic still accepts it (checked for real, cached).
+const health: Handler = async () => json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, passcode: !!process.env.APP_PASSCODE, ...(await keyCheck()) })
 
 const ROUTES: Record<string, Handler> = {
   health: route(health, { auth: false }),

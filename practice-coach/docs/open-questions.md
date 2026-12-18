@@ -143,3 +143,10 @@ and what is left for him to edit.
 - The Bible app's reading plans as a reference for how following a plan should feel, and Open
   Studio (Peter Martin, Adam Maness) for how to teach a thing: both worth a look together before the
   concept page is designed.
+
+## Dec 18: the Anthropic key is expiring (Console emails)
+
+- **Clay's step, nobody else can do it:** make a new key in the Anthropic Console, replace
+  `ANTHROPIC_API_KEY` in the Vercel project `ai-guitar-coach` (Settings → Environment Variables),
+  redeploy, then delete the old key. Tell the session when it is done: `POST /api/health` now
+  reports `key: "ok"` or `"invalid"` from a real check, so the swap can be confirmed from here.

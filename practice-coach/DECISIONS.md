@@ -292,3 +292,16 @@ low-pass at four times the fundamental takes the buzz off the triangle; voices s
 bass at 0.2. The click is unchanged. Everything runs through one master gain so Stop fades a held
 chord in 80 ms instead of letting it ring to the end of its bar. Not heard from here (the build
 environment has no speakers): Clay's ear decides whether it is right.
+
+## Dec 18: the health route checks the key for real
+
+Clay's Anthropic key carries an expiry and the Console started emailing him about it. Until now
+`health` said `ai: true` whenever a key was *set*, so an expired key would have looked healthy
+while every coach call failed. `keyCheck()` in `api/_lib/claude.ts` now asks Anthropic with a
+free call (`models.retrieve`, no tokens) and the route adds `key: ok | invalid | unreachable |
+missing` with a `detail`. Only an authentication or permission error condemns the key; a rate
+limit means it works; connection or server trouble judges nothing (`classifyKeyError`, tested).
+Cached per warm instance, ten minutes for a good answer and one for a bad one, so page loads do
+not hammer Anthropic. Settings says plainly when the key is dead and what to do; the auth error
+from any coach call says the same. The swap itself is Clay's: new key in the Console, replace
+`ANTHROPIC_API_KEY` in Vercel, redeploy. The key never passes through chat or the repo.

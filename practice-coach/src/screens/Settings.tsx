@@ -266,10 +266,18 @@ function AiCoachSettings() {
             ? 'Not available on this address. The coach runs on the Vercel version of the app.'
             : !st.configured
               ? 'The server is missing its API key or passcode.'
-              : data.ai.passcode
-                ? 'Ready.'
-                : 'Enter the passcode to unlock it.'}
+              : st.keyDead
+                ? 'The server has a key, but Anthropic rejects it: it has expired or been revoked.'
+                : data.ai.passcode
+                  ? 'Ready.'
+                  : 'Enter the passcode to unlock it.'}
       </p>
+      {st.keyDead && (
+        <p className="small" style={{ color: 'var(--danger, #b4473a)' }}>
+          To bring the coach back: make a new key in the Anthropic Console, replace ANTHROPIC_API_KEY in the Vercel project, then redeploy. The passcode stays as it is.
+        </p>
+      )}
+      {!st.loading && st.server && st.health?.key === 'unreachable' && <p className="small muted">Could not reach Anthropic to check the key just now; the coach may still work.</p>}
       <div className="field">
         <label htmlFor="ai-pc">Passcode</label>
         <div className="row">

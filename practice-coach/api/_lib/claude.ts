@@ -31,7 +31,7 @@ export type Effort = 'low' | 'medium' | 'high'
 /** SDK and parse failures → an AiError the app can show (never the key). */
 function mapError(e: unknown): AiError {
   if (e instanceof AiError) return e
-  if (e instanceof Anthropic.AuthenticationError) return new AiError(502, 'The AI key on the server is missing or invalid.')
+  if (e instanceof Anthropic.AuthenticationError) return new AiError(502, 'The AI key on the server was rejected: it has expired or been revoked. Make a new key in the Anthropic Console, replace ANTHROPIC_API_KEY in Vercel, and redeploy.')
   if (e instanceof Anthropic.RateLimitError) return new AiError(503, 'The AI is busy right now. Try again in a moment.', true)
   if (e instanceof Anthropic.APIConnectionError) return new AiError(503, 'Could not reach the AI service.', true)
   if (e instanceof Anthropic.APIError) return new AiError(502, `AI error (${e.status ?? '?'}): ${String(e.message).replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 300)}`, (e.status ?? 500) >= 500)
@@ -185,4 +185,46 @@ export async function askWeb<S extends z.ZodType>(opts: {
     return { data: readStructured(res, opts.schema), searches, fetches }
   }
   throw new AiError(504, 'The check ran out of time before it finished. Try again; a second run is often quicker.', true)
+}
+
+/* ---------------- is the key alive? ---------------- */
+
+export type KeyState = 'ok' | 'invalid' | 'unreachable' | 'missing'
+
+/**
+ * What an error from a key check means. Pure, so it is tested without a key.
+ * A rate limit or a server-side failure says nothing against the key.
+ */
+export function classifyKeyError(e: unknown): { key: KeyState; detail: string } {
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+    return { key: 'invalid', detail: 'Anthropic rejected the key: it has expired or been revoked. Make a new key in the Anthropic Console, replace ANTHROPIC_API_KEY in Vercel, and redeploy.' }
+  }
+  if (e instanceof Anthropic.RateLimitError) return { key: 'ok', detail: 'The key works (Anthropic is rate-limiting right now).' }
+  if (e instanceof Anthropic.APIConnectionError) return { key: 'unreachable', detail: 'Could not reach Anthropic to check the key.' }
+  if (e instanceof Anthropic.APIError && (e.status ?? 500) >= 500) return { key: 'unreachable', detail: `Anthropic answered ${e.status ?? '5xx'}; the key was not judged.` }
+  return { key: 'unreachable', detail: `The check failed (${e instanceof Error ? e.message.replace(/sk-ant-[\w-]+/g, '[key]').slice(0, 120) : 'unknown'}).` }
+}
+
+let keyCache: { at: number; result: { key: KeyState; detail: string | null } } | null = null
+
+/**
+ * Asks Anthropic whether the configured key still works, with a free call
+ * (the Models API bills no tokens). Cached per warm instance: a good answer
+ * for ten minutes, a bad one for one, so the health route stays cheap even
+ * though every page load asks it. Clay's key carries an expiry (Dec 18 emails),
+ * and "ai: true" only ever meant "a key is set".
+ */
+export async function keyCheck(): Promise<{ key: KeyState; detail: string | null; checkedAt: string }> {
+  if (!process.env.ANTHROPIC_API_KEY) return { key: 'missing', detail: 'No ANTHROPIC_API_KEY on the server.', checkedAt: new Date().toISOString() }
+  const now = Date.now()
+  if (keyCache && now - keyCache.at < (keyCache.result.key === 'ok' ? 10 * 60_000 : 60_000)) return { ...keyCache.result, checkedAt: new Date(keyCache.at).toISOString() }
+  let result: { key: KeyState; detail: string | null }
+  try {
+    await getClient().models.retrieve(MODEL, null, { timeout: 6_000, maxRetries: 0 })
+    result = { key: 'ok', detail: null }
+  } catch (e) {
+    result = classifyKeyError(e)
+  }
+  keyCache = { at: now, result }
+  return { ...result, checkedAt: new Date(now).toISOString() }
 }
