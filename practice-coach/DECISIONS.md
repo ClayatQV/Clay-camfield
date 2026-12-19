@@ -495,4 +495,10 @@ compute or a creator did not say in their own words.
   creator and video title and a small link to the original; 👎 hides a moment locally.
 - **A `tag` mode re-runs only the coach** over candidates saved from a scan, so tag rules can be
   tuned without reading YouTube again.
+- **First run (Dec 19, key in Vercel):** 600 uploads read, 71 with chapters, 34 mention the
+  concept, 24 handed to the coach, 10 picks, 10 kept, none rejected, 19 s. Six are "direct" (the
+  chapter title itself names the concept), four "related" (a whole short video whose title does,
+  or a chapter whose description line does). Open Studio gave one; its descriptions rarely carry
+  chapters. The moments JSON is committed and a test keeps it to trusted channels, real ranges and
+  creator words.
 

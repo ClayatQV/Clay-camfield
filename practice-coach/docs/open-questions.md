@@ -183,10 +183,10 @@ and what is left for him to edit.
 
 - **Trusted channels** for milestone 4: Chase Maddox, Open Studio, Jens Larsen are the seed.
   Confirm, add or strike before the moment finder runs.
-- **`YOUTUBE_API_KEY`** is not set in Vercel (health says `youtube: false`). Milestone 4 is built
-  and waits on it: a Google Cloud project with the YouTube Data API v3 enabled, an API key
-  restricted to that API, pasted into Vercel → redeploy → `npm run find:moments -- diminished`.
-  Reading the public pages instead was tried and dropped (bot check; not the design).
+- ~~**`YOUTUBE_API_KEY`**~~ Set in Vercel Dec 19; the finder ran and kept 10 moments.
+- **The ten moments:** do they read right? Six are chapters that name the concept, four are
+  whole short videos or a chapter whose description names it. Thumbs-down any that miss, and say
+  if the "related" ones should be dropped from the lesson altogether.
 - **The tab pans sideways** on a phone at natural size instead of shrinking to fit. Say if you would
   rather see two bars stacked.
 - **Lick playback tone**: the plucked synth is a first pass; say if it needs to be rounder or

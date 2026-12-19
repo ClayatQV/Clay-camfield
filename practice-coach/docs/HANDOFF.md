@@ -86,16 +86,17 @@ and 10 licks (13/13 passed first time, all seven styles), re-validated by a test
 done and live: `/#/concept/diminished` renders the six steps from that JSON and the engine (SVG tab
 with playback and computed degrees, Lab presets in all 12 keys, Satin Doll's A section with the °7
 map and the vamp loop, per-step progress), no AI call on open; the live `/api/concept` writer is
-gone and any other slug shows the Lab shapes only. Milestone 4 is built and deployed but has not
-run: the `find-moments` route (Data API scan, coach tagging from creator text, quote check), the
-script, the channel seed, the `moments-diminished.json` placeholder and step 4's player are all
-in; the first run stopped because `YOUTUBE_API_KEY` is not set in Vercel. Next: Clay adds the key,
-a redeploy, `npm run find:moments -- diminished`, commit the JSON; then milestones 5 and 6.
+gone and any other slug shows the Lab shapes only. Milestone 4 is done and live: Clay put
+`YOUTUBE_API_KEY` in Vercel (Dec 19), `npm run find:moments -- diminished` read 600 uploads from
+the three seed channels through the Data API and kept 10 moments, committed in
+`src/content/generated/moments-diminished.json`; step 4 lists them, plays the chapter in-app with
+the loop at 0.5×/0.75×/full, credits the creator, 👎 hides. Next: milestones 5 (categories, time
+by category, off-app log, Progress, proportional session length) and 6 (removals and fixes).
 
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
 - Branch `claude/sweet-dirac-6w60co` and `main` are identical at the time of writing.
-- Env vars in Vercel: `ANTHROPIC_API_KEY`, `APP_PASSCODE`, `YOUTUBE_API_KEY` (Clay added it Dec 19; `POST /api/health` must report `youtube: true` before the moment finder can run).
+- Env vars in Vercel: `ANTHROPIC_API_KEY`, `APP_PASSCODE`, `YOUTUBE_API_KEY` (set Dec 19; `POST /api/health` reports `youtube: true`).
 
 ## Map of the code (practice-coach/)
 - `api/[name].ts` — the one Vercel function. `ROUTES` maps the last path segment to a handler:
@@ -196,15 +197,11 @@ curl -s -X POST https://ai-guitar-coach-pi.vercel.app/api/playlist -H 'content-t
 A Vercel deploy from a push to `main` takes about a minute.
 
 ## Next up
-0. **Run the moment finder** once `YOUTUBE_API_KEY` (YouTube Data API v3, read-only) is set in
-   Vercel and `POST /api/health` says `youtube: true`:
-   `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run find:moments -- diminished`
-   (or `PASS=… npm run find:moments -- diminished` on Clay's machine). It fills channel ids into
-   `src/content/channels.json`, writes `src/content/generated/moments-diminished.json` and logs
-   per-channel counts; aim 5–10 moments. Read the moments it kept (channel, chapter, quote), open
-   two on the live page, then commit the JSON. If fewer than 5: `PER_CHANNEL=400`, or more trusted
-   channels from Clay. Do not read YouTube pages instead of the API (DECISIONS, milestone 4).
-0b. **Milestone 5** (`docs/AUDIT-v0.2.md` §5): practice categories (Warmup, Scales, Chords,
+0. **Clay to confirm the seed channels** (Chase Maddox, Open Studio, Jens Larsen; `confirmed:
+   false` in `src/content/channels.json`) and say whether the ten moments read right on his phone.
+   To re-run: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run find:moments -- diminished`
+   (or `PASS=… npm run find:moments -- diminished` on his machine); `PER_CHANNEL=400` reads deeper.
+1. **Milestone 5** (`docs/AUDIT-v0.2.md` §5): practice categories (Warmup, Scales, Chords,
    Arpeggios, Triads, Technique, Concept, Transcription, Improv, Rhythm/Comping, Repertoire,
    Theory); automatic time by category while a step, lick, moment or Lab drill is open and active
    (the 5-minute idle rule exists in `lib/activeTime.ts`); one-tap "log practice done off the app"
@@ -216,7 +213,7 @@ A Vercel deploy from a push to `main` takes about a minute.
    remove control for history items (the Blackbird one), 375 px pass, deploy.
    To regenerate licks: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm run generate:licks -- diminished`.
    `docs/plans/mvp-module.md` is superseded where the audit says so.
-1. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
+2. **Confirm the key swap.** The new key is in Vercel (Dec 18). `POST /api/health` must say
    `key: "ok"` with `build` equal to the latest commit on `main`; if it says `invalid`, the variable
    is wrong; if `build` is stale, the redeploy has not landed. Then Clay deletes the old key.
 2. **Hear from Clay on the retried draft.** His first live draft failed before the fix (DECISIONS,
