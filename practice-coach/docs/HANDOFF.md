@@ -95,7 +95,7 @@ a redeploy, `npm run find:moments -- diminished`, commit the JSON; then mileston
 ## Deployed
 - https://ai-guitar-coach-pi.vercel.app/ (Vercel project `ai-guitar-coach`, root `practice-coach`).
 - Branch `claude/sweet-dirac-6w60co` and `main` are identical at the time of writing.
-- Env vars in Vercel: `ANTHROPIC_API_KEY`, `APP_PASSCODE`, `YOUTUBE_API_KEY` (not set; health reports `youtube: false`; the moment finder needs it).
+- Env vars in Vercel: `ANTHROPIC_API_KEY`, `APP_PASSCODE`, `YOUTUBE_API_KEY` (Clay added it Dec 19; `POST /api/health` must report `youtube: true` before the moment finder can run).
 
 ## Map of the code (practice-coach/)
 - `api/[name].ts` — the one Vercel function. `ROUTES` maps the last path segment to a handler:
