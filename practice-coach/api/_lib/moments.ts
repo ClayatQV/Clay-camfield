@@ -174,7 +174,7 @@ export async function tagMoments(concept: string, videos: VideoInfo[]): Promise<
 /* ---------------- the route ---------------- */
 
 const ChapterSchema = z.object({ title: z.string().min(1).max(120), start: z.number().min(0), end: z.number().min(0) })
-/** A candidate video's published text, as read by the offline script when the server has no YouTube key. */
+/** A candidate video's published text (saved from an earlier scan), for re-tagging without reading YouTube again. */
 export const VideoTextSchema = z.object({
   id: z.string().regex(/^[\w-]{11}$/),
   channelId: z.string().max(40),
@@ -188,7 +188,7 @@ export const VideoTextSchema = z.object({
 })
 
 export const MomentRequestSchema = z.discriminatedUnion('mode', [
-  /** the coach tags chapters in text the script already read; no YouTube call on the server */
+  /** the coach tags chapters in text from an earlier scan; no YouTube call */
   z.object({ mode: z.literal('tag'), concept: z.literal('diminished'), videos: z.array(VideoTextSchema).min(1).max(40) }),
   z.object({ mode: z.literal('resolve'), channels: z.array(z.object({ handle: z.string().min(2).max(60), name: z.string().min(1).max(80), channelId: z.string().max(40).nullable(), confirmed: z.boolean() })).min(1).max(12) }),
   z.object({

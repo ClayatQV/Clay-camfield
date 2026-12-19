@@ -472,3 +472,27 @@ compute or a creator did not say in their own words.
   card's chips and the page's bar read the same state. Skipped counts toward the bar (the brief:
   nothing is ever incomplete).
 
+## Dec 18–19 (v0.2, milestone 4): creator moments come from creators' words, through the Data API
+
+- **What the finder reads.** Trusted channels (`src/content/channels.json`, seeded with Chase
+  Maddox, Open Studio and Jens Larsen, marked unconfirmed until Clay says so) → `channels.list`
+  by handle → the uploads playlist → `playlistItems.list` → `videos.list` for title, description,
+  length and `status.embeddable`. Chapters are only the timestamp lines in a description. Never
+  `search.list`, never audio, video, frames or captions.
+- **The coach sees text, and its quotes are checked.** It is handed titles, descriptions and
+  chapter lists and asked which chapters are about the concept, with tags from a fixed list and a
+  verbatim quote. Code keeps a quote only if it is a run of the creator's own text (title, chapter
+  or description); otherwise the claim is the chapter title itself. The script re-checks every
+  moment against the candidate text it came from before writing the JSON, the same way licks are
+  re-validated.
+- **No key, no moments; no scraping around it.** `YOUTUBE_API_KEY` is not set in Vercel, so the
+  first run stopped with a message instead of writing anything. A fallback that read the public
+  watch pages was tried and dropped: YouTube answers automated page reads with a bot check, and
+  working around that is not the app's business. The brief names the Data API; that is the path.
+  Step 4 says plainly that no moments have been found yet.
+- **Step 4 plays the chapter in-app.** The same YouTube player, A–B loop and transport as the
+  song pages, cued to the chapter's start and end at 0.5×, 0.75× or full; a credit line with the
+  creator and video title and a small link to the original; 👎 hides a moment locally.
+- **A `tag` mode re-runs only the coach** over candidates saved from a scan, so tag rules can be
+  tuned without reading YouTube again.
+
