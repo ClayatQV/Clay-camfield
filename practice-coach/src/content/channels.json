@@ -1,8 +1,23 @@
 {
   "_note": "Trusted creators for 'On the record' moments (v0.2 §4). Seeded Dec 18 from the brief; Clay to confirm, add or strike. channelId is filled by `npm run find:moments -- diminished` (channels.list by handle) and kept so later runs do not look it up again.",
   "channels": [
-    { "handle": "@ChaseMaddox", "name": "Chase Maddox", "channelId": null, "confirmed": false },
-    { "handle": "@OpenStudioJazz", "name": "Open Studio", "channelId": null, "confirmed": false },
-    { "handle": "@JensLarsen", "name": "Jens Larsen", "channelId": null, "confirmed": false }
+    {
+      "handle": "@ChaseMaddox",
+      "name": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "confirmed": false
+    },
+    {
+      "handle": "@OpenStudioJazz",
+      "name": "Open Studio",
+      "channelId": "UCbEFvUhe-QuH9-0Ksno9dwA",
+      "confirmed": false
+    },
+    {
+      "handle": "@JensLarsen",
+      "name": "Jens Larsen",
+      "channelId": "UCqepSCHTyWj4BzHxEEUNvlg",
+      "confirmed": false
+    }
   ]
 }

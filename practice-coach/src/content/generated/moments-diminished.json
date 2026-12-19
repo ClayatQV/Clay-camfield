@@ -1,7 +1,234 @@
 {
   "concept": "diminished",
-  "generatedAt": null,
-  "channels": [],
-  "stats": null,
-  "moments": []
+  "generatedAt": "2026-12-19T00:34:41.625Z",
+  "channels": [
+    {
+      "handle": "@ChaseMaddox",
+      "name": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "title": "Chase Maddox"
+    },
+    {
+      "handle": "@OpenStudioJazz",
+      "name": "Open Studio",
+      "channelId": "UCbEFvUhe-QuH9-0Ksno9dwA",
+      "title": "Open Studio"
+    },
+    {
+      "handle": "@JensLarsen",
+      "name": "Jens Larsen",
+      "channelId": "UCqepSCHTyWj4BzHxEEUNvlg",
+      "title": "Jens Larsen"
+    }
+  ],
+  "stats": {
+    "perChannel": {
+      "Chase Maddox": {
+        "read": 200,
+        "withChapters": 30,
+        "candidates": 18
+      },
+      "Open Studio": {
+        "read": 200,
+        "withChapters": 16,
+        "candidates": 1
+      },
+      "Jens Larsen": {
+        "read": 200,
+        "withChapters": 25,
+        "candidates": 15
+      }
+    },
+    "candidates": 34,
+    "handedToCoach": 24,
+    "picks": 10,
+    "kept": 10,
+    "rejected": [],
+    "keptHere": 10,
+    "seconds": 19
+  },
+  "moments": [
+    {
+      "id": "diminished-1G3DqXR1KX4-106",
+      "conceptId": "diminished",
+      "youtubeId": "1G3DqXR1KX4",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "Change ONE Note, Get 7 Different Chords (with Corey Christiansen)",
+      "chapterTitle": "Minor 7 b5, diminished 7, minor 6, major 6",
+      "start": 106,
+      "end": 145,
+      "tags": [
+        "direct",
+        "voicings"
+      ],
+      "claim": "Minor 7 b5, diminished 7, minor 6, major 6",
+      "status": "found"
+    },
+    {
+      "id": "diminished-z4gycM0Xe7I-320",
+      "conceptId": "diminished",
+      "youtubeId": "z4gycM0Xe7I",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "5 Benson Techniques that Will TRANSFORM Your Playing",
+      "chapterTitle": "Technique 4: four-note diminished pattern",
+      "start": 320,
+      "end": 390,
+      "tags": [
+        "direct",
+        "licks",
+        "arpeggio"
+      ],
+      "claim": "Technique 4: four-note diminished pattern",
+      "status": "found"
+    },
+    {
+      "id": "diminished-z4gycM0Xe7I-657",
+      "conceptId": "diminished",
+      "youtubeId": "z4gycM0Xe7I",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "5 Benson Techniques that Will TRANSFORM Your Playing",
+      "chapterTitle": "Benson example: diminished pattern to resolve",
+      "start": 657,
+      "end": 736,
+      "tags": [
+        "direct",
+        "licks",
+        "resolution"
+      ],
+      "claim": "Benson example: diminished pattern to resolve",
+      "status": "found"
+    },
+    {
+      "id": "diminished-R172J7bGhJk-308",
+      "conceptId": "diminished",
+      "youtubeId": "R172J7bGhJk",
+      "channel": "Jens Larsen",
+      "channelId": "UCqepSCHTyWj4BzHxEEUNvlg",
+      "videoTitle": "The ONE Arpeggio EVERY Jazz Guitarist Needs To Know",
+      "chapterTitle": "3 Easy Ways To Use The Diminished Arpeggio.",
+      "start": 308,
+      "end": 525,
+      "tags": [
+        "direct",
+        "arpeggio",
+        "licks"
+      ],
+      "claim": "3 Easy Ways To Use The Diminished Arpeggio.",
+      "status": "found"
+    },
+    {
+      "id": "diminished-_9mWurzbZTM-496",
+      "conceptId": "diminished",
+      "youtubeId": "_9mWurzbZTM",
+      "channel": "Jens Larsen",
+      "channelId": "UCqepSCHTyWj4BzHxEEUNvlg",
+      "videoTitle": "The ONLY 3 scales you need to learn 90% of jazz",
+      "chapterTitle": "Diminished Chords",
+      "start": 496,
+      "end": 643,
+      "tags": [
+        "direct",
+        "scale",
+        "theory"
+      ],
+      "claim": "Diminished Chords",
+      "status": "found"
+    },
+    {
+      "id": "diminished-xz5mwBOMVbI-570",
+      "conceptId": "diminished",
+      "youtubeId": "xz5mwBOMVbI",
+      "channel": "Open Studio",
+      "channelId": "UCbEFvUhe-QuH9-0Ksno9dwA",
+      "videoTitle": "Which Dominant Should I Use?",
+      "chapterTitle": "Diminished",
+      "start": 570,
+      "end": 1078,
+      "tags": [
+        "direct",
+        "scale",
+        "theory",
+        "voicings"
+      ],
+      "claim": "Diminished",
+      "status": "found"
+    },
+    {
+      "id": "diminished-fR_ZeLg8-Kc-0",
+      "conceptId": "diminished",
+      "youtubeId": "fR_ZeLg8-Kc",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "Day 13: Comping Diminished Chords That Delay the Resolution",
+      "chapterTitle": "Day 13: Comping Diminished Chords That Delay the Resolution",
+      "start": 0,
+      "end": 45,
+      "tags": [
+        "related",
+        "comping",
+        "on a tune",
+        "resolution"
+      ],
+      "claim": "Comping Diminished Chords That Delay the Resolution",
+      "status": "found"
+    },
+    {
+      "id": "diminished-4D6tnB2IoLo-0",
+      "conceptId": "diminished",
+      "youtubeId": "4D6tnB2IoLo",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "Barry Greene's Favorite Diminished Substitution",
+      "chapterTitle": "Barry Greene's Favorite Diminished Substitution",
+      "start": 0,
+      "end": 45,
+      "tags": [
+        "related",
+        "theory",
+        "voicings",
+        "on a tune"
+      ],
+      "claim": "Barry Greene's Favorite Diminished Substitution",
+      "status": "found"
+    },
+    {
+      "id": "diminished-D4IJNCkMaXU-307",
+      "conceptId": "diminished",
+      "youtubeId": "D4IJNCkMaXU",
+      "channel": "Chase Maddox",
+      "channelId": "UCNKqS9TPHPQN_DEWBYK6vhw",
+      "videoTitle": "Master Chord Changes Without Memorizing Licks",
+      "chapterTitle": "Step 2",
+      "start": 307,
+      "end": 561,
+      "tags": [
+        "related",
+        "licks",
+        "exercise"
+      ],
+      "claim": "then adding a four-note diminished pattern for tension",
+      "status": "found"
+    },
+    {
+      "id": "diminished-ugH6Sk7H-Ew-0",
+      "conceptId": "diminished",
+      "youtubeId": "ugH6Sk7H-Ew",
+      "channel": "Jens Larsen",
+      "channelId": "UCqepSCHTyWj4BzHxEEUNvlg",
+      "videoTitle": "The Most Beautiful Diminished Chord in C major! #jazzchords",
+      "chapterTitle": "The Most Beautiful Diminished Chord in C major! #jazzchords",
+      "start": 0,
+      "end": 45,
+      "tags": [
+        "related",
+        "voicings",
+        "theory"
+      ],
+      "claim": "The Most Beautiful Diminished Chord in C major!",
+      "status": "found"
+    }
+  ]
 }
